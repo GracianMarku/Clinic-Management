@@ -1,0 +1,14 @@
+﻿using Clinic_Management.DTOs.Appointment;
+
+namespace Clinic_Management.Services.Interfaces
+{
+    public interface IAppointmentService
+    {
+        Task<IEnumerable<ReadAppointmentDto>> GetAllAsync(CancellationToken ct = default);
+        Task<ReadAppointmentDto> GetByIdAsync(int id, CancellationToken ct = default);
+        Task<ReadAppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default);
+        Task<ReadAppointmentDto> UpdateAsync(int id, UpdateAppointmentDto dto, CancellationToken ct = default);
+        Task DeleteAsync(int id, CancellationToken ct = default);
+
+    }
+}

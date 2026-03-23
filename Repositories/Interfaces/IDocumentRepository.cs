@@ -9,5 +9,8 @@ namespace Clinic_Management.Repositories.Interfaces
         Task CreateAsync(Document document, CancellationToken ct = default);
         void Update(Document document);
         void Delete(Document document);
+
+        Task<bool> HasDocumentsAsync(int visitId, CancellationToken ct = default);
+        
     }
 }

@@ -43,6 +43,5 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Patients.Remove(patient);
         }
 
-       
     }
 }

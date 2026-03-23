@@ -42,5 +42,65 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Appointments.Remove(appointment);
         }
 
+        public async Task<bool> HasDoctorOverlapAsync(
+            string doctorId,
+            DateTime startTime,
+            DateTime endTime,
+            CancellationToken ct = default)
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.DoctorId == doctorId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime, ct
+            );
+        }
+
+        public async Task<bool> HasPatientOverlapAsync(
+            int patientId,
+            DateTime startTime,
+            DateTime endTime,
+            CancellationToken ct = default)
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.PatientId == patientId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime, ct
+            );
+        }
+
+        public async Task<bool> HasDoctorOverlapForUpdateAsync(
+            string doctorId,
+            DateTime startTime,
+            DateTime endTime,
+            int excludeAppointmentId,
+            CancellationToken ct = default
+            )
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.DoctorId == doctorId && 
+            startTime < a.EndTime &&
+            endTime > a.StartTime &&
+            a.AppointmentId != excludeAppointmentId, ct
+            );
+        }
+
+        public async Task<bool> HasPatientOverlapForUpdateAsync(
+           int patientId,
+           DateTime startTime,
+           DateTime endTime,
+           int excludeAppointmentId,
+           CancellationToken ct = default
+           )
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.PatientId == patientId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime &&
+            a.AppointmentId != excludeAppointmentId, ct
+            );
+        }
+
+
+
     }
 }

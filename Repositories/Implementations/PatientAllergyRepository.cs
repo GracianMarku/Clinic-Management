@@ -40,5 +40,18 @@ namespace Clinic_Management.Repositories.Implementations
         {
             _db.PatientAllergies.Remove(patientAllergy);
         }
+
+        public async Task<bool> ExistsByPatientAndAllergenAsync(int patientId, string allergen, CancellationToken ct = default)
+        {
+            return await _db.PatientAllergies.AnyAsync(p => p.PatientId == patientId && p.Allergen == allergen, ct);
+        }
+
+        public async Task<bool> ExistsByPatientAndAllergenUpdateAsync(int patientId, int excludeAllergenId, string allergen, CancellationToken ct = default)
+        {
+            return await _db.PatientAllergies.AnyAsync(p =>
+            p.PatientId == patientId &&
+            p.Allergen == allergen &&
+            p.PatientAllergyId != excludeAllergenId, ct);
+        }
     }
 }

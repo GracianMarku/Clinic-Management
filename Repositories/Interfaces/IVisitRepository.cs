@@ -10,5 +10,13 @@ namespace Clinic_Management.Repositories.Interfaces
 
         void Update(Visit visit);
         void Delete(Visit visit);
+
+        Task<bool> HasVisitsAsync(int patientId, CancellationToken ct = default);
+
+        Task<bool> HasVisitForAppointmentAsync(int appointmentId, CancellationToken ct = default);
+
+        Task<bool> HasVisitForAppointmentUpdateAsync(int appointmentId, int excludeVisitId, CancellationToken ct = default);
+
+
     }
 }

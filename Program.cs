@@ -2,6 +2,8 @@
 using Clinic_Management.Data;
 using Clinic_Management.Repositories.Implementations;
 using Clinic_Management.Repositories.Interfaces;
+using Clinic_Management.Services.Implementations;
+using Clinic_Management.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 
@@ -38,6 +40,16 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
             builder.Services.AddScoped<IVisitRepository, VisitRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+            builder.Services.AddScoped<IDocumentService,  DocumentService>();
+            builder.Services.AddScoped<IPatientAllergyService, PatientAllergyService>();
+            builder.Services.AddScoped<IPatientService, PatientService>();
+            builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
+            builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+            builder.Services.AddScoped<IVisitService,  VisitService>();
+
+
+
 
 
             var app = builder.Build();

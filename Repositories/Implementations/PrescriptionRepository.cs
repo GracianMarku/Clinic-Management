@@ -41,5 +41,10 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Prescriptions.Remove(prescription);
         }
 
+        public async Task<bool> HasPrescriptionAsync(int prescriptionId, CancellationToken ct = default)
+        {
+            return await _db.Prescriptions.AnyAsync(p => p.PrescriptionId == prescriptionId, ct);
+        }
+
     }
 }

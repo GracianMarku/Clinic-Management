@@ -42,6 +42,24 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Visits.Remove(visit);
         }
 
+        public async Task<bool> HasVisitsAsync(int patientId, CancellationToken ct = default)
+        {
+            return await _db.Visits.AnyAsync(p => p.PatientId == patientId, ct);
+        }
+
+       public async Task<bool> HasVisitForAppointmentAsync(int appointmentId, CancellationToken ct = default)
+        {
+            return await _db.Visits.AnyAsync(v => v.AppointmentId == appointmentId, ct);    
+        }
+
+        public async Task<bool> HasVisitForAppointmentUpdateAsync(int appointmentId, int excludeVisitId,  CancellationToken ct = default)
+        {
+            return await _db.Visits.AnyAsync(v =>
+            v.AppointmentId == appointmentId &&
+            v.VisitId != excludeVisitId, ct
+            );
+        }
+
 
     }
 }
