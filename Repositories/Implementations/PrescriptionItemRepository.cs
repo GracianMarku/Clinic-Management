@@ -40,5 +40,28 @@ namespace Clinic_Management.Repositories.Implementations
         {
             _db.PrescriptionItems.Remove(prescriptionItem);
         }
+
+        public async Task<bool> HasItemsAsync(int prescriptionId, CancellationToken ct = default)
+        {
+            return await _db.PrescriptionItems.AnyAsync(p => p.PrescriptionId == prescriptionId, ct);
+        }
+
+        public async Task<bool> ExistsMedicationAsync(int prescriptionId, string medicationName,  CancellationToken ct = default)
+        {
+            return await _db.PrescriptionItems.AnyAsync(p =>
+                    p.PrescriptionId == prescriptionId &&
+                    p.MedicationName == medicationName, ct
+                );
+        }
+
+        public async Task<bool> ExistsMedicationUpdateAsync(int prescriptionId, int excludePrescriptionItemId, string medicationName, CancellationToken ct = default)
+        {
+            return await _db.PrescriptionItems.AnyAsync(p =>
+            p.PrescriptionId == prescriptionId &&
+            p.MedicationName == medicationName &&
+            p.PrescriptionItemId != excludePrescriptionItemId, ct
+            );
+        }
+
     }
 }

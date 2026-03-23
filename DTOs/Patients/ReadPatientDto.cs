@@ -2,7 +2,7 @@
 
 namespace Clinic_Management.DTOs.Patients
 {
-    public class PatientReadDto
+    public class ReadPatientDto
     {
         public int PatientId { get; set; }
         public string FirstName { get; set; }

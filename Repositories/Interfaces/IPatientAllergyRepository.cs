@@ -9,5 +9,9 @@ namespace Clinic_Management.Repositories.Interfaces
         Task CreateAsync(PatientAllergy patientAllergy, CancellationToken ct = default);
         void Update(PatientAllergy patientAllergy);
         void Delete(PatientAllergy patientAllergy);
+
+        Task<bool> ExistsByPatientAndAllergenAsync(int patientId, string allergen, CancellationToken ct = default);
+
+        Task<bool> ExistsByPatientAndAllergenUpdateAsync(int patientId, int excludeAllergenId, string allergen, CancellationToken ct = default);
     }
 }

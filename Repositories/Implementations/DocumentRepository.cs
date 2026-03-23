@@ -41,5 +41,12 @@ namespace Clinic_Management.Repositories.Implementations
         {
             _db.Documents.Remove(document);
         }
+
+        public async Task<bool> HasDocumentsAsync(int visitId, CancellationToken ct = default)
+        {
+            return await _db.Documents.AnyAsync(d => d.VisitId == visitId, ct);
+        }
+
+        
     }
 }

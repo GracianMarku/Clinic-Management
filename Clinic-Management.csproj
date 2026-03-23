@@ -23,10 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Auth\" />
-    <Folder Include="AI\" />
-    <Folder Include="Controllers\" />
     <Folder Include="Migrations\" />
+    <Folder Include="AI\" />
+    <Folder Include="Auth\" />
+    <Folder Include="Controllers\" />
     <Folder Include="Middlewares\" />
   </ItemGroup>
 
