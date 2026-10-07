@@ -42,11 +42,7 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Appointments.Remove(appointment);
         }
 
-        public async Task<bool> HasDoctorOverlapAsync(
-            string doctorId,
-            DateTime startTime,
-            DateTime endTime,
-            CancellationToken ct = default)
+        public async Task<bool> HasDoctorOverlapAsync(string doctorId, DateTime startTime, DateTime endTime, CancellationToken ct = default)
         {
             return await _db.Appointments.AnyAsync(a =>
             a.DoctorId == doctorId &&
