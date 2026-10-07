@@ -1,9 +1,10 @@
 ﻿using Clinic_Management.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinic_Management.Data
 {
-    public class ClinicDbContext : DbContext
+    public class ClinicDbContext : IdentityDbContext<AppUser>
     {
         public  ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base (options) 
             {}

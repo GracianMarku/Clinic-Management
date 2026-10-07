@@ -9,27 +9,11 @@ namespace Clinic_Management.Repositories.Interfaces
         Task CreateAsync(Appointment appointment, CancellationToken ct = default);
         void Update(Appointment appointment);
         void Delete(Appointment appointment);
-        Task<bool> HasDoctorOverlapAsync(
-            string doctorId,
-            DateTime startTime,
-            DateTime endTime,
-            CancellationToken ct = default
-            );
+        Task<bool> HasDoctorOverlapAsync(string doctorId, DateTime startTime, DateTime endTime, CancellationToken ct = default);
 
-        Task<bool> HasPatientOverlapAsync(
-            int patientId,
-            DateTime startTime,
-            DateTime endTime,
-            CancellationToken ct = default
-            );
+        Task<bool> HasPatientOverlapAsync(int patientId, DateTime startTime, DateTime endTime, CancellationToken ct = default);
 
-        Task<bool> HasDoctorOverlapForUpdateAsync(
-            string doctorId,
-            DateTime startTime,
-            DateTime endTime,
-            int excludeAppointmentId,
-            CancellationToken ct = default
-            );
+        Task<bool> HasDoctorOverlapForUpdateAsync(string doctorId, DateTime startTime, DateTime endTime, int excludeAppointmentId, CancellationToken ct = default);
 
         Task<bool> HasPatientOverlapForUpdateAsync(
             int patientId,

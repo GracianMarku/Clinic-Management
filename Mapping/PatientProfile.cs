@@ -10,7 +10,7 @@ namespace Clinic_Management.Mapping
         {
             CreateMap<CreatePatientDto, Patient>();
             CreateMap<UpdatePatientDto, Patient>();
-            CreateMap<Patient, PatientReadDto>();
+            CreateMap<Patient, ReadPatientDto>();
         }
     }
 }
