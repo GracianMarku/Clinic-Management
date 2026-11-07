@@ -10,6 +10,6 @@ namespace Clinic_Management.Repositories.Interfaces
         void Update(Prescription prescription);
         void Delete(Prescription prescription);
 
-        Task<bool> HasPrescriptionAsync(int prescriptionId, CancellationToken ct = default);
+        Task<bool> HasPrescriptionForVisitAsync(int visitId, CancellationToken ct = default);
     }
 }

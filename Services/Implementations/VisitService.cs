@@ -138,7 +138,7 @@ namespace Clinic_Management.Services.Implementations
                 throw new InvalidOperationException("You cannot delete this visit, because it has documents");
             }
 
-            var hasPrescription = await _uow.Prescriptions.HasPrescriptionAsync(id, ct);
+            var hasPrescription = await _uow.Prescriptions.HasPrescriptionForVisitAsync(id, ct);
 
             if (hasPrescription)
             {
