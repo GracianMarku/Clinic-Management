@@ -1,0 +1,53 @@
+﻿{
+  "title": "Paneli",
+  "subtitle": "Pasqyrë e aktivitetit të klinikës.",
+  "demoDay": "Dita e demonstrimit:",
+  "demoNotice": "--",
+  "stats": {
+    "patients": {
+      "label": "Gjithsej pacientë",
+      "detail": "Të regjistruar në klinikë"
+    },
+    "appointments": {
+      "label": "Terminet e sotme",
+      "detail": "Të planifikuara për ditën e demonstrimit"
+    },
+    "visits": {
+      "label": "Vizita të përfunduara",
+      "detail": "Të përfunduara në ditën e demonstrimit"
+    },
+    "upcoming": {
+      "label": "Terminet e ardhshme",
+      "detail": "Gjatë 7 ditëve të ardhshme"
+    }
+  },
+  "appointments": {
+    "title": "Terminet e ardhshme",
+    "subtitle": "Terminet e radhës në orarin tuaj.",
+    "tableLabel": "Tabela e termineve të ardhshme",
+    "caption": "Termine fiktive të ardhshme, të renditura sipas datës dhe orës.",
+    "columns": {
+      "patient": "Pacienti",
+      "dateTime": "Data / ora",
+      "doctor": "Mjeku",
+      "status": "Statusi"
+    },
+    "statuses": {
+      "confirmed": "Konfirmuar",
+      "pending": "Në pritje",
+      "checkedIn": "Ka mbërritur"
+    },
+    "reasons": {
+      "checkup": "Kontroll rutinë",
+      "followup": "Konsultë përcjellëse",
+      "wellness": "Kontroll vjetor shëndetësor",
+      "consultation": "Konsultë e përgjithshme"
+    },
+    "summary": "Po shfaqen {{count}} nga {{total}} terminet e ardhshme."
+  },
+  "patients": {
+    "title": "Pacientët e fundit",
+    "subtitle": "Pacientët e regjistruar së fundmi në klinikën tuaj.",
+    "registered": "Regjistruar"
+  }
+}

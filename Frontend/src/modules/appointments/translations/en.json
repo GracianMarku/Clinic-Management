@@ -1,0 +1,118 @@
+﻿{
+  "title": "Appointments",
+  "subtitle": "Manage and organize patient appointments",
+  "demoNotice": "Demo workspace. All patients, doctors, and appointments are fictional. Changes stay in memory and reset when you refresh or leave this page. No real appointments are scheduled.",
+  "demoDate": "Demo day: {{date}}.",
+  "stats": {
+    "total": "Total Appointments",
+    "totalHint": "All appointments in this demo",
+    "today": "Today's Appointments",
+    "todayHint": "All statuses on the demo day",
+    "upcoming": "Upcoming Appointments",
+    "upcomingHint": "Scheduled or checked in, starting later",
+    "cancelled": "Cancelled Appointments",
+    "cancelledHint": "Cancelled in this demo collection"
+  },
+  "statuses": {
+    "1": "Scheduled",
+    "2": "Checked In",
+    "3": "Completed",
+    "4": "Cancelled",
+    "5": "No Show"
+  },
+  "fields": {
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "date": "Date",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "reason": "Reason",
+    "notes": "Notes",
+    "status": "Status",
+    "actions": "Actions",
+    "id": "Appointment ID"
+  },
+  "actions": {
+    "new": "New Appointment",
+    "details": "View Details",
+    "edit": "Edit Appointment",
+    "viewFor": "View appointment for {{name}}",
+    "editFor": "Edit appointment for {{name}}",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "views": {
+    "label": "Appointment view",
+    "list": "List View",
+    "calendar": "Calendar View"
+  },
+  "filters": {
+    "search": "Search appointments",
+    "placeholder": "Search patient or doctor",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "label": "Appointments",
+    "caption": "Fictional demo appointments, ordered by start date and time."
+  },
+  "empty": {
+    "title": "No appointments found",
+    "description": "Try a different search or clear the filters to view appointments."
+  },
+  "pagination": {
+    "label": "Appointment list pagination",
+    "summary": "Showing {{start}}\u2013{{end}} of {{total}} appointments",
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "calendar": {
+    "label": "Appointment calendar",
+    "caption": "Appointment calendar for {{month}}",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "hint": "Dots mark days with appointments matching your search and status filters. Select a day to view its appointments.",
+    "dayLabel": "{{date}}: {{count}} appointments",
+    "count_one": "{{count}} appointment",
+    "count_other": "{{count}} appointments",
+    "empty": "No appointments match the filters for this day."
+  },
+  "create": {
+    "title": "New Appointment"
+  },
+  "edit": {
+    "title": "Edit Appointment"
+  },
+  "details": {
+    "title": "Appointment Details",
+    "notProvided": "Not provided"
+  },
+  "form": {
+    "demoNotice": "Demo only. Changes update temporary data in this session; nothing is sent to a server.",
+    "requiredHint": "Fields marked * are required. Times use the local clinic time shown on this device.",
+    "patientId": "Patient",
+    "doctorId": "Doctor",
+    "startTime": "Start date and time",
+    "endTime": "End date and time",
+    "status": "Status",
+    "reason": "Reason",
+    "notes": "Notes",
+    "selectPatient": "Select a patient",
+    "selectDoctor": "Select a doctor"
+  },
+  "validation": {
+    "summary": "Please check the highlighted fields.",
+    "required": "This field is required.",
+    "dateTime": "Enter a valid date and time.",
+    "endAfterStart": "End time must be later than start time.",
+    "status": "Select a valid appointment status."
+  },
+  "feedback": {
+    "created": "Temporary appointment added to this demo. It has not been saved to a server.",
+    "updated": "Temporary appointment updated in this demo. It has not been saved to a server."
+  }
+}

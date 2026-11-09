@@ -1,0 +1,100 @@
+﻿{
+  "title": "Patients",
+  "subtitle": "Manage and view clinic patients.",
+  "demoNotice": "Demo workspace. All patient data is fictional. Changes stay in memory and reset when you refresh or leave Patients. Email and registration date are demo metadata, not backend Patient fields.",
+  "notProvided": "Not provided",
+  "actions": {
+    "add": "Add Patient",
+    "view": "View Details",
+    "edit": "Edit Patient",
+    "viewFor": "View details for {{name}}",
+    "editFor": "Edit {{name}}",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "close": "Close dialog",
+    "back": "Back to Patients"
+  },
+  "overview": {
+    "total": "Total Patients",
+    "newThisMonth": "New Patients This Month",
+    "demoTotal": "Patients in this local demo collection",
+    "demoMonth": "Demo reporting month: {{month}}"
+  },
+  "fields": {
+    "name": "Patient name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "phone": "Phone number",
+    "email": "Email",
+    "registeredAt": "Registration date",
+    "actions": "Actions",
+    "address": "Address",
+    "notes": "Notes",
+    "id": "Patient ID"
+  },
+  "gender": {
+    "female": "Female",
+    "male": "Male"
+  },
+  "filters": {
+    "search": "Search patients",
+    "placeholder": "Search by name, email, or phone",
+    "allGenders": "All genders",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "label": "Patients list",
+    "caption": "Fictional patient records. Email and registration date are demo metadata."
+  },
+  "empty": {
+    "title": "No patients found",
+    "description": "Try a different search or clear the filters to view patients."
+  },
+  "pagination": {
+    "label": "Patient list pagination",
+    "summary": "Showing {{start}}\u2013{{end}} of {{total}} patients",
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "create": {
+    "title": "Add Patient"
+  },
+  "edit": {
+    "title": "Edit Patient"
+  },
+  "form": {
+    "requiredHint": "Fields marked * are required.",
+    "selectGender": "Select gender",
+    "demoNotice": "Demo only. Save updates this session\u2019s in-memory data; nothing is sent to a server."
+  },
+  "validation": {
+    "summary": "Please check the highlighted fields.",
+    "required": "This field is required.",
+    "maxLength": "Use no more than {{max}} characters.",
+    "pastDate": "Enter a valid date before today."
+  },
+  "notFound": {
+    "title": "Patient not found",
+    "description": "This patient is not in the demo collection. A refresh or leaving this module resets locally added patients."
+  },
+  "details": {
+    "personal": "Personal Information",
+    "metadataNotice": "Email and registration date are read-only demo metadata.",
+    "medical": "Medical Information",
+    "allergies": "Allergies (fictional demo data)",
+    "noAllergyData": "No allergy information provided in this demo. This does not confirm the absence of allergies.",
+    "noNotes": "No notes provided."
+  },
+  "history": {
+    "title": "Patient History",
+    "appointments": "Appointments",
+    "visits": "Visits",
+    "prescriptions": "Prescriptions",
+    "documents": "Documents",
+    "placeholder": "History is not loaded in this UI demo. Records will be available after API integration."
+  }
+}
