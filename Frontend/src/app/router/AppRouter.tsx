@@ -1,6 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import MainLayout from "../../components/layout/MainLayout";
 import DashboardPage  from "../../modules/dashboard/pages/DashboardPage";
+import PatientsProvider from "../../modules/patients/components/PatientsProvider";
+import PatientsPage from "../../modules/patients/pages/PatientsPage";
+import PatientDetailsPage from "../../modules/patients/pages/PatientDetailsPage";
+import AppointmentsPage from "../../modules/appointments/pages/AppointmentsPage";
 
 export default function AppRouter() {
   return (
@@ -9,6 +13,11 @@ export default function AppRouter() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />}/>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/appointments" element={<AppointmentsPage />} />
+          <Route path="/patients" element={<PatientsProvider />}>
+            <Route index element={<PatientsPage />} />
+            <Route path=":id" element={<PatientDetailsPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<h1>404 - Page not found</h1>} />

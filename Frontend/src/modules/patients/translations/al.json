@@ -1,0 +1,100 @@
+﻿{
+  "title": "Pacient\u00ebt",
+  "subtitle": "Menaxhoni dhe shikoni pacient\u00ebt e klinik\u00ebs.",
+  "demoNotice": "--",
+  "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb",
+  "actions": {
+    "add": "Shto pacient",
+    "view": "Shiko detajet",
+    "edit": "Ndrysho pacientin",
+    "viewFor": "Shiko detajet e pacientit {{name}}",
+    "editFor": "Ndrysho t\u00eb dh\u00ebnat e pacientit {{name}}",
+    "cancel": "Anulo",
+    "save": "Ruaj",
+    "saveChanges": "Ruaj ndryshimet",
+    "close": "Mbyll dritaren",
+    "back": "Kthehu te pacient\u00ebt"
+  },
+  "overview": {
+    "total": "Gjithsej pacient\u00eb",
+    "newThisMonth": "Pacient\u00eb t\u00eb rinj k\u00ebt\u00eb muaj",
+    "demoTotal": "Pacient\u00eb n\u00eb k\u00ebt\u00eb koleksion demonstrues",
+    "demoMonth": "Muaji i raportimit demonstrues: {{month}}"
+  },
+  "fields": {
+    "name": "Emri i pacientit",
+    "firstName": "Emri",
+    "lastName": "Mbiemri",
+    "dateOfBirth": "Dat\u00eblindja",
+    "gender": "Gjinia",
+    "phone": "Numri i telefonit",
+    "email": "Emaili",
+    "registeredAt": "Data e regjistrimit",
+    "actions": "Veprimet",
+    "address": "Adresa",
+    "notes": "Sh\u00ebnime",
+    "id": "ID e pacientit"
+  },
+  "gender": {
+    "female": "Fem\u00ebr",
+    "male": "Mashkull"
+  },
+  "filters": {
+    "search": "K\u00ebrko pacient\u00eb",
+    "placeholder": "K\u00ebrko sipas emrit, emailit ose telefonit",
+    "allGenders": "T\u00eb gjitha gjinit\u00eb",
+    "clear": "Pastro filtrat"
+  },
+  "table": {
+    "label": "Lista e pacient\u00ebve",
+    "caption": "T\u00eb dh\u00ebna fiktive t\u00eb pacient\u00ebve. Emaili dhe data e regjistrimit jan\u00eb t\u00eb dh\u00ebna demonstrimi."
+  },
+  "empty": {
+    "title": "Nuk u gjet asnj\u00eb pacient",
+    "description": "Provoni nj\u00eb k\u00ebrkim tjet\u00ebr ose pastroni filtrat p\u00ebr t\u00eb shfaqur pacient\u00ebt."
+  },
+  "pagination": {
+    "label": "Faqet e list\u00ebs s\u00eb pacient\u00ebve",
+    "summary": "Po shfaqen {{start}}\u2013{{end}} nga {{total}} pacient\u00eb",
+    "page": "Faqja {{page}} nga {{total}}",
+    "previous": "Faqja e m\u00ebparshme",
+    "next": "Faqja tjet\u00ebr"
+  },
+  "create": {
+    "title": "Shto pacient"
+  },
+  "edit": {
+    "title": "Ndrysho pacientin"
+  },
+  "form": {
+    "requiredHint": "Fushat e sh\u00ebnuara me * jan\u00eb t\u00eb detyrueshme.",
+    "selectGender": "Zgjidh gjinin\u00eb",
+    "demoNotice": "Vet\u00ebm p\u00ebr demonstrim. Ruajtja p\u00ebrdit\u00ebson t\u00eb dh\u00ebnat vet\u00ebm n\u00eb kujtes\u00eb gjat\u00eb k\u00ebsaj seance; asgj\u00eb nuk d\u00ebrgohet n\u00eb server."
+  },
+  "validation": {
+    "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
+    "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
+    "maxLength": "Lejohen deri n\u00eb {{max}} karaktere.",
+    "pastDate": "Vendosni nj\u00eb dat\u00eb t\u00eb vlefshme p\u00ebrpara dit\u00ebs s\u00eb sotme."
+  },
+  "notFound": {
+    "title": "Pacienti nuk u gjet",
+    "description": "Ky pacient nuk gjendet n\u00eb koleksionin demonstrues. Rifreskimi i faqes ose dalja nga ky modul fshin pacient\u00ebt e shtuar gjat\u00eb seanc\u00ebs."
+  },
+  "details": {
+    "personal": "T\u00eb dh\u00ebnat personale",
+    "metadataNotice": "Emaili dhe data e regjistrimit jan\u00eb t\u00eb dh\u00ebna demonstrimi dhe nuk mund t\u00eb ndryshohen.",
+    "medical": "T\u00eb dh\u00ebnat mjek\u00ebsore",
+    "allergies": "Alergjit\u00eb (t\u00eb dh\u00ebna fiktive)",
+    "noAllergyData": "N\u00eb k\u00ebt\u00eb demonstrim nuk jan\u00eb dh\u00ebn\u00eb t\u00eb dh\u00ebna p\u00ebr alergjit\u00eb. Kjo nuk konfirmon munges\u00ebn e alergjive.",
+    "noNotes": "Nuk jan\u00eb dh\u00ebn\u00eb sh\u00ebnime."
+  },
+  "history": {
+    "title": "Historiku i pacientit",
+    "appointments": "Terminet",
+    "visits": "Vizitat",
+    "prescriptions": "Recetat",
+    "documents": "Dokumentet",
+    "placeholder": "Historiku nuk ngarkohet n\u00eb k\u00ebt\u00eb demonstrim. T\u00eb dh\u00ebnat do t\u00eb shfaqen pas lidhjes me API-n\u00eb."
+  }
+}

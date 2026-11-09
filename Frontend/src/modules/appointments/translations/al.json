@@ -1,0 +1,118 @@
+﻿{
+  "title": "Terminet",
+  "subtitle": "Menaxhoni dhe organizoni terminet e pacient\u00ebve",
+  "demoNotice": "Hap\u00ebsir\u00eb demonstrimi. T\u00eb gjith\u00eb pacient\u00ebt, mjek\u00ebt dhe terminet jan\u00eb fiktive. Ndryshimet ruhen vet\u00ebm n\u00eb kujtes\u00eb dhe humbasin kur rifreskoni faqen ose largoheni prej saj. Nuk caktohen termine reale.",
+  "demoDate": "Dita e demonstrimit: {{date}}.",
+  "stats": {
+    "total": "Gjithsej termine",
+    "totalHint": "T\u00eb gjitha terminet n\u00eb k\u00ebt\u00eb demonstrim",
+    "today": "Terminet e sotme",
+    "todayHint": "T\u00eb gjitha statuset n\u00eb dit\u00ebn e demonstrimit",
+    "upcoming": "Terminet e ardhshme",
+    "upcomingHint": "T\u00eb planifikuara ose me pacient t\u00eb mb\u00ebrritur, q\u00eb fillojn\u00eb m\u00eb von\u00eb",
+    "cancelled": "Terminet e anuluara",
+    "cancelledHint": "T\u00eb anuluara n\u00eb k\u00ebt\u00eb koleksion demonstrues"
+  },
+  "statuses": {
+    "1": "Planifikuar",
+    "2": "Pacienti ka mb\u00ebrritur",
+    "3": "P\u00ebrfunduar",
+    "4": "Anuluar",
+    "5": "Nuk u paraqit"
+  },
+  "fields": {
+    "patient": "Pacienti",
+    "doctor": "Mjeku",
+    "date": "Data",
+    "startTime": "Ora e fillimit",
+    "endTime": "Ora e p\u00ebrfundimit",
+    "reason": "Arsyeja",
+    "notes": "Sh\u00ebnime",
+    "status": "Statusi",
+    "actions": "Veprimet",
+    "id": "ID e terminit"
+  },
+  "actions": {
+    "new": "Termin i ri",
+    "details": "Shiko detajet",
+    "edit": "Ndrysho terminin",
+    "viewFor": "Shiko terminin e pacientit {{name}}",
+    "editFor": "Ndrysho terminin e pacientit {{name}}",
+    "save": "Ruaj",
+    "saveChanges": "Ruaj ndryshimet",
+    "cancel": "Anulo",
+    "close": "Mbyll"
+  },
+  "views": {
+    "label": "Pamja e termineve",
+    "list": "Lista",
+    "calendar": "Kalendari"
+  },
+  "filters": {
+    "search": "K\u00ebrko termine",
+    "placeholder": "K\u00ebrko pacientin ose mjekun",
+    "allStatuses": "T\u00eb gjitha statuset",
+    "clear": "Pastro filtrat"
+  },
+  "table": {
+    "label": "Terminet",
+    "caption": "Termine fiktive demonstrimi, t\u00eb renditura sipas dat\u00ebs dhe or\u00ebs s\u00eb fillimit."
+  },
+  "empty": {
+    "title": "Nuk u gjet asnj\u00eb termin",
+    "description": "Provoni nj\u00eb k\u00ebrkim tjet\u00ebr ose pastroni filtrat p\u00ebr t\u00eb shfaqur terminet."
+  },
+  "pagination": {
+    "label": "Faqet e list\u00ebs s\u00eb termineve",
+    "summary": "Po shfaqen {{start}}\u2013{{end}} nga {{total}} termine",
+    "page": "Faqja {{page}} nga {{total}}",
+    "previous": "Faqja e m\u00ebparshme",
+    "next": "Faqja tjet\u00ebr"
+  },
+  "calendar": {
+    "label": "Kalendari i termineve",
+    "caption": "Kalendari i termineve p\u00ebr {{month}}",
+    "previous": "Muaji i m\u00ebparsh\u00ebm",
+    "next": "Muaji tjet\u00ebr",
+    "today": "Sot",
+    "hint": "Pikat tregojn\u00eb dit\u00ebt me termine q\u00eb p\u00ebrputhen me k\u00ebrkimin dhe statusin e zgjedhur. Zgjidhni nj\u00eb dit\u00eb p\u00ebr t\u00eb par\u00eb terminet.",
+    "dayLabel": "{{date}}: {{count}} termine",
+    "count_one": "{{count}} termin",
+    "count_other": "{{count}} termine",
+    "empty": "Nuk ka termine q\u00eb p\u00ebrputhen me filtrat p\u00ebr k\u00ebt\u00eb dit\u00eb."
+  },
+  "create": {
+    "title": "Termin i ri"
+  },
+  "edit": {
+    "title": "Ndrysho terminin"
+  },
+  "details": {
+    "title": "Detajet e terminit",
+    "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb"
+  },
+  "form": {
+    "demoNotice": "Vet\u00ebm p\u00ebr demonstrim. Ndryshimet p\u00ebrdit\u00ebsojn\u00eb t\u00eb dh\u00ebnat e p\u00ebrkohshme t\u00eb k\u00ebsaj seance; asgj\u00eb nuk d\u00ebrgohet n\u00eb server.",
+    "requiredHint": "Fushat e sh\u00ebnuara me * jan\u00eb t\u00eb detyrueshme. Oraret p\u00ebrdorin or\u00ebn lokale t\u00eb klinik\u00ebs t\u00eb shfaqur n\u00eb k\u00ebt\u00eb pajisje.",
+    "patientId": "Pacienti",
+    "doctorId": "Mjeku",
+    "startTime": "Data dhe ora e fillimit",
+    "endTime": "Data dhe ora e p\u00ebrfundimit",
+    "status": "Statusi",
+    "reason": "Arsyeja",
+    "notes": "Sh\u00ebnime",
+    "selectPatient": "Zgjidh pacientin",
+    "selectDoctor": "Zgjidh mjekun"
+  },
+  "validation": {
+    "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
+    "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
+    "dateTime": "Vendosni nj\u00eb dat\u00eb dhe or\u00eb t\u00eb vlefshme.",
+    "endAfterStart": "Ora e p\u00ebrfundimit duhet t\u00eb jet\u00eb pas or\u00ebs s\u00eb fillimit.",
+    "status": "Zgjidhni nj\u00eb status t\u00eb vlefsh\u00ebm t\u00eb terminit."
+  },
+  "feedback": {
+    "created": "Termini i p\u00ebrkohsh\u00ebm u shtua n\u00eb k\u00ebt\u00eb demonstrim. Nuk \u00ebsht\u00eb ruajtur n\u00eb server.",
+    "updated": "Termini i p\u00ebrkohsh\u00ebm u p\u00ebrdit\u00ebsua n\u00eb k\u00ebt\u00eb demonstrim. Nuk \u00ebsht\u00eb ruajtur n\u00eb server."
+  }
+}
