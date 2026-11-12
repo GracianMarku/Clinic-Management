@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import LoginPage from "../../modules/auth/pages/LoginPage";
 import MainLayout from "../../components/layout/MainLayout";
 import DashboardPage  from "../../modules/dashboard/pages/DashboardPage";
 import PatientsProvider from "../../modules/patients/components/PatientsProvider";
@@ -10,6 +11,8 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<LoginPage />} />
+
         <Route element={<MainLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />}/>
           <Route path="/dashboard" element={<DashboardPage />} />
