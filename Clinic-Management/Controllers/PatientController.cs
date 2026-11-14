@@ -33,7 +33,7 @@ namespace Clinic_Management.Controllers
         public async Task<IActionResult> Create([FromBody] CreatePatientDto dto, CancellationToken ct)
         {
             var created = await _patientService.CreateAsync(dto, ct);
-            return CreatedAtAction(nameof(GetById), new { id = created.PatientId}, created);
+            return Ok(created);
         }
 
         [HttpPut("{id:int}")]
