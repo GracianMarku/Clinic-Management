@@ -1,41 +1,112 @@
-﻿import type { Gender, Patient, PatientFormValues } from "./types";
+﻿
+import { Gender } from "./sdk/patientsTypes";
+import type { Patient } from "./sdk/patientsTypes";
+import type { PatientFormValues } from "./types";
 
-export function localDateString(date = new Date()) {
+// Returns today's date in YYYY-MM-DD format
+export function localDateString(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export function filterPatients(patients: Patient[], search: string, gender: Gender | "") {
+// Filters patients by name, phone number, and gender
+export function filterPatients(
+  patients: Patient[],
+  search: string,
+  gender: Gender | ""
+): Patient[] {
   const query = search.trim().toLocaleLowerCase();
   const phoneQuery = query.replace(/[\s()+-]/g, "");
+
   return patients.filter((patient) => {
-    const matchesSearch = !query || [`${patient.firstName} ${patient.lastName}`, patient.email ?? "", patient.phone]
-      .some((value) => value.toLocaleLowerCase().includes(query))
-      || (phoneQuery.length > 0 && patient.phone.replace(/[\s()+-]/g, "").includes(phoneQuery));
+    const matchesSearch =
+      !query ||
+      [
+        `${patient.firstName} ${patient.lastName}`,
+        patient.phone,
+      ].some((value) =>
+        value.toLocaleLowerCase().includes(query)
+      ) ||
+      (phoneQuery.length > 0 &&
+        patient.phone
+          .replace(/[\s()+-]/g, "")
+          .includes(phoneQuery));
+
     return matchesSearch && (!gender || patient.gender === gender);
   });
 }
 
-export interface FieldError { key: string; max?: number }
-export type PatientFormErrors = Partial<Record<keyof PatientFormValues, FieldError>>;
+// Validation error structure
+export interface FieldError {
+  key: string;
+  max?: number;
+}
 
-export function validatePatient(values: PatientFormValues, mode: "create" | "edit", today = localDateString()): PatientFormErrors {
+export type PatientFormErrors = Partial<
+  Record<keyof PatientFormValues, FieldError>
+>;
+
+// Validates patient form before creating or updating
+export function validatePatient(
+  values: PatientFormValues,
+  mode: "create" | "edit",
+  today = localDateString()
+): PatientFormErrors {
   const errors: PatientFormErrors = {};
+
+  // First name and last name
   for (const field of ["firstName", "lastName"] as const) {
-    if (!values[field].trim()) errors[field] = { key: "validation.required" };
-    else if (values[field].length > 100) errors[field] = { key: "validation.maxLength", max: 100 };
+    if (!values[field].trim()) {
+      errors[field] = { key: "validation.required" };
+    } else if (values[field].length > 100) {
+      errors[field] = {
+        key: "validation.maxLength",
+        max: 100,
+      };
+    }
   }
-  if (!values.dateOfBirth) errors.dateOfBirth = { key: "validation.required" };
-  else {
+
+  // Date of birth
+  if (!values.dateOfBirth) {
+    errors.dateOfBirth = { key: "validation.required" };
+  } else {
     const parsed = new Date(`${values.dateOfBirth}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dateOfBirth) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== values.dateOfBirth || values.dateOfBirth >= today) {
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(values.dateOfBirth) ||
+      !Number.isFinite(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== values.dateOfBirth ||
+      values.dateOfBirth >= today
+    ) {
       errors.dateOfBirth = { key: "validation.pastDate" };
     }
   }
-  if (values.gender !== "male" && values.gender !== "female") errors.gender = { key: "validation.required" };
-  // Phone is non-nullable in both DTOs. FluentValidation adds different maximum lengths.
-  if (!values.phone.trim()) errors.phone = { key: "validation.required" };
-  else if (values.phone.length > (mode === "create" ? 30 : 20)) errors.phone = { key: "validation.maxLength", max: mode === "create" ? 30 : 20 };
-  if (mode === "edit" && values.address.length > 300) errors.address = { key: "validation.maxLength", max: 300 };
-  if (mode === "create" && values.notes.length > 500) errors.notes = { key: "validation.maxLength", max: 500 };
+
+  // Gender
+  if (values.gender !== Gender.Male && values.gender !== Gender.Female) {
+    errors.gender = { key: "validation.required" };
+  }
+
+  // Phone
+  const maxPhoneLength = mode === "create" ? 30 : 20;
+  if (values.phone.trim() && values.phone.length > maxPhoneLength) {
+    errors.phone = { key: "validation.maxLength", max: maxPhoneLength };
+  }
+
+  // Address
+  if (mode === "edit" && values.address.length > 300) {
+    errors.address = {
+      key: "validation.maxLength",
+      max: 300,
+    };
+  }
+
+  // Notes
+  if (mode === "create" && values.notes.length > 500) {
+    errors.notes = {
+      key: "validation.maxLength",
+      max: 500,
+    };
+  }
+
   return errors;
 }

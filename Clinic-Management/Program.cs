@@ -134,9 +134,17 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
-           
 
-
+            builder.Services.AddCors(opstions =>
+            {
+                opstions.AddPolicy("ReactFrontend", policy =>
+                {
+                    policy.WithOrigins("http://localhost:5173")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+                
             var app = builder.Build();
 
             app.UseMiddleware<ExceptionMiddleware>();
@@ -149,6 +157,8 @@ namespace Clinic_Management
             }
 
             app.UseHttpsRedirection();
+
+            app.UseCors("ReactFrontend");
 
             app.UseAuthentication();
             app.UseAuthorization();
