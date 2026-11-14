@@ -1,7 +1,7 @@
-﻿import { CalendarCheck, CalendarClock, CalendarDays, CalendarX } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { appointmentStats } from "../appointmentUtils";
-import type { Appointment } from "../types";
+import type { Appointment } from "../sdk/appointmentsTypes";
 
 export default function AppointmentsOverview({ appointments, now }: { appointments: Appointment[]; now: Date }) {
   const { t, i18n } = useTranslation("appointments");

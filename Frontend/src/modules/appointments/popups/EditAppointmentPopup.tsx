@@ -1,9 +1,19 @@
-﻿import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import AppointmentForm from "../components/AppointmentForm";
-import type { Appointment, AppointmentValues } from "../types";
+import { useAppointments } from "../hooks/useAppointments";
+import type { Appointment } from "../sdk/appointmentsTypes";
 import AppointmentPopupFrame from "./AppointmentPopupFrame";
 
-export default function EditAppointmentPopup({ appointment, onClose, onSave }: { appointment: Appointment | null; onClose: () => void; onSave: (id: string, values: AppointmentValues) => void }) {
+export default function EditAppointmentPopup({ appointment, onClose }: { appointment: Appointment; onClose: () => void }) {
   const { t } = useTranslation("appointments");
-  return <AppointmentPopupFrame open={!!appointment} onClose={onClose} title={t("edit.title")}>{appointment && <AppointmentForm key={appointment.id} initialValues={appointment} onCancel={onClose} onSave={(values) => onSave(appointment.id, values)} />}</AppointmentPopupFrame>;
+  const { updateAppointment } = useAppointments();
+  const [saving, setSaving] = useState(false);
+  return <AppointmentPopupFrame open onClose={onClose} busy={saving} title={t("edit.title")}>
+    <AppointmentForm key={appointment.appointmentId} initialValues={appointment}
+      onSavingChange={setSaving} onCancel={onClose} onSave={async (dto) => {
+        await updateAppointment(appointment.appointmentId, dto);
+        onClose();
+      }} />
+  </AppointmentPopupFrame>;
 }

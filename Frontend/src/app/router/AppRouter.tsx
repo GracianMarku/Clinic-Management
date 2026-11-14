@@ -5,6 +5,7 @@ import DashboardPage  from "../../modules/dashboard/pages/DashboardPage";
 import PatientsProvider from "../../modules/patients/components/PatientsProvider";
 import PatientsPage from "../../modules/patients/pages/PatientsPage";
 import PatientDetailsPage from "../../modules/patients/pages/PatientDetailsPage";
+import AppointmentsProvider from "../../modules/appointments/components/AppointmentsProvider";
 import AppointmentsPage from "../../modules/appointments/pages/AppointmentsPage";
 import UsersPage from "../../modules/users/pages/UsersPage";
 
@@ -17,7 +18,9 @@ export default function AppRouter() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />}/>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/appointments" element={<AppointmentsPage />} />
+          <Route path="/appointments" element={<AppointmentsProvider />}>
+            <Route index element={<AppointmentsPage />} />
+          </Route>
           <Route path="/patients" element={<PatientsProvider />}>
             <Route index element={<PatientsPage />} />
             <Route path=":id" element={<PatientDetailsPage />} />

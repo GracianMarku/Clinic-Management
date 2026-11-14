@@ -1,12 +1,12 @@
-﻿import { useTranslation } from "react-i18next";
-import type { AppointmentStatus } from "../types";
+import { useTranslation } from "react-i18next";
+import { AppointmentStatus } from "../sdk/appointmentsTypes";
 
 const styles: Record<AppointmentStatus, string> = {
-  1: "border-teal-100 bg-teal-50 text-teal-800",
-  2: "border-blue-100 bg-blue-50 text-blue-800",
-  3: "border-slate-200 bg-slate-100 text-slate-700",
-  4: "border-red-100 bg-red-50 text-red-800",
-  5: "border-amber-100 bg-amber-50 text-amber-800",
+  [AppointmentStatus.Scheduled]: "border-teal-100 bg-teal-50 text-teal-800",
+  [AppointmentStatus.CheckedIn]: "border-blue-100 bg-blue-50 text-blue-800",
+  [AppointmentStatus.Completed]: "border-slate-200 bg-slate-100 text-slate-700",
+  [AppointmentStatus.Cancelled]: "border-red-100 bg-red-50 text-red-800",
+  [AppointmentStatus.NoShow]: "border-amber-100 bg-amber-50 text-amber-800",
 };
 export default function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
   const { t } = useTranslation("appointments");
