@@ -1,27 +1,57 @@
-﻿import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
-import { mockPatients } from "../data/mockPatients";
+import * as api from "../sdk/patientsApi";
+import type { CreatePatientDto, Patient, UpdatePatientDto } from "../sdk/patientsTypes";
 import { PatientsContext } from "../hooks/usePatients";
-import { localDateString } from "../patientUtils";
-import type { Patient, PatientFormValues } from "../types";
 
 export default function PatientsProvider() {
-  const [patients, setPatients] = useState<Patient[]>(() => structuredClone(mockPatients));
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const listRequest = useRef<AbortController | null>(null);
 
-  function createPatient(values: PatientFormValues) {
-    if (!values.gender) return;
-    const patient: Patient = {
-      ...values, gender: values.gender, id: `DEMO-${crypto.randomUUID().slice(0, 8)}`,
-      registeredAt: localDateString(), allergies: [],
-    };
-    setPatients((current) => [patient, ...current]);
-  }
+  const refreshPatients = useCallback(async () => {
+    listRequest.current?.abort();
+    const request = new AbortController();
+    listRequest.current = request;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await api.getPatients(request.signal);
+      if (!request.signal.aborted) setPatients(data);
+    } catch (err: unknown) {
+      if (!request.signal.aborted) setError(api.patientErrorKey(err));
+    } finally {
+      if (!request.signal.aborted) setIsLoading(false);
+    }
+  }, []);
 
-  function updatePatient(id: string, values: PatientFormValues) {
-    if (!values.gender) return;
-    const gender = values.gender;
-    setPatients((current) => current.map((patient) => patient.id === id ? { ...patient, ...values, gender } : patient));
-  }
+  useEffect(() => () => { listRequest.current?.abort(); }, []);
 
-  return <PatientsContext.Provider value={{ patients, createPatient, updatePatient }}><Outlet /></PatientsContext.Provider>;
+  const createPatient = useCallback(async (dto: CreatePatientDto) => {
+    const patient = await api.createPatient(dto);
+    setNotice("success.created");
+    await refreshPatients();
+    return patient;
+  }, [refreshPatients]);
+
+  const updatePatient = useCallback(async (id: number, dto: UpdatePatientDto) => {
+    const patient = await api.updatePatient(id, dto);
+    setNotice("success.updated");
+    await refreshPatients();
+    return patient;
+  }, [refreshPatients]);
+
+  const deletePatient = useCallback(async (id: number) => {
+    await api.deletePatient(id);
+    setNotice("success.deleted");
+    await refreshPatients();
+  }, [refreshPatients]);
+
+  const value = useMemo(() => ({ patients, isLoading, error, notice, refreshPatients,
+    getPatient: api.getPatient, createPatient, updatePatient, deletePatient }),
+  [patients, isLoading, error, notice, refreshPatients, createPatient, updatePatient, deletePatient]);
+
+  return <PatientsContext.Provider value={value}><Outlet /></PatientsContext.Provider>;
 }

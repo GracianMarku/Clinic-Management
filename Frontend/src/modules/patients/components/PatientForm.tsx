@@ -1,22 +1,28 @@
-﻿import { useId, useState, type FormEvent } from "react";
+﻿import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { localDateString, validatePatient, type PatientFormErrors } from "../patientUtils";
+import { Gender } from "../sdk/patientsTypes";
+import { patientErrorKey } from "../sdk/patientsApi";
 import type { PatientFormValues } from "../types";
 
 interface Props {
   mode: "create" | "edit";
   initialValues?: PatientFormValues;
-  onSave: (values: PatientFormValues) => void;
+  onSave: (values: PatientFormValues) => Promise<void>;
+  onSavingChange: (saving: boolean) => void;
   onCancel: () => void;
 }
 const blankPatient: PatientFormValues = { firstName: "", lastName: "", dateOfBirth: "", gender: "", phone: "", address: "", notes: "" };
 
-export default function PatientForm({ mode, initialValues, onSave, onCancel }: Props) {
+export default function PatientForm({ mode, initialValues, onSave, onCancel, onSavingChange }: Props) {
   const { t } = useTranslation("patients");
   const id = useId();
   const [values, setValues] = useState<PatientFormValues>(() => initialValues ? { ...initialValues } : { ...blankPatient });
   const [errors, setErrors] = useState<PatientFormErrors>({});
+  const [saving, setSaving] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const submitting = useRef(false);
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
 
@@ -25,8 +31,10 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel }: P
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    setRequestError(null);
     const nextErrors = validatePatient(values, mode);
     setErrors(nextErrors);
     const firstError = Object.keys(nextErrors)[0];
@@ -34,21 +42,34 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel }: P
       document.getElementById(`${id}-${firstError}`)?.focus();
       return;
     }
-    onSave({
+    submitting.current = true;
+    setSaving(true);
+    onSavingChange(true);
+    try {
+      await onSave({
       ...values,
       firstName: values.firstName.trim(), lastName: values.lastName.trim(),
       phone: values.phone.trim(), address: values.address.trim(), notes: values.notes.trim(),
-    });
+      });
+    } catch (error: unknown) {
+      setRequestError(patientErrorKey(error));
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+      onSavingChange(false);
+    }
   }
 
   const inputClass = "mt-2 min-h-10 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-destructive";
   const fields = ["firstName", "lastName", "dateOfBirth", "gender", "phone", "address", "notes"] as const;
-  const required = ["firstName", "lastName", "dateOfBirth", "gender", "phone"];
+  const required = ["firstName", "lastName", "dateOfBirth", "gender"];
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
       <p className="text-xs leading-5 text-slate-500">{t("form.requiredHint")}</p>
       {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
+      {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
+      <fieldset disabled={saving} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map((field) => {
           const fieldId = `${id}-${field}`;
@@ -63,8 +84,8 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel }: P
               {field === "gender" ? (
                 <select {...shared} onChange={(e) => update(field, e.target.value)}>
                   <option value="">{t("form.selectGender")}</option>
-                  <option value="female">{t("gender.female")}</option>
-                  <option value="male">{t("gender.male")}</option>
+                  <option value={Gender.Female}>{t("gender.female")}</option>
+                  <option value={Gender.Male}>{t("gender.male")}</option>
                 </select>
               ) : field === "notes" ? (
                 <textarea {...shared} rows={3} maxLength={mode === "create" ? 500 : undefined} onChange={(e) => update(field, e.target.value)} />
@@ -84,8 +105,9 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel }: P
       </div>
       <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
         <Button type="button" variant="outline" size="lg" onClick={onCancel}>{t("actions.cancel")}</Button>
-        <Button type="submit" size="lg">{t(mode === "create" ? "actions.save" : "actions.saveChanges")}</Button>
+        <Button type="submit" size="lg">{t(saving ? "actions.saving" : mode === "create" ? "actions.save" : "actions.saveChanges")}</Button>
       </div>
+      </fieldset>
     </form>
   );
 }

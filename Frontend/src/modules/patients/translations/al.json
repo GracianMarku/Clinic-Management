@@ -1,7 +1,6 @@
-﻿{
+{
   "title": "Pacient\u00ebt",
   "subtitle": "Menaxhoni dhe shikoni pacient\u00ebt e klinik\u00ebs.",
-  "demoNotice": "--",
   "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb",
   "actions": {
     "add": "Shto pacient",
@@ -13,13 +12,15 @@
     "save": "Ruaj",
     "saveChanges": "Ruaj ndryshimet",
     "close": "Mbyll dritaren",
-    "back": "Kthehu te pacient\u00ebt"
+    "back": "Kthehu te pacient\u00ebt",
+    "delete": "Fshi pacientin",
+    "deleteFor": "Fshi pacientin {{name}}",
+    "saving": "Duke ruajtur...",
+    "deleting": "Duke fshir\u00eb...",
+    "retry": "Provo p\u00ebrs\u00ebri"
   },
   "overview": {
-    "total": "Gjithsej pacient\u00eb",
-    "newThisMonth": "Pacient\u00eb t\u00eb rinj k\u00ebt\u00eb muaj",
-    "demoTotal": "Pacient\u00eb n\u00eb k\u00ebt\u00eb koleksion demonstrues",
-    "demoMonth": "Muaji i raportimit demonstrues: {{month}}"
+    "total": "Gjithsej pacient\u00eb"
   },
   "fields": {
     "name": "Emri i pacientit",
@@ -28,8 +29,6 @@
     "dateOfBirth": "Dat\u00eblindja",
     "gender": "Gjinia",
     "phone": "Numri i telefonit",
-    "email": "Emaili",
-    "registeredAt": "Data e regjistrimit",
     "actions": "Veprimet",
     "address": "Adresa",
     "notes": "Sh\u00ebnime",
@@ -41,13 +40,13 @@
   },
   "filters": {
     "search": "K\u00ebrko pacient\u00eb",
-    "placeholder": "K\u00ebrko sipas emrit, emailit ose telefonit",
+    "placeholder": "K\u00ebrko sipas emrit ose telefonit",
     "allGenders": "T\u00eb gjitha gjinit\u00eb",
     "clear": "Pastro filtrat"
   },
   "table": {
     "label": "Lista e pacient\u00ebve",
-    "caption": "T\u00eb dh\u00ebna fiktive t\u00eb pacient\u00ebve. Emaili dhe data e regjistrimit jan\u00eb t\u00eb dh\u00ebna demonstrimi."
+    "caption": "T\u00eb dh\u00ebnat e pacient\u00ebve t\u00eb klinik\u00ebs."
   },
   "empty": {
     "title": "Nuk u gjet asnj\u00eb pacient",
@@ -68,8 +67,7 @@
   },
   "form": {
     "requiredHint": "Fushat e sh\u00ebnuara me * jan\u00eb t\u00eb detyrueshme.",
-    "selectGender": "Zgjidh gjinin\u00eb",
-    "demoNotice": "Vet\u00ebm p\u00ebr demonstrim. Ruajtja p\u00ebrdit\u00ebson t\u00eb dh\u00ebnat vet\u00ebm n\u00eb kujtes\u00eb gjat\u00eb k\u00ebsaj seance; asgj\u00eb nuk d\u00ebrgohet n\u00eb server."
+    "selectGender": "Zgjidh gjinin\u00eb"
   },
   "validation": {
     "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
@@ -79,14 +77,13 @@
   },
   "notFound": {
     "title": "Pacienti nuk u gjet",
-    "description": "Ky pacient nuk gjendet n\u00eb koleksionin demonstrues. Rifreskimi i faqes ose dalja nga ky modul fshin pacient\u00ebt e shtuar gjat\u00eb seanc\u00ebs."
+    "description": "Nuk ka pacient me k\u00ebt\u00eb ID."
   },
   "details": {
     "personal": "T\u00eb dh\u00ebnat personale",
-    "metadataNotice": "Emaili dhe data e regjistrimit jan\u00eb t\u00eb dh\u00ebna demonstrimi dhe nuk mund t\u00eb ndryshohen.",
     "medical": "T\u00eb dh\u00ebnat mjek\u00ebsore",
-    "allergies": "Alergjit\u00eb (t\u00eb dh\u00ebna fiktive)",
-    "noAllergyData": "N\u00eb k\u00ebt\u00eb demonstrim nuk jan\u00eb dh\u00ebn\u00eb t\u00eb dh\u00ebna p\u00ebr alergjit\u00eb. Kjo nuk konfirmon munges\u00ebn e alergjive.",
+    "allergies": "Alergjit\u00eb",
+    "noAllergyData": "T\u00eb dh\u00ebnat p\u00ebr alergjit\u00eb menaxhohen ve\u00e7mas dhe nuk ngarkohen k\u00ebtu. Kjo nuk konfirmon munges\u00ebn e alergjive.",
     "noNotes": "Nuk jan\u00eb dh\u00ebn\u00eb sh\u00ebnime."
   },
   "history": {
@@ -95,6 +92,27 @@
     "visits": "Vizitat",
     "prescriptions": "Recetat",
     "documents": "Dokumentet",
-    "placeholder": "Historiku nuk ngarkohet n\u00eb k\u00ebt\u00eb demonstrim. T\u00eb dh\u00ebnat do t\u00eb shfaqen pas lidhjes me API-n\u00eb."
+    "placeholder": "K\u00ebto t\u00eb dh\u00ebna nuk ngarkohen n\u00eb k\u00ebt\u00eb faqe."
+  },
+  "loading": "Duke ngarkuar t\u00eb dh\u00ebnat e pacient\u00ebve...",
+  "delete": {
+    "title": "Fshi pacientin",
+    "confirm": "T\u00eb fshihet pacienti {{name}}? Ky veprim nuk mund t\u00eb zhb\u00ebhet. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen."
+  },
+  "success": {
+    "created": "Pacienti u krijua.",
+    "updated": "Pacienti u p\u00ebrdit\u00ebsua.",
+    "deleted": "Pacienti u fshi."
+  },
+  "errors": {
+    "request": "K\u00ebrkesa d\u00ebshtoi. Ju lutemi provoni p\u00ebrs\u00ebri.",
+    "network": "Nuk mund t\u00eb lidhemi me serverin. Kontrolloni lidhjen dhe provoni p\u00ebrs\u00ebri.",
+    "validation": "Serveri i refuzoi k\u00ebto vlera. Kontrolloni fushat dhe kufijt\u00eb e gjat\u00ebsis\u00eb.",
+    "unauthorized": "K\u00ebrkohet autentikim. Ju lutemi hyni p\u00ebrs\u00ebri.",
+    "forbidden": "Nuk keni leje p\u00ebr k\u00ebt\u00eb veprim.",
+    "notFound": "Pacienti nuk u gjet. T\u00eb dh\u00ebnat mund t\u00eb jen\u00eb fshir\u00eb.",
+    "conflict": "Veprimi pengohet nga t\u00eb dh\u00ebnat e lidhura. Pacient\u00ebt me vizita nuk mund t\u00eb fshihen.",
+    "invalidId": "ID e pacientit \u00ebsht\u00eb e pavlefshme.",
+    "details": "Detajet e pacientit nuk mund t\u00eb ngarkohen."
   }
 }
