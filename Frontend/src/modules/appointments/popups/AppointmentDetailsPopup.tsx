@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export default function AppointmentDetailsPopup({ appointmentId, onClose, onEdit
   const [loading, setLoading] = useState(validId);
   const [error, setError] = useState<string | null>(validId ? null : "errors.invalidId");
   const [attempt, setAttempt] = useState(0);
+  
   useEffect(() => {
     if (!validId) return;
     const request = new AbortController();
@@ -33,6 +34,7 @@ export default function AppointmentDetailsPopup({ appointmentId, onClose, onEdit
     });
     return () => request.abort();
   }, [appointmentId, validId, getAppointment, attempt]);
+
   const dateTimes = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "long", timeStyle: "short", hour12: false });
   return <AppointmentPopupFrame open onClose={onClose} title={t("details.title")} description={t("details.description", { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}>
     {loading ? <p role="status" className="text-sm text-slate-500">{t("loading")}</p> : error ?

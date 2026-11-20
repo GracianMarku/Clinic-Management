@@ -1,0 +1,39 @@
+{
+  "title": "Recetat",
+  "description": "Menaxhoni recetat dhe barnat e përshkruara për vizitat e pacientëve.",
+  "loading": "Po ngarkohen të dhënat…",
+  "notProvided": "Nuk është shënuar",
+  "unavailable": "Nuk është në dispozicion",
+  "prescriptionId": "Receta #{{id}}",
+  "visitId": "Vizita #{{id}}",
+  "patientId": "Pacienti #{{id}}",
+  "actions": {
+    "add": "Shto recetë", "edit": "Ndrysho recetën", "delete": "Fshi", "deletePrescription": "Fshi recetën",
+    "addItem": "Shto bar", "editItem": "Ndrysho barin", "deleteItem": "Fshi barin",
+    "refresh": "Rifresko", "retry": "Provo përsëri", "clear": "Pastro filtrat", "back": "Kthehu te recetat",
+    "close": "Mbyll", "cancel": "Anulo", "save": "Ruaj", "saving": "Po ruhet…", "deleting": "Po fshihet…",
+    "viewFor": "Shiko recetën #{{id}}", "editFor": "Ndrysho recetën #{{id}}", "deleteFor": "Fshi recetën #{{id}}",
+    "editItemFor": "Ndrysho barin #{{id}}", "deleteItemFor": "Fshi barin #{{id}}"
+  },
+  "fields": {
+    "id": "ID-ja e recetës", "prescription": "Receta", "patient": "Pacienti", "visit": "Vizita",
+    "date": "Data e recetës", "notes": "Shënimet", "actions": "Veprimet", "medicationName": "Emri i barit",
+    "dose": "Doza", "frequency": "Shpeshtësia", "duration": "Kohëzgjatja", "instructions": "Udhëzimet"
+  },
+  "overview": { "label": "Përmbledhja e recetave", "total": "Gjithsej receta", "today": "Me datën e sotme (UTC)", "month": "Me datë të këtij muaji (UTC)" },
+  "filters": { "search": "Kërko receta", "placeholder": "Emri i pacientit, ID-ja e vizitës ose e recetës", "from": "Nga data", "to": "Deri më", "invalidRange": "Data e fundit nuk mund të jetë para datës së fillimit." },
+  "table": { "label": "Regjistri i recetave", "empty": "Ende nuk ka receta", "noMatches": "Asnjë recetë nuk përputhet me këta filtra" },
+  "pagination": { "label": "Faqëzimi i recetave", "summary": "Po shfaqen recetat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{pages}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
+  "form": { "description": "Zgjidhni një vizitë ekzistuese dhe shënoni datën e recetës. Shënimet janë fakultative.", "selectVisit": "Zgjidhni një vizitë", "noVisits": "Regjistroni një vizitë para se të shtoni një recetë.", "itemDescription": "Shënoni të dhënat e barit për recetën #{{id}}. Udhëzimet janë fakultative." },
+  "references": { "visits": "Të dhënat e vizitave nuk u ngarkuan.", "patients": "Emrat e pacientëve nuk u ngarkuan." },
+  "details": { "description": "Shikoni vizitën e lidhur dhe menaxhoni barnat e recetës.", "summary": "Përmbledhja e recetës", "items": "Barnat e recetës", "noItems": "Kjo recetë nuk përmban barna." },
+  "delete": { "prescription": "Ta fshini recetën #{{id}}? Ky veprim nuk mund të zhbëhet. Receta nuk mund të fshihet për sa kohë përmban barna.", "item": "Ta fshini barin #{{id}} nga receta? Ky veprim nuk mund të zhbëhet." },
+  "errors": {
+    "request": "Kërkesa nuk mund të përfundonte.", "network": "Nuk mund të lidhemi me serverin.", "required": "Plotësoni fushën e detyrueshme të përzgjedhur.",
+    "validation": "Kontrolloni vlerat e shënuara dhe provoni përsëri.", "unauthorized": "Hyni përsëri për të vazhduar.",
+    "forbidden": "Nuk keni leje për këtë veprim.", "notFound": "Regjistrimi i kërkuar nuk u gjet.",
+    "conflict": "Ky veprim bie ndesh me një regjistrim ekzistues.", "hasItems": "Kjo recetë nuk mund të fshihet për sa kohë përmban barna.",
+    "future": "Data e recetës nuk mund të jetë në të ardhmen (UTC).", "duplicate": "Ky bar gjendet tashmë në recetën e zgjedhur."
+  },
+  "feedback": { "created": "Receta u krijua.", "updated": "Receta u përditësua.", "deleted": "Receta u fshi.", "itemCreated": "Bari u shtua.", "itemUpdated": "Bari u përditësua.", "itemDeleted": "Bari u fshi." }
+}

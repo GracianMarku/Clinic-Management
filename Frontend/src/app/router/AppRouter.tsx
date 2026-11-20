@@ -9,6 +9,12 @@ const PatientsPage = lazy(() => import("../../modules/patients/pages/PatientsPag
 const PatientDetailsPage = lazy(() => import("../../modules/patients/pages/PatientDetailsPage"));
 const AppointmentsProvider = lazy(() => import("../../modules/appointments/components/AppointmentsProvider"));
 const AppointmentsPage = lazy(() => import("../../modules/appointments/pages/AppointmentsPage"));
+const VisitsProvider = lazy(() => import("../../modules/visits/components/VisitsProvider"));
+const PrescriptionsProvider = lazy(() => import("../../modules/prescriptions/components/PrescriptionsProvider"));
+const PrescriptionsPage = lazy(() => import("../../modules/prescriptions/pages/PrescriptionsPage"));
+const PrescriptionDetailsPage = lazy(() => import("../../modules/prescriptions/pages/PrescriptionDetailsPage"));
+const VisitsPage = lazy(() => import("../../modules/visits/pages/VisitsPage"));
+const VisitDetailsPage = lazy(() => import("../../modules/visits/pages/VisitDetailsPage"));
 const UsersPage = lazy(() => import("../../modules/users/pages/UsersPage"));
 
 const PublicLayout = lazy(() => import("../../modules/public-site/components/PublicLayout"));
@@ -41,6 +47,14 @@ export default function AppRouter() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/appointments" element={<AppointmentsProvider />}>
             <Route index element={<AppointmentsPage />} />
+          </Route>
+          <Route path="/visits" element={<VisitsProvider />}>
+            <Route index element={<VisitsPage />} />
+            <Route path=":id" element={<VisitDetailsPage />} />
+          </Route>
+          <Route path="/prescriptions" element={<PrescriptionsProvider />}>
+            <Route index element={<PrescriptionsPage />} />
+            <Route path=":id" element={<PrescriptionDetailsPage />} />
           </Route>
           <Route path="/patients" element={<PatientsProvider />}>
             <Route index element={<PatientsPage />} />
