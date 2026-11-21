@@ -1,0 +1,190 @@
+{
+  "brand": {
+    "name": "Klinika",
+    "tagline": "Kujdes, me v\u00ebmendje."
+  },
+  "nav": {
+    "home": "Kryefaqja",
+    "about": "Rreth nesh",
+    "services": "Sh\u00ebrbimet",
+    "doctors": "Mjek\u00ebt",
+    "contact": "Kontakti",
+    "book": "Rezervo nj\u00eb termin",
+    "login": "Hyr",
+    "main": "Navigimi kryesor",
+    "language": "Gjuha",
+    "open": "Hap navigimin",
+    "close": "Mbyll navigimin",
+    "menu": "Eksploro klinik\u00ebn",
+    "skip": "Kalo te p\u00ebrmbajtja kryesore",
+    "breadcrumb": "Vendndodhja n\u00eb faqe",
+    "notFound": "Faqja nuk u gjet"
+  },
+  "header": {
+    "welcome": "P\u00ebr pacient\u00ebt, familjet dhe nj\u00eb t\u00eb nes\u00ebrme m\u00eb t\u00eb sh\u00ebndetshme.",
+    "information": "Nj\u00eb qasje e v\u00ebmendshme ndaj sh\u00ebndetit tuaj."
+  },
+  "meta": {
+    "description": "Njihuni me informacionet e klinik\u00ebs, shembujt e sh\u00ebrbimeve dhe m\u00ebnyrat p\u00ebr t\u00eb k\u00ebrkuar termin. Detajet e klinik\u00ebs presin konfirmimin."
+  },
+  "actions": {
+    "contact": "Na kontaktoni",
+    "allServices": "Eksploro sh\u00ebrbimet",
+    "learnMore": "M\u00ebso m\u00eb shum\u00eb",
+    "learnAbout": "M\u00ebso p\u00ebr {{service}}",
+    "askAboutCare": "Pyet p\u00ebr k\u00ebt\u00eb sh\u00ebrbim",
+    "about": "Njihuni me klinik\u00ebn",
+    "team": "Njihuni me ekipin"
+  },
+  "hero": {
+    "eyebrow": "Sh\u00ebndeti juaj. Kapitulli i radh\u00ebs.",
+    "title": "Kujdesi i mir\u00eb nis",
+    "accent": "me nj\u00eb bised\u00eb.",
+    "description": "Kushtojini koh\u00eb sh\u00ebndetit tuaj. Eksploroni mund\u00ebsit\u00eb e kujdesit, njihuni me klinik\u00ebn dhe m\u00ebsoni si mund t\u00eb organizoni vizit\u00ebn e radh\u00ebs.",
+    "note": "Pak qart\u00ebsi ju ndihmon. Gjeni informacionin q\u00eb ju duhet p\u00ebrpara se t\u00eb na kontaktoni.",
+    "imageTitle": "Nj\u00eb rrug\u00eb m\u00eb e qart\u00eb drejt kujdesit.",
+    "imageSubtitle": "Hap pas hapi, me v\u00ebmendje.",
+    "pathLabel": "Rrug\u00ebtimi juaj, m\u00eb i qart\u00eb",
+    "path": {
+      "explore": "Eksploroni mund\u00ebsit\u00eb",
+      "understand": "Kuptoni hapin e radh\u00ebs",
+      "connect": "Kontaktoni klinik\u00ebn"
+    }
+  },
+  "images": {
+    "interior": "Fotografi ilustruese e nj\u00eb korridori t\u00eb ndri\u00e7uar sh\u00ebndet\u00ebsor, pa njer\u00ebz, me ul\u00ebse.",
+    "stethoscope": "Fotografi ilustruese e nj\u00eb stetoskopi mbi p\u00eblhur\u00eb.",
+    "illustrative": "Fotografi ilustruese. Nuk paraqet ambientet e klinik\u00ebs."
+  },
+  "services": {
+    "eyebrow": "Kujdesi dhe sh\u00ebrbimet",
+    "title": "Eksploroni mund\u00ebsit\u00eb e kujdesit.",
+    "intro": "Nj\u00eb pik\u00ebnisje p\u00ebr t\u00eb kuptuar llojet e kujdesit. Pyeteni klinik\u00ebn p\u00ebr disponueshm\u00ebrin\u00eb dhe sh\u00ebrbimet q\u00eb mund t\u00eb p\u00ebrshtaten me nevojat tuaja.",
+    "previewTitle": "Kujdes p\u00ebr t\u00eb p\u00ebrditshmen.\nDhe p\u00ebr hapat e ardhsh\u00ebm.",
+    "previewDescription": "Nj\u00eb hyrje n\u00eb mund\u00ebsit\u00eb e kujdesit, me hap\u00ebsir\u00eb p\u00ebr pyetjet dhe nevojat tuaja.",
+    "sampleNotice": "Vet\u00ebm shembuj sh\u00ebrbimesh. Sh\u00ebrbimet reale dhe disponueshm\u00ebria e klinik\u00ebs ende nuk jan\u00eb konfirmuar."
+  },
+  "about": {
+    "eyebrow": "Rreth klinik\u00ebs",
+    "title": "M\u00eb shum\u00eb mir\u00ebkuptim.\nNj\u00eb p\u00ebrvoj\u00eb m\u00eb personale.",
+    "intro": "Kujdesi sh\u00ebndet\u00ebsor nis me njer\u00ebzit. Kjo faqe ju ndihmon t\u00eb njiheni me klinik\u00ebn dhe t\u00eb p\u00ebrgatiteni p\u00ebr nj\u00eb bised\u00eb rreth kujdesit tuaj.",
+    "previewTitle": "Hap\u00ebsir\u00eb p\u00ebr pyetje.\nKoh\u00eb p\u00ebr t\u00eb kuptuar.",
+    "description": "Nj\u00eb p\u00ebrvoj\u00eb e v\u00ebmendshme kujdesi nis duke d\u00ebgjuar. Informacioni i qart\u00eb, bisedat me respekt dhe mir\u00ebkuptimi mund ta b\u00ebjn\u00eb hapin e radh\u00ebs m\u00eb t\u00eb leht\u00eb.",
+    "contentNotice": "Hyrje ilustruese. Informacionet e klinik\u00ebs dhe kjo qasje e propozuar presin miratimin.",
+    "imageEyebrow": "Nj\u00eb qasje e v\u00ebmendshme",
+    "imageTitle": "Njeriu vjen p\u00ebrpara procesit.",
+    "values": {
+      "listening": {
+        "title": "Hap\u00ebsir\u00eb p\u00ebr t\u00eb d\u00ebgjuar",
+        "description": "Nj\u00eb qasje q\u00eb u l\u00eb vend pyetjeve dhe shqet\u00ebsimeve tuaja."
+      },
+      "clarity": {
+        "title": "Qart\u00ebsi n\u00eb \u00e7do hap",
+        "description": "Gjuh\u00eb e thjesht\u00eb p\u00ebr t\u00eb kuptuar mund\u00ebsit\u00eb e kujdesit."
+      },
+      "respect": {
+        "title": "Kujdes me respekt",
+        "description": "V\u00ebmendje ndaj dinjitetit, privat\u00ebsis\u00eb dhe nevojave individuale."
+      }
+    },
+    "principlesEyebrow": "\u00c7far\u00eb ka r\u00ebnd\u00ebsi n\u00eb kujdes",
+    "principlesTitle": "Kujdes me v\u00ebmendje, q\u00eb nga biseda e par\u00eb.",
+    "principles": {
+      "mission": {
+        "title": "Mision me pacientin n\u00eb qend\u00ebr",
+        "description": "Misioni i propozuar \u00ebsht\u00eb i thjesht\u00eb: t\u00eb ndihmoj\u00eb njer\u00ebzit t\u00eb ndihen t\u00eb informuar dhe t\u00eb p\u00ebrfshir\u00eb n\u00eb kujdesin e tyre. Misioni zyrtar do t\u00eb shtohet pas konfirmimit."
+      },
+      "approach": {
+        "title": "Nj\u00eb qasje bashk\u00ebpunuese",
+        "description": "Biseda p\u00ebr kujdesin duhet t\u00eb l\u00ebr\u00eb vend p\u00ebr pyetje, shpjegime dhe kuptimin e hapave t\u00eb mundsh\u00ebm. K\u00ebto jan\u00eb ide udh\u00ebzuese, jo premtim p\u00ebr trajtim t\u00eb caktuar."
+      },
+      "environment": {
+        "title": "Planifikoni vizit\u00ebn tuaj",
+        "description": "Detajet p\u00ebr ambientet, vendndodhjen dhe aksesin e klinik\u00ebs do t\u00eb shfaqen pas konfirmimit. Kontrolloni organizimin praktik p\u00ebrpara vizit\u00ebs."
+      }
+    }
+  },
+  "doctors": {
+    "eyebrow": "Ekipi mjek\u00ebsor",
+    "title": "Njihuni me njer\u00ebzit\nq\u00eb q\u00ebndrojn\u00eb pas kujdesit.",
+    "intro": "Profilet e qarta dhe t\u00eb miratuara ju ndihmojn\u00eb t\u00eb kuptoni rolin dhe fush\u00ebn e nj\u00eb mjeku p\u00ebrpara vizit\u00ebs.",
+    "previewTitle": "Kujdesi \u00ebsht\u00eb nj\u00eb lidhje njer\u00ebzore.",
+    "previewDescription": "Nj\u00eb vend p\u00ebr t\u00eb njohur ekipin mjek\u00ebsor t\u00eb klinik\u00ebs, kur t\u00eb jen\u00eb gati profilet e verifikuara.",
+    "pendingLabel": "Profilet e verifikuara do t\u00eb shtohen m\u00eb von\u00eb",
+    "pendingTitle": "Nj\u00eb prezantim i duhur k\u00ebrkon kujdes.",
+    "pendingDescription": "Profilet e mjek\u00ebve ende nuk jan\u00eb t\u00eb disponueshme. Emrat, specialitetet, biografit\u00eb dhe fotografit\u00eb do t\u00eb publikohen vet\u00ebm pas konfirmimit t\u00eb klinik\u00ebs. Nuk paraqiten mjek\u00eb t\u00eb trilluar si staf real."
+  },
+  "cta": {
+    "eyebrow": "Hidhni hapin e radh\u00ebs",
+    "title": "Kapitulli juaj i radh\u00ebs\nnis me nj\u00eb bised\u00eb.",
+    "description": "M\u00ebsoni si t\u00eb pyesni p\u00ebr nj\u00eb termin, \u00e7far\u00eb t\u00eb k\u00ebrkoni dhe si klinika mund t\u00eb konfirmoj\u00eb nj\u00eb orar t\u00eb p\u00ebrshtatsh\u00ebm."
+  },
+  "contact": {
+    "eyebrow": "Na kontaktoni",
+    "title": "Vet\u00ebm nj\u00eb bised\u00eb larg.",
+    "intro": "Gjeni detajet praktike p\u00ebr t\u00eb kontaktuar klinik\u00ebn dhe p\u00ebr t\u00eb planifikuar vizit\u00ebn. Lidhjet dhe udh\u00ebzimet aktivizohen pas konfirmimit t\u00eb klinik\u00ebs.",
+    "previewTitle": "Ta b\u00ebjm\u00eb m\u00eb t\u00eb qart\u00eb hapin e radh\u00ebs.",
+    "previewDescription": "Kontaktet, oraret dhe udh\u00ebzimet, n\u00eb nj\u00eb vend.",
+    "phone": "Telefononi klinik\u00ebn",
+    "email": "Pyetje me email",
+    "address": "Vizitoni klinik\u00ebn",
+    "hours": "Orari i pun\u00ebs",
+    "pending": {
+      "phone": "Numri i telefonit pret konfirmimin.",
+      "email": "Adresa e emailit pret konfirmimin.",
+      "address": "Adresa e klinik\u00ebs pret konfirmimin.",
+      "hours": "Orari i pun\u00ebs pret konfirmimin."
+    },
+    "mapReady": "Gjeni rrug\u00ebn drejt klinik\u00ebs.",
+    "mapDescription": "Hapni hart\u00ebn e konfiguruar t\u00eb klinik\u00ebs p\u00ebr udh\u00ebzime.",
+    "mapPending": "Vendi i duhur, pas konfirmimit.",
+    "mapPendingDescription": "Udh\u00ebzimet do t\u00eb shfaqen pasi t\u00eb konfirmohen adresa e klinik\u00ebs dhe lidhja e hart\u00ebs.",
+    "directions": "Hap udh\u00ebzimet",
+    "onlineTitle": "D\u00ebshironi t\u00eb d\u00ebrgoni nj\u00eb mesazh?",
+    "onlineDescription": "D\u00ebrgimi i mesazheve online ende nuk \u00ebsht\u00eb i disponuesh\u00ebm. Pasi t\u00eb konfirmohet telefoni ose emaili i klinik\u00ebs, mund t\u00eb p\u00ebrdorni kontaktet m\u00eb sip\u00ebr. Kjo faqe nuk mbledh dhe nuk d\u00ebrgon mesazhe."
+  },
+  "booking": {
+    "eyebrow": "Organizoni vizit\u00ebn",
+    "title": "Hapi juaj i radh\u00ebs,\nme ritmin tuaj.",
+    "intro": "Nj\u00eb termin nis me nj\u00eb pyetje. Shihni informacionet m\u00eb posht\u00eb p\u00ebr t\u00eb kuptuar si t\u00eb kontaktoni klinik\u00ebn dhe t\u00eb konfirmoni vizit\u00ebn.",
+    "stepsEyebrow": "Si t\u00eb filloni",
+    "stepsTitle": "Pak p\u00ebrgatitje.\nNj\u00eb bised\u00eb m\u00eb e qart\u00eb.",
+    "step": "Hapi {{number}}",
+    "steps": {
+      "explore": {
+        "title": "Eksploroni mund\u00ebsit\u00eb",
+        "description": "Lexoni p\u00ebr klinik\u00ebn dhe pyesni n\u00ebse ofrohet sh\u00ebrbimi q\u00eb ju intereson."
+      },
+      "contact": {
+        "title": "Na kontaktoni",
+        "description": "P\u00ebrdorni kontaktet e konfirmuara t\u00eb klinik\u00ebs p\u00ebr t\u00eb pyetur p\u00ebr disponueshm\u00ebrin\u00eb dhe organizimin praktik."
+      },
+      "confirm": {
+        "title": "Konfirmoni detajet s\u00eb bashku",
+        "description": "Konfirmoni dat\u00ebn, or\u00ebn, vendndodhjen dhe p\u00ebrgatitjet drejtp\u00ebrdrejt me klinik\u00ebn p\u00ebrpara vizit\u00ebs."
+      }
+    },
+    "availabilityLabel": "Pyetje p\u00ebr termine",
+    "unavailableTitle": "K\u00ebrkesat online ende nuk jan\u00eb t\u00eb disponueshme.",
+    "unavailableDescription": "Kjo faqe shpjegon si t\u00eb organizoni vizit\u00ebn. Ajo nuk krijon termin dhe nuk d\u00ebrgon k\u00ebrkes\u00eb rezervimi. P\u00ebrdorni nj\u00eb kontakt t\u00eb konfirmuar t\u00eb klinik\u00ebs kur t\u00eb jet\u00eb i disponuesh\u00ebm.",
+    "contactPending": "Kontaktet e klinik\u00ebs ende presin konfirmimin. Kontrolloni faqen e Kontaktit p\u00ebr informacionin e fundit.",
+    "contactOptions": "Shiko mund\u00ebsit\u00eb e kontaktit",
+    "call": "Pyet p\u00ebr nj\u00eb termin",
+    "email": "D\u00ebrgo nj\u00eb pyetje p\u00ebr termin",
+    "confirmationNote": "Vizita organizohet vet\u00ebm pasi t\u00eb konfirmohet nga klinika."
+  },
+  "footer": {
+    "description": "Nj\u00eb vend p\u00ebr informacion t\u00eb qart\u00eb, pyetje me v\u00ebmendje dhe hapin tuaj t\u00eb radh\u00ebs n\u00eb kujdes.",
+    "contentNotice": "Em\u00ebr i p\u00ebrkohsh\u00ebm i klinik\u00ebs. Shembujt e sh\u00ebrbimeve dhe p\u00ebrmbajtja hyr\u00ebse presin miratimin.",
+    "explore": "Eksploro",
+    "visit": "Planifikoni vizit\u00ebn",
+    "copyright": "\u00a9 {{year}} {{name}}. T\u00eb gjitha t\u00eb drejtat t\u00eb rezervuara.",
+    "questions": "Keni pyetje? Na kontaktoni."
+  },
+  "notFound": {
+    "title": "Kjo faqe nuk gjendet k\u00ebtu.",
+    "description": "Le t\u2019ju ndihmojm\u00eb t\u00eb ktheheni te informacioni q\u00eb ju duhet.",
+    "back": "Kthehu n\u00eb kryefaqe"
+  },
+  "loading": "Duke ngarkuar faqen..."
+}

@@ -1,11 +1,8 @@
-import apiClient  from "@/lib/apiClient";
+import apiClient, { setApiSession } from "@/lib/apiClient";
 import type { LoginRequest, AuthResponse } from "./authTypes";
 
-export const login = async (data: LoginRequest):
-    Promise<AuthResponse> => {
-        const response = await apiClient.post<AuthResponse>("/api/Auth/login", data);
-        
-        return response.data;
-    };
-
-    
+export async function login(data: LoginRequest): Promise<AuthResponse> {
+  const response = await apiClient.post<AuthResponse>("/api/Auth/login", data);
+  setApiSession(response.data.token, response.data.expiresAt);
+  return response.data;
+}

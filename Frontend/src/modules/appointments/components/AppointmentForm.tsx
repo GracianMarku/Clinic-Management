@@ -1,40 +1,72 @@
-﻿import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { mockDoctors, mockPatients } from "../data/mockAppointments";
-import { validateAppointment, type AppointmentErrors } from "../appointmentUtils";
-import { appointmentStatuses, type AppointmentValues } from "../types";
+import { useAppointments } from "../hooks/useAppointments";
+import { appointmentErrorKey } from "../sdk/appointmentsApi";
+import { AppointmentStatus, appointmentStatuses, type Appointment } from "../sdk/appointmentsTypes";
+import { appointmentFormValues, toAppointmentDto, validateAppointment, type AppointmentErrors } from "../appointmentUtils";
+import type { AppointmentValues } from "../types";
 
 interface Props {
-  initialValues?: AppointmentValues;
-  onSave: (values: AppointmentValues) => void;
+  initialValues?: Appointment;
+  onSave: (values: AppointmentValues) => Promise<void>;
+  onSavingChange: (saving: boolean) => void;
   onCancel: () => void;
 }
-const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", status: 1, reason: "", notes: "" };
+const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", status: AppointmentStatus.Scheduled, reason: "", notes: "" };
 
-export default function AppointmentForm({ initialValues, onSave, onCancel }: Props) {
+export default function AppointmentForm({ initialValues, onSave, onCancel, onSavingChange }: Props) {
   const { t } = useTranslation("appointments");
   const id = useId();
-  const [values, setValues] = useState<AppointmentValues>(() => ({ ...(initialValues ?? blank) }));
+  const { patients, patientsLoading, patientsError, refreshPatients } = useAppointments();
+  const [saving, setSaving] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const submitting = useRef(false);
+  const [values, setValues] = useState<AppointmentValues>(() => initialValues ? appointmentFormValues(initialValues) : { ...blank });
   const [errors, setErrors] = useState<AppointmentErrors>({});
   const fields = ["patientId", "doctorId", "startTime", "endTime", "status", "reason", "notes"] as const;
   const required = ["patientId", "doctorId", "startTime", "endTime", "status"];
 
   function update(field: keyof AppointmentValues, value: string) {
-    setValues((current) => ({ ...current, [field]: field === "patientId" || field === "status" ? Number(value) : value }));
+    if (field === "status") {
+      const status = appointmentStatuses.find((item) => item === value);
+      if (status) setValues((current) => ({ ...current, status }));
+    } else {
+      setValues((current) => ({ ...current, [field]: field === "patientId" ? Number(value) : value }));
+    }
     setErrors({});
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validateAppointment(values);
+    if (submitting.current || patientsLoading || patientsError) return;
+    setRequestError(null);
+    const nextErrors = validateAppointment(values, patients, new Date(), initialValues);
     setErrors(nextErrors);
     const first = Object.keys(nextErrors)[0];
     if (first) { document.getElementById(`${id}-${first}`)?.focus(); return; }
-    onSave({ ...values, reason: values.reason.trim(), notes: values.notes.trim() });
+    submitting.current = true;
+    setSaving(true);
+    onSavingChange(true);
+    try {
+      await onSave(toAppointmentDto(values, initialValues));
+    } catch (error: unknown) {
+      setRequestError(appointmentErrorKey(error));
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+      onSavingChange(false);
+    }
   }
-  return <form onSubmit={submit} noValidate className="space-y-5">
-    <p className="text-xs text-slate-500">{t("form.requiredHint")}</p>
+  return <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
+    <p className="text-xs text-slate-500">{t("form.requiredHint", { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
     {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
+    <p id={`${id}-doctor-hint`} className="text-xs leading-5 text-slate-500">{t("form.doctorHint")}</p>
+    {initialValues && <p className="text-xs text-slate-500">{t("form.editHint")}</p>}
+    {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
+    {patientsError && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{t("references.error")} {t(patientsError)}</p><Button type="button" variant="outline" disabled={saving} onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
+    {!patientsLoading && !patientsError && !patients.length && <p role="status" className="text-sm text-slate-500">{t("references.empty")}</p>}
+    {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
+    <fieldset disabled={saving} className="space-y-5">
     <div className="grid gap-4 sm:grid-cols-2">{fields.map((field) => {
       const fieldId = `${id}-${field}`;
       const shared = {
@@ -45,14 +77,15 @@ export default function AppointmentForm({ initialValues, onSave, onCancel }: Pro
       };
       return <div key={field} className={field === "reason" || field === "notes" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
         <label htmlFor={fieldId} className="text-sm font-medium text-slate-700">{t(`form.${field}`)}{required.includes(field) && <span className="ml-1 text-destructive" aria-hidden="true">*</span>}</label>
-        {field === "patientId" ? <select {...shared}><option value={0}>{t("form.selectPatient")}</option>{mockPatients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-          : field === "doctorId" ? <select {...shared}><option value="">{t("form.selectDoctor")}</option>{mockDoctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+        {field === "patientId" ? <select {...shared}><option value={0}>{t("form.selectPatient")}</option>{values.patientId > 0 && !patients.some((p) => p.patientId === values.patientId) && <option value={values.patientId}>{t("references.missingPatient", { id: values.patientId })}</option>}{patients.map((p) => <option key={p.patientId} value={p.patientId}>{p.firstName} {p.lastName} (#{p.patientId})</option>)}</select>
+          : field === "doctorId" ? <input {...shared} type="text" maxLength={100} autoComplete="off" spellCheck={false} aria-describedby={`${id}-doctor-hint${errors.doctorId ? ` ${fieldId}-error` : ""}`} />
           : field === "status" ? <select {...shared}>{appointmentStatuses.map((status) => <option key={status} value={status}>{t(`statuses.${status}`)}</option>)}</select>
           : field === "notes" ? <textarea {...shared} rows={3} />
-          : <input {...shared} type={field === "startTime" || field === "endTime" ? "datetime-local" : "text"} />}
+          : <input {...shared} type={field === "startTime" || field === "endTime" ? "datetime-local" : "text"} step={field === "startTime" || field === "endTime" ? "0.001" : undefined} />}
         {errors[field] && <p id={`${fieldId}-error`} className="mt-1 text-xs text-destructive">{t(errors[field])}</p>}
       </div>;
     })}</div>
-    <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button type="button" variant="outline" size="lg" onClick={onCancel}>{t("actions.cancel")}</Button><Button type="submit" size="lg">{t(initialValues ? "actions.saveChanges" : "actions.save")}</Button></div>
+    <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button type="button" variant="outline" size="lg" onClick={onCancel}>{t("actions.cancel")}</Button><Button type="submit" size="lg" disabled={patientsLoading || !!patientsError || !patients.length}>{t(saving ? "actions.saving" : initialValues ? "actions.saveChanges" : "actions.save")}</Button></div>
+    </fieldset>
   </form>;
 }

@@ -1,28 +1,26 @@
-﻿{
+{
   "title": "Appointments",
   "subtitle": "Manage and organize patient appointments",
-  "demoNotice": "Demo workspace. All patients, doctors, and appointments are fictional. Changes stay in memory and reset when you refresh or leave this page. No real appointments are scheduled.",
-  "demoDate": "Demo day: {{date}}.",
   "stats": {
     "total": "Total Appointments",
-    "totalHint": "All appointments in this demo",
+    "totalHint": "All appointment records",
     "today": "Today's Appointments",
-    "todayHint": "All statuses on the demo day",
+    "todayHint": "All statuses today, in this device\u2019s timezone",
     "upcoming": "Upcoming Appointments",
     "upcomingHint": "Scheduled or checked in, starting later",
     "cancelled": "Cancelled Appointments",
-    "cancelledHint": "Cancelled in this demo collection"
+    "cancelledHint": "All cancelled appointments"
   },
   "statuses": {
-    "1": "Scheduled",
-    "2": "Checked In",
-    "3": "Completed",
-    "4": "Cancelled",
-    "5": "No Show"
+    "Scheduled": "Scheduled",
+    "CheckedIn": "Checked In",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "NoShow": "No Show"
   },
   "fields": {
     "patient": "Patient",
-    "doctor": "Doctor",
+    "doctor": "Doctor account ID",
     "date": "Date",
     "startTime": "Start Time",
     "endTime": "End Time",
@@ -41,7 +39,12 @@
     "save": "Save",
     "saveChanges": "Save Changes",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "delete": "Delete Appointment",
+    "deleteFor": "Delete appointment for {{name}}",
+    "retry": "Retry",
+    "saving": "Saving...",
+    "deleting": "Deleting..."
   },
   "views": {
     "label": "Appointment view",
@@ -50,13 +53,13 @@
   },
   "filters": {
     "search": "Search appointments",
-    "placeholder": "Search patient or doctor",
+    "placeholder": "Search patient name or doctor account ID",
     "allStatuses": "All statuses",
     "clear": "Clear filters"
   },
   "table": {
     "label": "Appointments",
-    "caption": "Fictional demo appointments, ordered by start date and time."
+    "caption": "Appointments ordered by start date and time."
   },
   "empty": {
     "title": "No appointments found",
@@ -89,30 +92,59 @@
   },
   "details": {
     "title": "Appointment Details",
-    "notProvided": "Not provided"
+    "notProvided": "Not provided",
+    "description": "Appointment times are shown in {{timezone}}."
   },
   "form": {
-    "demoNotice": "Demo only. Changes update temporary data in this session; nothing is sent to a server.",
-    "requiredHint": "Fields marked * are required. Times use the local clinic time shown on this device.",
+    "requiredHint": "Fields marked * are required. Times are shown in {{timezone}} and sent to the server in UTC.",
     "patientId": "Patient",
-    "doctorId": "Doctor",
+    "doctorId": "Doctor account ID",
     "startTime": "Start date and time",
     "endTime": "End date and time",
     "status": "Status",
     "reason": "Reason",
     "notes": "Notes",
     "selectPatient": "Select a patient",
-    "selectDoctor": "Select a doctor"
+    "description": "Choose a patient and enter the appointment details.",
+    "doctorHint": "Doctor lookup is unavailable. Enter a verified doctor\u2019s account ID. This form cannot verify the account or its role; doctor names are unavailable.",
+    "editHint": "The server requires a future start time even when editing an existing appointment."
   },
   "validation": {
     "summary": "Please check the highlighted fields.",
     "required": "This field is required.",
     "dateTime": "Enter a valid date and time.",
     "endAfterStart": "End time must be later than start time.",
-    "status": "Select a valid appointment status."
+    "status": "Select a valid appointment status.",
+    "patient": "Select an existing patient.",
+    "doctorLength": "Doctor account ID must not exceed 100 characters.",
+    "future": "Start time must be in the future."
   },
   "feedback": {
-    "created": "Temporary appointment added to this demo. It has not been saved to a server.",
-    "updated": "Temporary appointment updated in this demo. It has not been saved to a server."
+    "created": "Appointment created.",
+    "updated": "Appointment updated.",
+    "deleted": "Appointment deleted."
+  },
+  "loading": "Loading appointments...",
+  "references": {
+    "loading": "Loading patient names...",
+    "error": "Patient names could not be loaded. Patient IDs are shown instead; name search and saving require this list.",
+    "empty": "Create a patient in Patients before scheduling an appointment.",
+    "missingPatient": "Patient #{{id}} is unavailable. Select an existing patient."
+  },
+  "delete": {
+    "title": "Delete Appointment",
+    "confirm": "Delete appointment #{{id}} for {{name}}? This action cannot be undone. Linked records may prevent deletion."
+  },
+  "errors": {
+    "request": "The server could not complete the request. Linked records may prevent deletion. Please retry or contact the clinic administrator.",
+    "network": "Cannot reach the server. Check your connection and retry.",
+    "validation": "The server rejected these values. Check the patient, doctor ID, status and appointment times.",
+    "unauthorized": "Authentication is required. Please sign in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The appointment or selected patient was not found. Refresh the list and retry.",
+    "conflict": "The request conflicts with existing records. Refresh and check the appointment details.",
+    "doctorOverlap": "The doctor already has an appointment during this time. Choose another time or doctor.",
+    "patientOverlap": "The patient already has an appointment during this time. Choose another time.",
+    "invalidId": "Invalid appointment ID."
   }
 }
