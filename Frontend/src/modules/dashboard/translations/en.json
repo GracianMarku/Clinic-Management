@@ -1,8 +1,9 @@
 ﻿{
   "title": "Dashboard",
   "subtitle": "Overview of clinic activity.",
-  "demoDay": "Demo day:",
-  "demoNotice": "Demo workspace. All names, contact details, and activity shown here are fictional sample data.",
+  "today": "Today:",
+  "timeNotice": "Dates and times use this device’s time zone.",
+  "state": { "loading": "Loading…", "error": "Could not load data.", "retry": "Try again", "unavailable": "Unavailable" },
   "stats": {
     "patients": {
       "label": "Total Patients",
@@ -10,44 +11,37 @@
     },
     "appointments": {
       "label": "Today's Appointments",
-      "detail": "Scheduled for the demo day"
+      "detail": "Appointments starting today, all statuses"
     },
     "visits": {
       "label": "Completed Visits",
-      "detail": "Completed on the demo day"
+      "detail": "Visits dated today with Completed status"
     },
     "upcoming": {
       "label": "Upcoming Appointments",
-      "detail": "Across the next 7 days"
+      "detail": "Scheduled or checked in within the next 7 days"
     }
   },
   "appointments": {
     "title": "Upcoming Appointments",
-    "subtitle": "The next appointments on your schedule.",
+    "subtitle": "Active appointments starting within the next 7 days.",
     "tableLabel": "Upcoming appointments table",
-    "caption": "Upcoming fictional appointments, ordered by date and time.",
+    "caption": "Upcoming appointments, ordered by date and time.",
     "columns": {
       "patient": "Patient",
       "dateTime": "Date / time",
-      "doctor": "Doctor",
+      "doctor": "Doctor ID",
       "status": "Status"
     },
-    "statuses": {
-      "confirmed": "Confirmed",
-      "pending": "Pending",
-      "checkedIn": "Checked in"
-    },
-    "reasons": {
-      "checkup": "Routine check-up",
-      "followup": "Follow-up consultation",
-      "wellness": "Annual wellness visit",
-      "consultation": "General consultation"
-    },
-    "summary": "Showing the next {{count}} of {{total}} upcoming appointments."
+    "summary": "Showing {{count}} of {{total}} upcoming appointments.",
+    "empty": "No upcoming appointments in the next 7 days.",
+    "open": "Open Appointments",
+    "patientId": "Patient #{{id}}"
   },
   "patients": {
     "title": "Recent Patients",
     "subtitle": "The latest additions to your clinic.",
-    "registered": "Registered"
+    "unavailable": "Registration dates are unavailable, so recent patients cannot be listed.",
+    "open": "Open Patients"
   }
 }

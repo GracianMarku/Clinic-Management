@@ -1,12 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { UsersRound } from "lucide-react";
-import { recentPatients } from "../data/dashboardData";
+import { Link } from "react-router-dom";
 
 export default function RecentPatients() {
-  const { t, i18n } = useTranslation("dashboard");
-  const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-  });
+  const { t } = useTranslation("dashboard");
   return (
     <section aria-labelledby="patients-heading" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
@@ -16,25 +13,10 @@ export default function RecentPatients() {
           <p className="mt-1 text-sm text-slate-500">{t("patients.subtitle")}</p>
         </div>
       </div>
-      <ul className="divide-y divide-slate-100">
-        {recentPatients.map((patient) => (
-          <li key={patient.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-600" aria-hidden="true">
-                {patient.name.split(" ").map((part) => part[0]).join("")}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-800">{patient.name}</p>
-                <p className="mt-1 break-all text-xs text-slate-500">{patient.email}</p>
-              </div>
-            </div>
-            <div className="pl-13 text-xs sm:pl-0">
-              <p className="text-slate-500">{t("patients.registered")}</p>
-              <time dateTime={patient.registered} className="mt-1 block text-slate-700">{dateFormatter.format(new Date(patient.registered))}</time>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="space-y-2 px-5 py-4 text-sm text-slate-600 sm:px-6">
+        <p>{t("patients.unavailable")}</p>
+        <Link to="/patients" className="font-medium text-primary hover:underline">{t("patients.open")}</Link>
+      </div>
     </section>
   );
 }
