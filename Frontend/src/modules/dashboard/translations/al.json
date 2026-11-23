@@ -1,8 +1,9 @@
 ﻿{
   "title": "Paneli",
   "subtitle": "Pasqyrë e aktivitetit të klinikës.",
-  "demoDay": "Dita e demonstrimit:",
-  "demoNotice": "--",
+  "today": "Sot:",
+  "timeNotice": "Datat dhe orët shfaqen sipas zonës kohore të kësaj pajisjeje.",
+  "state": { "loading": "Po ngarkohen të dhënat…", "error": "Të dhënat nuk u ngarkuan.", "retry": "Provo përsëri", "unavailable": "Nuk është në dispozicion" },
   "stats": {
     "patients": {
       "label": "Gjithsej pacientë",
@@ -10,11 +11,11 @@
     },
     "appointments": {
       "label": "Terminet e sotme",
-      "detail": "Të planifikuara për ditën e demonstrimit"
+      "detail": "Terminet që fillojnë sot, me çdo status"
     },
     "visits": {
       "label": "Vizita të përfunduara",
-      "detail": "Të përfunduara në ditën e demonstrimit"
+      "detail": "Vizitat me datën e sotme dhe me status të përfunduar"
     },
     "upcoming": {
       "label": "Terminet e ardhshme",
@@ -23,31 +24,24 @@
   },
   "appointments": {
     "title": "Terminet e ardhshme",
-    "subtitle": "Terminet e radhës në orarin tuaj.",
+    "subtitle": "Terminet aktive që fillojnë brenda 7 ditëve të ardhshme.",
     "tableLabel": "Tabela e termineve të ardhshme",
-    "caption": "Termine fiktive të ardhshme, të renditura sipas datës dhe orës.",
+    "caption": "Terminet e ardhshme, të renditura sipas datës dhe orës.",
     "columns": {
       "patient": "Pacienti",
       "dateTime": "Data / ora",
-      "doctor": "Mjeku",
+      "doctor": "ID-ja e mjekut",
       "status": "Statusi"
     },
-    "statuses": {
-      "confirmed": "Konfirmuar",
-      "pending": "Në pritje",
-      "checkedIn": "Ka mbërritur"
-    },
-    "reasons": {
-      "checkup": "Kontroll rutinë",
-      "followup": "Konsultë përcjellëse",
-      "wellness": "Kontroll vjetor shëndetësor",
-      "consultation": "Konsultë e përgjithshme"
-    },
-    "summary": "Po shfaqen {{count}} nga {{total}} terminet e ardhshme."
+    "summary": "Po shfaqen {{count}} nga {{total}} terminet e ardhshme.",
+    "empty": "Nuk ka termine të ardhshme brenda 7 ditëve.",
+    "open": "Hap terminet",
+    "patientId": "Pacienti #{{id}}"
   },
   "patients": {
     "title": "Pacientët e fundit",
     "subtitle": "Pacientët e regjistruar së fundmi në klinikën tuaj.",
-    "registered": "Regjistruar"
+    "unavailable": "Datat e regjistrimit nuk janë në dispozicion, ndaj pacientët e regjistruar së fundmi nuk mund të renditen.",
+    "open": "Hap pacientët"
   }
 }

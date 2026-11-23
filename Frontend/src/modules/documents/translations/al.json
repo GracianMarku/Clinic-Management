@@ -1,0 +1,101 @@
+{
+  "title": "Dokumentet",
+  "description": "Shikoni dhe menaxhoni të dhënat e dokumenteve të lidhura me vizitat e pacientëve.",
+  "loading": "Po ngarkohen të dhënat…",
+  "unavailable": "Nuk është në dispozicion",
+  "notProvided": "Nuk është shënuar",
+  "documentId": "Dokumenti #{{id}}",
+  "visitId": "Vizita #{{id}}",
+  "patientId": "Pacienti #{{id}}",
+  "actions": {
+    "edit": "Ndrysho të dhënat",
+    "delete": "Fshi regjistrimin",
+    "refresh": "Rifresko",
+    "retry": "Provo përsëri",
+    "clear": "Pastro filtrat",
+    "back": "Kthehu te dokumentet",
+    "close": "Mbyll",
+    "cancel": "Anulo",
+    "save": "Ruaj",
+    "saving": "Po ruhen ndryshimet…",
+    "deleting": "Po fshihet…",
+    "viewFor": "Shiko dokumentin #{{id}}",
+    "editFor": "Ndrysho dokumentin #{{id}}",
+    "deleteFor": "Fshi dokumentin #{{id}}"
+  },
+  "fields": {
+    "id": "ID-ja e dokumentit",
+    "name": "Emri i skedarit",
+    "patient": "Pacienti",
+    "visit": "Vizita",
+    "type": "Kategoria",
+    "uploadedAt": "Data e shënuar e ngarkimit",
+    "actions": "Veprimet",
+    "description": "Përshkrimi",
+    "contentType": "Lloji i skedarit",
+    "size": "Madhësia e skedarit"
+  },
+  "types": {
+    "Lab": "Analiza laboratorike",
+    "Imaging": "Imazheri",
+    "Report": "Raport",
+    "Referral": "Referim",
+    "Other": "Tjetër"
+  },
+  "overview": {
+    "label": "Përmbledhja e dokumenteve",
+    "total": "Gjithsej dokumente",
+    "visits": "Vizitat e lidhura",
+    "types": "Kategoritë në përdorim"
+  },
+  "filters": {
+    "search": "Kërko dokumente",
+    "placeholder": "Emri i skedarit, emri i pacientit, ID-ja e dokumentit ose e vizitës",
+    "allTypes": "Të gjitha kategoritë",
+    "from": "Nga data",
+    "to": "Deri më",
+    "invalidRange": "Data e fundit nuk mund të jetë para datës së fillimit."
+  },
+  "table": {
+    "label": "Regjistri i dokumenteve",
+    "empty": "Ende nuk ka dokumente të regjistruara",
+    "noMatches": "Asnjë dokument nuk përputhet me këta filtra."
+  },
+  "pagination": {
+    "label": "Faqëzimi i dokumenteve",
+    "summary": "Po shfaqen dokumentet {{start}}–{{end}} nga {{total}}",
+    "page": "Faqja {{page}} nga {{pages}}",
+    "previous": "Faqja e mëparshme",
+    "next": "Faqja tjetër"
+  },
+  "references": {
+    "visits": "Të dhënat e vizitave nuk u ngarkuan.",
+    "patients": "Emrat e pacientëve nuk u ngarkuan."
+  },
+  "form": {
+    "description": "Ndryshoni vizitën e lidhur, kategorinë ose përshkrimin. Skedari nuk zëvendësohet.",
+    "selectType": "Zgjidhni një kategori"
+  },
+  "details": {
+    "description": "Shikoni të dhënat e dokumentit dhe vizitën e lidhur.",
+    "summary": "Të dhënat e dokumentit",
+    "filesUnavailable": "Serveri nuk ofron shikimin paraprak ose shkarkimin e skedarëve."
+  },
+  "delete": {
+    "description": "Ta fshini regjistrimin e dokumentit {{name}} (ID {{id}})? Ky veprim nuk mund të zhbëhet. Përmbajtja e skedarit nuk fshihet."
+  },
+  "errors": {
+    "required": "Plotësoni fushën e detyrueshme.",
+    "validation": "Serveri nuk i pranoi të dhënat. Kontrolloni vizitën e lidhur dhe kategorinë.",
+    "unauthorized": "Hyni përsëri për të vazhduar.",
+    "forbidden": "Nuk keni leje për këtë veprim.",
+    "notFound": "Regjistrimi i dokumentit nuk u gjet.",
+    "conflict": "Ky veprim bie ndesh me një regjistrim ekzistues.",
+    "network": "Nuk mund të lidhemi me serverin.",
+    "request": "Kërkesa nuk mund të përfundonte."
+  },
+  "feedback": {
+    "updated": "Të dhënat e dokumentit u përditësuan.",
+    "deleted": "Regjistrimi i dokumentit u fshi."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "title": "Documents",
+  "description": "Browse and manage metadata for documents linked to patient visits.",
+  "loading": "Loading records…",
+  "unavailable": "Unavailable",
+  "notProvided": "Not provided",
+  "documentId": "Document #{{id}}",
+  "visitId": "Visit #{{id}}",
+  "patientId": "Patient #{{id}}",
+  "actions": {
+    "edit": "Edit metadata",
+    "delete": "Delete record",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "clear": "Clear filters",
+    "back": "Back to documents",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "deleting": "Deleting…",
+    "viewFor": "View document #{{id}}",
+    "editFor": "Edit document #{{id}}",
+    "deleteFor": "Delete document #{{id}}"
+  },
+  "fields": {
+    "id": "Document ID",
+    "name": "File name",
+    "patient": "Patient",
+    "visit": "Visit",
+    "type": "Category",
+    "uploadedAt": "Recorded upload date",
+    "actions": "Actions",
+    "description": "Description",
+    "contentType": "File type",
+    "size": "File size"
+  },
+  "types": {
+    "Lab": "Lab",
+    "Imaging": "Imaging",
+    "Report": "Report",
+    "Referral": "Referral",
+    "Other": "Other"
+  },
+  "overview": {
+    "label": "Document overview",
+    "total": "Total documents",
+    "visits": "Linked visits",
+    "types": "Categories in use"
+  },
+  "filters": {
+    "search": "Search documents",
+    "placeholder": "File name, patient name, document ID or visit ID",
+    "allTypes": "All categories",
+    "from": "From date",
+    "to": "Through date",
+    "invalidRange": "The end date must be on or after the start date."
+  },
+  "table": {
+    "label": "Document records",
+    "empty": "No document records yet",
+    "noMatches": "No documents match these filters."
+  },
+  "pagination": {
+    "label": "Documents pagination",
+    "summary": "Showing {{start}}–{{end}} of {{total}} documents",
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "references": {
+    "visits": "Visit references could not be loaded.",
+    "patients": "Patient names could not be loaded."
+  },
+  "form": {
+    "description": "Edit the linked visit, category or description. This does not replace a file.",
+    "selectType": "Select a category"
+  },
+  "details": {
+    "description": "Review document metadata and the linked visit.",
+    "summary": "Document metadata",
+    "filesUnavailable": "The server does not provide file previews or downloads."
+  },
+  "delete": {
+    "description": "Delete the metadata record for {{name}} (ID {{id}})? This cannot be undone. This action does not delete file content."
+  },
+  "errors": {
+    "required": "Complete the required field.",
+    "validation": "The server rejected the metadata. Check the linked visit and category.",
+    "unauthorized": "Please sign in again to continue.",
+    "forbidden": "You do not have permission for this action.",
+    "notFound": "This document record could not be found.",
+    "conflict": "This action conflicts with an existing record.",
+    "network": "Cannot reach the server.",
+    "request": "The request could not be completed."
+  },
+  "feedback": {
+    "updated": "Document metadata updated.",
+    "deleted": "Document metadata record deleted."
+  }
+}
