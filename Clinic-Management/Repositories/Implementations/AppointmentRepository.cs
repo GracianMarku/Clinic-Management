@@ -96,7 +96,31 @@ namespace Clinic_Management.Repositories.Implementations
             );
         }
 
+        public async Task<List<Appointment>> GetByPatientIdAsync(
+    int patientId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    CancellationToken ct = default)
+        {
+            var query = _db.Appointments
+                .AsNoTracking()
+                .Where(a => a.PatientId == patientId);
 
+            if (fromDate.HasValue)
+            {
+                query = query.Where(a => a.StartTime >= fromDate.Value.Date);
+            }
+
+            if (toDate.HasValue)
+            {
+                var endDate = toDate.Value.Date.AddDays(1);
+                query = query.Where(a => a.StartTime < endDate);
+            }
+
+            return await query
+                .OrderByDescending(a => a.StartTime)
+                .ToListAsync(ct);
+        }
 
     }
 }

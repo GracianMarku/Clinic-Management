@@ -1,3 +1,5 @@
+using Clinic_Management.AI.Interfaces;
+using Clinic_Management.AI.Implementations;
 using Clinic_Management.Configurations;
 using Clinic_Management.Data;
 using Clinic_Management.Entities;
@@ -42,6 +44,7 @@ namespace Clinic_Management
                 .AddDefaultTokenProviders();
 
             builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+            builder.Services.Configure<AISettings>(builder.Configuration.GetSection("OpenAI"));
 
             var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 
@@ -134,6 +137,8 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
+            builder.Services.AddScoped<IAIService, AIService>();
+            builder.Services.AddScoped<IPatientHistoryService, PatientHistoryService>();
 
             builder.Services.AddCors(opstions =>
             {
@@ -155,6 +160,13 @@ namespace Clinic_Management
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+
+                app.MapPost("/api/ai/test", async (IAIService aiService, CancellationToken cancellationToken) =>
+                {
+                    var response = await aiService.GenerateResponseAsync("Explain what a REST API is in two sentences.", cancellationToken);
+
+                    return Results.Ok(new { response });
+                });
             }
 
             app.UseHttpsRedirection();

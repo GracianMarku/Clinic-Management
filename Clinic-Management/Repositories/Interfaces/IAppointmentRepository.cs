@@ -15,12 +15,8 @@ namespace Clinic_Management.Repositories.Interfaces
 
         Task<bool> HasDoctorOverlapForUpdateAsync(string doctorId, DateTime startTime, DateTime endTime, int excludeAppointmentId, CancellationToken ct = default);
 
-        Task<bool> HasPatientOverlapForUpdateAsync(
-            int patientId,
-            DateTime startTime,
-            DateTime endTime,
-            int excludeAppointmentId,
-            CancellationToken ct = default
-            );
+        Task<bool> HasPatientOverlapForUpdateAsync(int patientId, DateTime startTime, DateTime endTime, int excludeAppointmentId, CancellationToken ct = default);
+
+        Task<List<Appointment>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
     }
 }

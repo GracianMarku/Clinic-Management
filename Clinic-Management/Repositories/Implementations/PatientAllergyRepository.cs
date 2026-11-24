@@ -53,5 +53,15 @@ namespace Clinic_Management.Repositories.Implementations
             p.Allergen == allergen &&
             p.PatientAllergyId != excludeAllergenId, ct);
         }
+
+        public async Task<List<PatientAllergy>> GetByPatientIdAsync(
+    int patientId,
+    CancellationToken ct = default)
+        {
+            return await _db.PatientAllergies
+                .AsNoTracking()
+                .Where(p => p.PatientId == patientId)
+                .ToListAsync(ct);
+        }
     }
 }
