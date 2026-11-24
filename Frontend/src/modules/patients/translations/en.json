@@ -86,6 +86,36 @@
     "noAllergyData": "Allergy records are managed separately and are not loaded here. This does not confirm the absence of allergies.",
     "noNotes": "No notes provided."
   },
+  "aiSummary": {
+    "tabsLabel": "Patient details",
+    "overviewTab": "Overview",
+    "tab": "AI Summary",
+    "title": "AI Patient History Summary",
+    "description": "Choose which records to send to the clinic’s configured AI service and what the summary should focus on.",
+    "period": "Period",
+    "periods": {
+      "3": "Last 3 months",
+      "6": "Last 6 months",
+      "12": "Last 12 months",
+      "all": "Entire medical history",
+      "custom": "Custom date range"
+    },
+    "from": "From date",
+    "to": "To date",
+    "categories": "Include in summary",
+    "allergyHint": "If selected, allergies are included regardless of the date range.",
+    "instructions": "Additional instructions or questions (optional)",
+    "instructionsPlaceholder": "For example: Summarize the recorded diagnoses and highlight any missing information.",
+    "instructionsHint": "Set the period and categories above to match your instructions. The server does not extract filters from your text.",
+    "invalidDates": "Enter valid start and end dates. The end date must be on or after the start date.",
+    "missingCategories": "Select at least one category.",
+    "generate": "Generate AI Summary",
+    "generating": "Generating summary…",
+    "result": "Generated summary",
+    "generatedAt": "Generated:",
+    "disclaimer": "A medical professional must review this AI-generated summary against the patient’s records before relying on it.",
+    "signIn": "Sign in"
+  },
   "history": {
     "title": "Patient History",
     "appointments": "Appointments",

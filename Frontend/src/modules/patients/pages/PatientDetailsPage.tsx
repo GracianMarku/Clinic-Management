@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Tabs } from "@base-ui/react/tabs";
 import { ArrowLeft, Pencil, Trash2, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -7,6 +8,7 @@ import DeletePatientPopup from "../popups/DeletePatientPopup";
 import { patientErrorKey } from "../sdk/patientsApi";
 import type { Patient } from "../sdk/patientsTypes";
 import PatientHistory from "../components/PatientHistory";
+import PatientSummary from "../components/PatientSummary";
 import { usePatients } from "../hooks/usePatients";
 import EditPatientPopup from "../popups/EditPatientPopup";
 
@@ -80,22 +82,31 @@ function PatientDetails({ patientId }: { patientId: number }) {
         </div>
       </div>
       {notice && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">{t(notice)}</p>}
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <section aria-labelledby="personal-heading" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 id="personal-heading" className="text-base font-semibold">{t("details.personal")}</h2>
-          <dl className="mt-5 grid gap-5 sm:grid-cols-2">
-            {personal.map(({ key, value }) => <div key={key} className="min-w-0"><dt className="text-xs text-slate-500">{t(`fields.${key}`)}</dt><dd className="mt-1.5 break-words text-sm font-medium text-slate-800">{value || t("notProvided")}</dd></div>)}
-          </dl>
-        </section>
-        <section aria-labelledby="medical-heading" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 id="medical-heading" className="text-base font-semibold">{t("details.medical")}</h2>
-          <h3 className="mt-5 text-xs font-medium text-slate-500">{t("details.allergies")}</h3>
-          <p className="mt-2 text-sm text-slate-600">{t("details.noAllergyData")}</p>
-          <h3 className="mt-5 text-xs font-medium text-slate-500">{t("fields.notes")}</h3>
-          <p className="mt-2 text-sm whitespace-pre-wrap text-slate-600">{patient.notes || t("details.noNotes")}</p>
-        </section>
-      </div>
-      <PatientHistory />
+      <Tabs.Root defaultValue="overview" className="space-y-6">
+        <Tabs.List aria-label={t("aiSummary.tabsLabel")} className="flex flex-wrap gap-2 border-b border-slate-200">
+          <Tabs.Tab value="overview" className="rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-slate-600 outline-none hover:text-teal-800 focus-visible:ring-2 focus-visible:ring-primary/40 data-active:border-teal-700 data-active:text-teal-800">{t("aiSummary.overviewTab")}</Tabs.Tab>
+          <Tabs.Tab value="ai-summary" className="rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-slate-600 outline-none hover:text-teal-800 focus-visible:ring-2 focus-visible:ring-primary/40 data-active:border-teal-700 data-active:text-teal-800">{t("aiSummary.tab")}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="overview" className="space-y-6">
+          <div className="grid items-start gap-6 xl:grid-cols-2">
+            <section aria-labelledby="personal-heading" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+              <h2 id="personal-heading" className="text-base font-semibold">{t("details.personal")}</h2>
+              <dl className="mt-5 grid gap-5 sm:grid-cols-2">
+                {personal.map(({ key, value }) => <div key={key} className="min-w-0"><dt className="text-xs text-slate-500">{t(`fields.${key}`)}</dt><dd className="mt-1.5 break-words text-sm font-medium text-slate-800">{value || t("notProvided")}</dd></div>)}
+              </dl>
+            </section>
+            <section aria-labelledby="medical-heading" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+              <h2 id="medical-heading" className="text-base font-semibold">{t("details.medical")}</h2>
+              <h3 className="mt-5 text-xs font-medium text-slate-500">{t("details.allergies")}</h3>
+              <p className="mt-2 text-sm text-slate-600">{t("details.noAllergyData")}</p>
+              <h3 className="mt-5 text-xs font-medium text-slate-500">{t("fields.notes")}</h3>
+              <p className="mt-2 text-sm whitespace-pre-wrap text-slate-600">{patient.notes || t("details.noNotes")}</p>
+            </section>
+          </div>
+          <PatientHistory />
+        </Tabs.Panel>
+        <Tabs.Panel value="ai-summary" keepMounted><PatientSummary patientId={patientId} /></Tabs.Panel>
+      </Tabs.Root>
       {deleting && <DeletePatientPopup patient={patient} onClose={() => setDeleting(false)} onDeleted={() => navigate("/patients", { replace: true })} />}
       <EditPatientPopup onUpdated={setPatient} patient={editing ? patient : null} onClose={() => setEditing(false)} />
     </div>

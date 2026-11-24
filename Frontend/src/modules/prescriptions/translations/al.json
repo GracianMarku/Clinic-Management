@@ -24,7 +24,7 @@
   "filters": { "search": "Kërko receta", "placeholder": "Emri i pacientit, ID-ja e vizitës ose e recetës", "from": "Nga data", "to": "Deri më", "invalidRange": "Data e fundit nuk mund të jetë para datës së fillimit." },
   "table": { "label": "Regjistri i recetave", "empty": "Ende nuk ka receta", "noMatches": "Asnjë recetë nuk përputhet me këta filtra" },
   "pagination": { "label": "Faqëzimi i recetave", "summary": "Po shfaqen recetat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{pages}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
-  "form": { "description": "Zgjidhni një vizitë ekzistuese dhe shënoni datën e recetës. Shënimet janë fakultative.", "selectVisit": "Zgjidhni një vizitë", "noVisits": "Regjistroni një vizitë para se të shtoni një recetë.", "itemDescription": "Shënoni të dhënat e barit për recetën #{{id}}. Udhëzimet janë fakultative." },
+  "form": { "description": "Zgjidhni një vizitë ekzistuese dhe shënoni datën e recetës. Shënimet janë fakultative.", "selectVisit": "Zgjidhni një vizitë", "noVisits": "Regjistroni një vizitë para se të shtoni një recetë.", "itemDescription": "Shënoni të dhënat e barit për recetën #{{id}}." },
   "references": { "visits": "Të dhënat e vizitave nuk u ngarkuan.", "patients": "Emrat e pacientëve nuk u ngarkuan." },
   "details": { "description": "Shikoni vizitën e lidhur dhe menaxhoni barnat e recetës.", "summary": "Përmbledhja e recetës", "items": "Barnat e recetës", "noItems": "Kjo recetë nuk përmban barna." },
   "delete": { "prescription": "Ta fshini recetën #{{id}}? Ky veprim nuk mund të zhbëhet. Receta nuk mund të fshihet për sa kohë përmban barna.", "item": "Ta fshini barin #{{id}} nga receta? Ky veprim nuk mund të zhbëhet." },

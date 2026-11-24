@@ -6,6 +6,22 @@ export const Gender = {
 
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
+export interface PatientSummaryRequest {
+  fromDate: string | null;
+  toDate: string | null;
+  includeVisits: boolean;
+  includePrescriptions: boolean;
+  includeAllergies: boolean;
+  includeAppointments: boolean;
+  additionalInstructions: string | null;
+}
+
+export interface PatientSummaryResponse {
+  patientId: number;
+  summary: string;
+  generatedAt: string;
+}
+
 export interface Patient {
   patientId: number;
   firstName: string;

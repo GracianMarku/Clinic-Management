@@ -1,4 +1,4 @@
-{
+﻿{
   "title": "Pacient\u00ebt",
   "subtitle": "Menaxhoni dhe shikoni pacient\u00ebt e klinik\u00ebs.",
   "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb",
@@ -85,6 +85,36 @@
     "allergies": "Alergjit\u00eb",
     "noAllergyData": "T\u00eb dh\u00ebnat p\u00ebr alergjit\u00eb menaxhohen ve\u00e7mas dhe nuk ngarkohen k\u00ebtu. Kjo nuk konfirmon munges\u00ebn e alergjive.",
     "noNotes": "Nuk jan\u00eb dh\u00ebn\u00eb sh\u00ebnime."
+  },
+  "aiSummary": {
+    "tabsLabel": "Detajet e pacientit",
+    "overviewTab": "Përmbledhje",
+    "tab": "Përmbledhje me IA",
+    "title": "Përmbledhje e historikut të pacientit me IA",
+    "description": "Zgjidhni të dhënat që do t’i dërgohen shërbimit të IA të konfiguruar nga klinika dhe përcaktoni fokusin e përmbledhjes.",
+    "period": "Periudha",
+    "periods": {
+      "3": "3 muajt e fundit",
+      "6": "6 muajt e fundit",
+      "12": "12 muajt e fundit",
+      "all": "I gjithë historiku mjekësor",
+      "custom": "Interval i personalizuar"
+    },
+    "from": "Nga data",
+    "to": "Deri më",
+    "categories": "Përfshi në përmbledhje",
+    "allergyHint": "Nëse zgjidhen, alergjitë përfshihen pavarësisht intervalit të datave.",
+    "instructions": "Udhëzime ose pyetje shtesë ",
+    "instructionsPlaceholder": "Për shembull: Përmblidh diagnozat e regjistruara dhe thekso informacionin që mungon.",
+    "instructionsHint": "Përshtatni periudhën dhe kategoritë me udhëzimet tuaja. Serveri nuk i nxjerr filtrat nga teksti.",
+    "invalidDates": "Vendosni data të vlefshme. Data e përfundimit duhet të jetë e njëjtë me datën e fillimit ose pas saj.",
+    "missingCategories": "Zgjidhni të paktën një kategori.",
+    "generate": "Gjenero përmbledhjen me IA",
+    "generating": "Po gjenerohet përmbledhja…",
+    "result": "Përmbledhja e gjeneruar",
+    "generatedAt": "Gjeneruar më:",
+    "disclaimer": "Një profesionist shëndetësor duhet ta kontrollojë këtë përmbledhje të gjeneruar me IA kundrejt të dhënave të pacientit përpara se të mbështetet tek ajo.",
+    "signIn": "Hyr"
   },
   "history": {
     "title": "Historiku i pacientit",
