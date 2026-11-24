@@ -139,9 +139,10 @@ namespace Clinic_Management
             {
                 opstions.AddPolicy("ReactFrontend", policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod();
+                    policy.WithOrigins("http://localhost:5173",
+                       "https://clinic-frontend-dev.greensky-0d2fc886.polandcentral.azurecontainerapps.io")
+                       .AllowAnyHeader()
+                       .AllowAnyMethod();
                 });
             });
                 

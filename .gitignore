@@ -9,3 +9,5 @@
 **/.env
 **/.env.*
 !**/.env.example
+clinic-api.env
+clinic-sql.env
