@@ -21,6 +21,9 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+**/.env.*
+**/secrets.json
+**/appsettings.*.local.json
 LICENSE
 README.md
 !**/.gitignore
