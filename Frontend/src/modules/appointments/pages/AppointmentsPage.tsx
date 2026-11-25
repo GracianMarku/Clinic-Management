@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Info, List, Plus } from "lucide-react";
+import { CalendarDays, List, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AppointmentsCalendar from "../components/AppointmentsCalendar";
@@ -21,7 +21,7 @@ type Popup = { kind: "create" } | { kind: "edit" | "delete"; appointment: Appoin
 
 export default function AppointmentsPage() {
   const { t } = useTranslation("appointments");
-  const { appointments, isLoading, error, notice, refreshAppointments, patients, patientsLoading, patientsError, refreshPatients } = useAppointments();
+  const { appointments, isLoading, error, notice, refreshAppointments, patients, patientsLoading, patientsError, refreshPatients, doctorsQuery } = useAppointments();
   useEffect(() => {
     void refreshAppointments();
     void refreshPatients();
@@ -32,8 +32,8 @@ export default function AppointmentsPage() {
   const [popup, setPopup] = useState<Popup>(null);
   const now = new Date();
   const today = dateKey(now);
-  const filtered = filterAppointments(appointments, filters, patients);
-  const calendarAppointments = filterAppointments(appointments, { ...filters, date: "" }, patients);
+  const filtered = filterAppointments(appointments, filters, patients, doctorsQuery.data);
+  const calendarAppointments = filterAppointments(appointments, { ...filters, date: "" }, patients, doctorsQuery.data);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
   function changeFilters(next: AppointmentFilters) { setFilters(next); setPage(1); }
   function closePopup() { setPopup(null); }
@@ -42,7 +42,6 @@ export default function AppointmentsPage() {
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1><p className="mt-2 text-sm text-slate-500">{t("subtitle")}</p></div>
       <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>
     </div>
-    <div className="flex items-start gap-2 rounded-lg border border-teal-100 bg-teal-50/60 px-4 py-3 text-xs leading-5 text-teal-800"><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><p>{t("form.doctorHint")}</p></div>
     {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
     {patientsError && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p>{t("references.error")} {t(patientsError)}</p><Button variant="outline" onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
     {!isLoading && !error && <AppointmentsOverview appointments={appointments} now={now} />}

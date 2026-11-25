@@ -134,6 +134,7 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
+            builder.Services.AddScoped<IUserService, UserService>();
 
             builder.Services.AddCors(opstions =>
             {

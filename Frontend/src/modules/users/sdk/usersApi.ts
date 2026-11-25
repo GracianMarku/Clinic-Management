@@ -1,7 +1,7 @@
 import apiClient from "@/lib/apiClient";
 
 import type {
-    CreateUserRequest, CreateUserResponse,
+    CreateUserRequest, CreateUserResponse, Doctor,
 } from "./usersTypes";
 
 export const createUser = async (data: CreateUserRequest): Promise<CreateUserResponse> => {
@@ -12,4 +12,8 @@ export const createUser = async (data: CreateUserRequest): Promise<CreateUserRes
 
   return response.data;
 };
+
+export async function getDoctors(signal?: AbortSignal): Promise<Doctor[]> {
+  return (await apiClient.get<Doctor[]>("/api/users/doctors", { signal })).data;
+}
 

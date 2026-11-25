@@ -15,3 +15,8 @@ export interface CreateUserRequest {
 export interface CreateUserResponse {
   message: string;
 }
+
+export interface Doctor {
+  id: string;
+  fullName: string;
+}

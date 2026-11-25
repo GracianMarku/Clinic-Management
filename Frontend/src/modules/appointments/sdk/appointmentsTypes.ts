@@ -23,4 +23,5 @@ export interface CreateAppointmentDto {
 export type UpdateAppointmentDto = CreateAppointmentDto;
 export interface Appointment extends CreateAppointmentDto {
   appointmentId: number;
+  doctorName?: string | null;
 }
