@@ -11,5 +11,7 @@ namespace Clinic_Management.Repositories.Interfaces
         void Delete(Prescription prescription);
 
         Task<bool> HasPrescriptionForVisitAsync(int visitId, CancellationToken ct = default);
+
+        Task<List<Prescription>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
     }
 }

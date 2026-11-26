@@ -46,5 +46,32 @@ namespace Clinic_Management.Repositories.Implementations
             return await _db.Prescriptions.AnyAsync(p => p.VisitId == visitId, ct);
         }
 
+        public async Task<List<Prescription>> GetByPatientIdAsync(
+    int patientId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    CancellationToken ct = default)
+        {
+            var query = _db.Prescriptions
+                .AsNoTracking()
+                .Include(p => p.PrescriptionItem)
+                .Where(p => p.Visit.PatientId == patientId);
+
+            if (fromDate.HasValue)
+            {
+                query = query.Where(p => p.Date >= fromDate.Value.Date);
+            }
+
+            if (toDate.HasValue)
+            {
+                var endDate = toDate.Value.Date.AddDays(1);
+                query = query.Where(p => p.Date < endDate);
+            }
+
+            return await query
+                .OrderByDescending(p => p.Date)
+                .ToListAsync(ct);
+        }
+
     }
 }

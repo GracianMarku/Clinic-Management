@@ -17,6 +17,7 @@ namespace Clinic_Management.Repositories.Interfaces
 
         Task<bool> HasVisitForAppointmentUpdateAsync(int appointmentId, int excludeVisitId, CancellationToken ct = default);
 
+        Task<List<Visit>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
 
     }
 }
