@@ -1,4 +1,5 @@
 import type { Patient } from "../patients/sdk/patientsTypes";
+import type { Doctor } from "../users/sdk/usersTypes";
 import { AppointmentStatus, appointmentStatuses, type Appointment } from "./sdk/appointmentsTypes";
 import type { AppointmentFilters, AppointmentValues } from "./types";
 
@@ -11,6 +12,10 @@ export function patientName(id: number, patients: readonly Patient[]): string {
   return patient ? `${patient.firstName} ${patient.lastName}` : String(id);
 }
 
+export function doctorName(appointment: Appointment, doctors: readonly Doctor[] | undefined): string | undefined {
+  return appointment.doctorName?.trim() || doctors?.find((doctor) => doctor.id === appointment.doctorId)?.fullName;
+}
+
 // Services compare DateTime values against UtcNow. SQL datetime2 loses DateTime.Kind,
 // so offsetless responses are interpreted as UTC, matching newly submitted values.
 // Legacy timestamps need backend confirmation/migration if they were stored as local time.
@@ -21,7 +26,7 @@ export function appointmentDate(value: string): Date {
 export function toLocalDateTime(value: string): string {
   const date = appointmentDate(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}.${String(date.getMilliseconds()).padStart(3, "0")}`;
+  return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function inputDate(value: string, original?: string): Date {
@@ -47,10 +52,10 @@ export function appointmentFormValues(appointment: Appointment): AppointmentValu
   };
 }
 
-export function filterAppointments(appointments: Appointment[], filters: AppointmentFilters, patients: readonly Patient[]): Appointment[] {
+export function filterAppointments(appointments: Appointment[], filters: AppointmentFilters, patients: readonly Patient[], doctors: readonly Doctor[] | undefined): Appointment[] {
   const query = filters.search.trim().toLocaleLowerCase();
   return appointments.filter((item) =>
-    (!query || `${patientName(item.patientId, patients)} ${item.doctorId}`.toLocaleLowerCase().includes(query))
+    (!query || `${patientName(item.patientId, patients)} ${doctorName(item, doctors) ?? ""}`.toLocaleLowerCase().includes(query))
     && (filters.status === "" || item.status === filters.status)
     && (!filters.date || dateKey(appointmentDate(item.startTime)) === filters.date)
   ).sort((a, b) => appointmentDate(a.startTime).getTime() - appointmentDate(b.startTime).getTime() || a.appointmentId - b.appointmentId);
@@ -89,7 +94,6 @@ export function validateAppointment(values: AppointmentValues, patients: readonl
   const errors: AppointmentErrors = {};
   if (!Number.isInteger(values.patientId) || values.patientId <= 0 || values.patientId > 2147483647 || !patients.some((p) => p.patientId === values.patientId)) errors.patientId = "validation.patient";
   if (!values.doctorId.trim()) errors.doctorId = "validation.required";
-  else if (values.doctorId.trim().length > 100) errors.doctorId = "validation.doctorLength";
   for (const key of ["startTime", "endTime"] as const) {
     if (!values[key]) errors[key] = "validation.required";
     else if (!validDateTime(values[key])) errors[key] = "validation.dateTime";

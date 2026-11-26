@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using Clinic_Management.DTOs.Appointment;
 using Clinic_Management.Entities;
+using Clinic_Management.Enums;
 using Clinic_Management.Repositories.Interfaces;
 using Clinic_Management.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using System.Xml;
 
 namespace Clinic_Management.Services.Implementations
@@ -11,11 +13,13 @@ namespace Clinic_Management.Services.Implementations
     {
         private readonly IUnitOfWork _uow;
         private readonly IMapper _mapper;
+        private readonly UserManager<AppUser> _userManager;
 
-        public AppointmentService(IUnitOfWork uow, IMapper mapper)
+        public AppointmentService(IUnitOfWork uow, IMapper mapper, UserManager<AppUser> userManager)
         {
             _uow = uow;
             _mapper = mapper;
+            _userManager = userManager;
         }
 
         public async Task<IEnumerable<  ReadAppointmentDto>> GetAllAsync(CancellationToken ct = default)
@@ -46,10 +50,7 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
             }
 
-            if (string.IsNullOrWhiteSpace(dto.DoctorId))
-            {
-                throw new ArgumentException($"Doctor id is required");
-            }
+            await ValidateDoctorAsync(dto.DoctorId);
 
 
             if (dto.StartTime >= dto.EndTime)
@@ -98,7 +99,7 @@ namespace Clinic_Management.Services.Implementations
         {
             var appointment = await _uow.Appointments.GetByIdAsync(id, ct);
 
-            if(appointment == null)
+            if (appointment == null)
             {
                 throw new KeyNotFoundException($"Appointment with id {id} not found");
             }
@@ -109,12 +110,9 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
             }
 
-            if(string.IsNullOrWhiteSpace(dto.DoctorId))
-            {
-                throw new ArgumentException("Doctor id is required");
-            }
+            await ValidateDoctorAsync(dto.DoctorId);
 
-            if(dto.StartTime >= dto.EndTime)
+            if (dto.StartTime >= dto.EndTime)
             {
                 throw new ArgumentException("Start time must be before end time");
             }
@@ -168,6 +166,28 @@ namespace Clinic_Management.Services.Implementations
 
             _uow.Appointments.Delete(appointment);
             await _uow.SaveChangesAsync(ct);
+        }
+
+        private async Task ValidateDoctorAsync(string doctorId)
+        {
+            if (string.IsNullOrWhiteSpace(doctorId))
+            {
+                throw new ArgumentException("Doctor id is required");
+            }
+
+            var doctor = await _userManager.FindByIdAsync(doctorId);
+
+            if (doctor == null)
+            {
+                throw new KeyNotFoundException("Doctor not found");
+            }
+
+            if (!await _userManager.IsInRoleAsync(
+                doctor, UserRole.Doctor.ToString()))
+            {
+                throw new ArgumentException(
+                    "The selected user is not a doctor");
+            }
         }
     }
 }

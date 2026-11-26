@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { Patient } from "../../patients/sdk/patientsTypes";
+import type { Doctor } from "../../users/sdk/usersTypes";
 import type { Appointment, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
 
 interface AppointmentsState {
@@ -10,6 +12,7 @@ interface AppointmentsState {
   patients: Patient[];
   patientsLoading: boolean;
   patientsError: string | null;
+  doctorsQuery: UseQueryResult<Doctor[]>;
   refreshAppointments: () => Promise<void>;
   refreshPatients: () => Promise<void>;
   getAppointment: (id: number, signal?: AbortSignal) => Promise<Appointment>;

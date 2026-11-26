@@ -1,0 +1,84 @@
+{
+  "title": "Users",
+  "subtitle": "Manage clinic staff accounts.",
+  "loading": "Loading users...",
+  "notProvided": "Not provided",
+  "actions": {
+    "add": "Add User",
+    "cancel": "Cancel",
+    "close": "Close dialog",
+    "create": "Create User",
+    "creating": "Creating...",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "editFor": "Edit {{name}}",
+    "deleteFor": "Delete {{name}}",
+    "delete": "Delete permanently",
+    "deleting": "Deleting...",
+    "retry": "Try again"
+  },
+  "fields": {
+    "fullName": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "role": "Role",
+    "actions": "Actions"
+  },
+  "roles": {
+    "Admin": "Admin",
+    "Doctor": "Doctor",
+    "Receptionist": "Receptionist"
+  },
+  "filters": {
+    "search": "Search users",
+    "placeholder": "Search by full name or email",
+    "allRoles": "All Roles",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "label": "Users list",
+    "caption": "Registered clinic staff accounts",
+    "noRole": "No role assigned"
+  },
+  "empty": {
+    "noUsers": "No users registered yet",
+    "noMatches": "No users match your filters"
+  },
+  "validation": {
+    "fullNameRequired": "Enter a full name."
+  },
+  "edit": {
+    "title": "Edit User",
+    "description": "Update the user's full name, email, or role.",
+    "selectRole": "Select a role",
+    "multipleRoles": "This user currently has multiple roles. Saving replaces them with the role you select."
+  },
+  "delete": {
+    "title": "Delete User",
+    "checkDescription": "The appointment check must succeed before you can delete {{name}}.",
+    "checking": "Checking upcoming appointments...",
+    "confirm": "Permanently delete {{name}}? This action cannot be undone.",
+    "upcoming_one": "This user has {{count}} upcoming appointment.",
+    "upcoming_other": "This user has {{count}} upcoming appointments.",
+    "reassign": "You can cancel this deletion to reassign the appointments to another doctor, or continue with permanent deletion.",
+    "timezone": "Times shown in {{timezone}}."
+  },
+  "success": {
+    "created": "User registered successfully.",
+    "updated": "User updated successfully.",
+    "deleted": "User deleted successfully."
+  },
+  "errors": {
+    "load": "Could not load users.",
+    "create": "Failed to create user.",
+    "unexpected": "An unexpected error occurred.",
+    "update": "Could not update the user.",
+    "delete": "Could not delete the user.",
+    "appointmentCheck": "Could not check upcoming appointments. Try again before deleting this user.",
+    "userNotFound": "This user was not found.",
+    "duplicateEmail": "A user with this email already exists.",
+    "lastAdminDelete": "You cannot delete the last administrator.",
+    "lastAdminRole": "You cannot change the role of the last administrator.",
+    "validation": "The server rejected the submitted values."
+  }
+}

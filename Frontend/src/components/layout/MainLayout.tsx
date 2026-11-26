@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar/Sidebar";
@@ -7,6 +8,7 @@ import Header from "./Header/Header";
 export default function MainLayout() {
   const { t } = useTranslation("layout");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [queryClient] = useState(() => new QueryClient());
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -24,7 +26,9 @@ export default function MainLayout() {
       <div className="min-w-0 lg:pl-64">
         <Header sidebarOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)} />
         <main id="main-content" tabIndex={-1} className="mx-auto max-w-400 p-4 outline-none sm:p-6 lg:p-8">
-          <Outlet />
+          <QueryClientProvider client={queryClient}>
+            <Outlet />
+          </QueryClientProvider>
         </main>
       </div>
     </div>
