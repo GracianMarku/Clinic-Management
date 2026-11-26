@@ -1,14 +1,14 @@
 import { ClipboardCheck, FileText, Tags } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { isDocumentType } from "../documentUtils";
+import { documentTypeName } from "../documentUtils";
 import type { DocumentMetadata } from "../sdk/documentsTypes";
 
 export default function DocumentsOverview({ records }: { records: DocumentMetadata[] }) {
   const { t, i18n } = useTranslation("documents");
   const cards = [
     { label: "total", count: records.length, Icon: FileText },
-    { label: "visits", count: new Set(records.map((record) => record.visitId)).size, Icon: ClipboardCheck },
-    { label: "types", count: new Set(records.map((record) => record.type).filter(isDocumentType)).size, Icon: Tags },
+    { label: "visits", count: new Set(records.map((record) => record.visitId).filter((id) => id !== null)).size, Icon: ClipboardCheck },
+    { label: "types", count: new Set(records.map((record) => documentTypeName(record.type)).filter(Boolean)).size, Icon: Tags },
   ];
   const formatter = new Intl.NumberFormat(i18n.language);
   return <section aria-label={t("overview.label")} className="grid gap-4 sm:grid-cols-3">

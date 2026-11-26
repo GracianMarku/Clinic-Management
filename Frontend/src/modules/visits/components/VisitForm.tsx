@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getAppointments } from "../../appointments/sdk/appointmentsApi";
 import { useVisitResource, useVisits } from "../hooks/useVisits";
 import VisitPopupFrame from "../popups/VisitPopupFrame";
@@ -20,7 +21,7 @@ interface Props {
 
 export default function VisitForm({ title, original, onClose, onSave, onSaved }: Props) {
   const { t, i18n } = useTranslation("visits");
-  const { visits, patients } = useVisits();
+  const { visits, patients, doctorsQuery } = useVisits();
   const appointments = useVisitResource(getAppointments);
   const [values, setValues] = useState(() => initialVisit(original));
   const [errors, setErrors] = useState<ReturnType<typeof validateVisit>>({});
@@ -30,7 +31,11 @@ export default function VisitForm({ title, original, onClose, onSave, onSaved }:
   const formId = useId();
   const linkedIds = new Set(visits.data?.filter((visit) => visit.visitId !== original?.visitId).map((visit) => visit.appointmentId));
   const availableAppointments = appointments.data?.filter((appointment) => appointment.patientId === values.patientId && !linkedIds.has(appointment.appointmentId)) ?? [];
-  const patientOptions = [...(patients.data ?? [])].sort((first, second) => first[1].localeCompare(second[1], i18n.language));
+  const patientOptions = [...(patients.data ?? [])].map(([patientId, fullName]) => ({ patientId, fullName }))
+    .sort((first, second) => first.fullName.localeCompare(second.fullName, i18n.language));
+  const selectedPatient = patientOptions.find((patient) => patient.patientId === values.patientId);
+  const doctors = doctorsQuery.data;
+  const selectedDoctor = doctors?.find((doctor) => doctor.id === values.doctorId);
 
   function setField<Field extends keyof CreateVisitDto>(field: Field, value: CreateVisitDto[Field]) {
     setValues((previous) => ({ ...previous, [field]: value, ...(field === "patientId" ? { appointmentId: null } : {}) }));
@@ -86,18 +91,51 @@ export default function VisitForm({ title, original, onClose, onSave, onSaved }:
     }
   }
 
-  const originalPatientAvailable = patients.data?.has(values.patientId);
   const originalAppointmentAvailable = availableAppointments.some((item) => item.appointmentId === values.appointmentId);
 
   return <VisitPopupFrame title={title} description={t("form.description")} onClose={onClose} busy={busy}>
     <form onSubmit={(event) => void submit(event)} noValidate aria-busy={busy} className="space-y-5">
       <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
-        {field("patientId", (attributes) => <select {...attributes} required value={values.patientId || ""} onChange={(event) => setField("patientId", Number(event.target.value))}>
-          <option value="">{t("form.selectPatient")}</option>
-          {!!values.patientId && !originalPatientAvailable && <option value={values.patientId}>{t("patientId", { id: values.patientId })}</option>}
-          {patientOptions.map(([id, name]) => <option key={id} value={id}>{name} (#{id})</option>)}
-        </select>, patients.isLoading ? t("form.loadingPatients") : !patients.error && !patientOptions.length ? t("form.noPatients") : undefined)}
-        {field("doctorId", (attributes) => <input {...attributes} required maxLength={100} value={values.doctorId} onChange={(event) => setField("doctorId", event.target.value)} />, t("form.doctorHint"))}
+        {field("patientId", (attributes) => <SearchableSelect
+          {...attributes}
+          items={patientOptions}
+          value={selectedPatient}
+          onValueChange={(patient) => {
+            const patientId = patient?.patientId ?? 0;
+            if (patientId !== values.patientId) setField("patientId", patientId);
+          }}
+          getItemId={(patient) => patient.patientId}
+          getItemLabel={(patient) => patient.fullName}
+          getItemDescription={(patient) => `#${patient.patientId}`}
+          placeholder={values.patientId ? t("patientId", { id: values.patientId }) : t("form.selectPatient")}
+          searchLabel={t("form.searchPatient")}
+          listLabel={t("fields.patientId")}
+          emptyMessage={t("references.noMatchingPatients")}
+          disabled={busy || !patientOptions.length}
+          required
+        />, patients.isLoading ? t("form.loadingPatients") : !patients.error && !patientOptions.length ? t("form.noPatients") : undefined)}
+        {field("doctorId", (attributes) => <>
+          <SearchableSelect
+            {...attributes}
+            items={doctors ?? []}
+            value={selectedDoctor}
+            onValueChange={(doctor) => setField("doctorId", doctor?.id ?? "")}
+            getItemId={(doctor) => doctor.id}
+            getItemLabel={(doctor) => doctor.fullName}
+            placeholder={t(values.doctorId && !doctorsQuery.isPending ? "references.doctorUnavailable" : "form.selectDoctor")}
+            searchLabel={t("form.searchDoctor")}
+            listLabel={t("fields.doctorId")}
+            emptyMessage={t("references.doctorsEmpty")}
+            disabled={busy || !doctors?.length}
+            required
+          />
+          {!doctors && doctorsQuery.isPending && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsLoading")}</p>}
+          {!doctors && doctorsQuery.isError && <div className="mt-1 space-y-2 text-xs text-destructive">
+            <p role="alert">{t("references.doctorsError")}</p>
+            <Button type="button" variant="outline" size="sm" disabled={doctorsQuery.isFetching} onClick={() => void doctorsQuery.refetch()}>{t("actions.retry")}</Button>
+          </div>}
+          {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
+        </>)}
         {field("appointmentId", (attributes) => <select {...attributes} disabled={!values.patientId} value={values.appointmentId ?? ""} onChange={(event) => setField("appointmentId", Number(event.target.value) || null)}>
           <option value="">{t("form.noAppointment")}</option>
           {values.appointmentId !== null && !originalAppointmentAvailable && <option value={values.appointmentId}>{t("appointmentId", { id: values.appointmentId })}</option>}

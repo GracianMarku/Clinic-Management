@@ -1,24 +1,41 @@
 import { isVisitId } from "../visits/visitUtils";
-import type { VisitReference } from "./hooks/useDocuments";
-import { documentTypes, type DocumentMetadata, type DocumentType, type UpdateDocumentDto } from "./sdk/documentsTypes";
+import { documentTypes, documentTypeValues, type DocumentMetadata, type DocumentType } from "./sdk/documentsTypes";
 
 export interface Filters { search: string; type: string; from: string; to: string }
 export const blankFilters: Filters = { search: "", type: "", from: "", to: "" };
+
+export const acceptedDocumentFiles = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+const maxFileBytes = 10 * 1024 * 1024;
 
 export function parseDocumentId(value?: string): number | null {
   const id = value && /^\d+$/.test(value) ? Number(value) : 0;
   return isVisitId(id) ? id : null;
 }
 
-export function isDocumentType(value: unknown): value is DocumentType {
-  return documentTypes.some((type) => type === value);
+export function documentTypeName(value: unknown): DocumentType | undefined {
+  return documentTypes.find((type) => type === value || documentTypeValues[type] === value);
 }
 
-export function readDocumentForm(fields: FormData): UpdateDocumentDto {
-  const type = fields.get("type");
-  const visitId = parseDocumentId(String(fields.get("visitId")));
-  if (!isDocumentType(type) || visitId === null) throw new Error("Invalid document fields");
-  return { visitId, type, description: String(fields.get("description") ?? "").trim() || null };
+export function validateDocumentFile(file: File) {
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return "validation.fileType";
+  if (file.size === 0) return "validation.fileEmpty";
+  if (file.size > maxFileBytes) return "validation.fileSize";
+}
+
+export function documentFileKind(contentType: string, fileName = "") {
+  const mime = contentType?.split(";")[0].trim().toLowerCase();
+  if (mime === "application/pdf" || /\.pdf$/i.test(fileName)) return "pdf";
+  if (mime === "image/jpeg" || mime === "image/png" || /\.(jpe?g|png)$/i.test(fileName)) return "image";
+  return "other";
+}
+
+export function formatFileSize(bytes: number, language: string, unavailable: string): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return unavailable;
+  const units = ["byte", "kilobyte", "megabyte", "gigabyte"];
+  const index = bytes ? Math.min(units.length - 1, Math.floor(Math.log10(Math.max(bytes, 1)) / 3)) : 0;
+  return new Intl.NumberFormat(language, {
+    style: "unit", unit: units[index], unitDisplay: "short", maximumFractionDigits: 1,
+  }).format(bytes / (1000 ** index));
 }
 
 export function uploadDay(value: string): string | undefined {
@@ -31,15 +48,17 @@ export function formatUploadDate(value: string, language: string, unavailable: s
   return day ? new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(day + "T00:00:00Z")) : unavailable;
 }
 
-export function filterDocuments(documents: DocumentMetadata[], filters: Filters, visits?: Map<number, VisitReference>, patients?: Map<number, string>) {
-  const query = filters.search.trim().toLocaleLowerCase();
+function normalizeSearch(value: string) {
+  return value.trim().toLocaleLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+export function filterDocuments(documents: DocumentMetadata[], filters: Filters) {
+  const query = normalizeSearch(filters.search);
   return documents.filter((document) => {
     const day = uploadDay(document.uploadedAt);
-    const visit = visits?.get(document.visitId);
-    const patient = visit && patients?.get(visit.patientId);
-    return (!filters.type || document.type === filters.type)
+    return (!filters.type || documentTypeName(document.type) === filters.type)
       && (!filters.from || (day && day >= filters.from))
       && (!filters.to || (day && day <= filters.to))
-      && (!query || [document.fileName, document.documentId, document.visitId, patient].some((field) => String(field ?? "").toLocaleLowerCase().includes(query)));
+      && (!query || [document.fileName, document.patientFullName].some((field) => normalizeSearch(field ?? "").includes(query)));
   }).sort((first, second) => (uploadDay(second.uploadedAt) ?? "").localeCompare(uploadDay(first.uploadedAt) ?? "") || second.documentId - first.documentId);
 }

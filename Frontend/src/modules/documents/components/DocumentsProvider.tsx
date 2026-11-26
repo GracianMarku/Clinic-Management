@@ -1,43 +1,45 @@
-import { useEffect, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { apiSessionExpiry } from "@/lib/apiClient";
-import { getPatients } from "../../patients/sdk/patientsApi";
-import { getVisits } from "../../visits/sdk/visitsApi";
-import { DocumentsContext, useDocumentResource } from "../hooks/useDocuments";
+import { documentQueryKey, documentsQueryKey, DocumentsContext } from "../hooks/useDocuments";
 import * as api from "../sdk/documentsApi";
-
-async function loadVisits(signal: AbortSignal) {
-  return new Map((await getVisits(signal)).map(({ visitId, patientId }) => [visitId, { visitId, patientId }]));
-}
-
-async function loadPatients(signal: AbortSignal) {
-  return new Map((await getPatients(signal)).map(({ patientId, firstName, lastName }) => [patientId, firstName + " " + lastName]));
-}
+import type { UpdateDocumentDto } from "../sdk/documentsTypes";
 
 function DocumentsState() {
-  const documents = useDocumentResource(api.getDocuments);
-  const visits = useDocumentResource(loadVisits);
-  const patients = useDocumentResource(loadPatients);
+  const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; };
-  }, []);
-
-  async function save<Result>(request: Promise<Result>, message: string) {
-    const result = await request;
-    if (mounted.current) {
-      setNotice(message);
-      documents.refresh();
-    }
-    return result;
-  }
+  const refreshList = () => queryClient.invalidateQueries({ queryKey: documentsQueryKey });
+  const upload = useMutation({
+    mutationFn: api.uploadDocument,
+    onSuccess: async () => {
+      await refreshList();
+      setNotice("feedback.uploaded");
+    },
+  });
+  const update = useMutation({
+    mutationFn: ({ id, dto }: { id: number; dto: UpdateDocumentDto }) => api.updateDocument(id, dto),
+    onSuccess: async (record, { id }) => {
+      await queryClient.cancelQueries({ queryKey: documentQueryKey(id) });
+      queryClient.setQueryData(documentQueryKey(id), record);
+      await refreshList();
+      setNotice("feedback.updated");
+    },
+  });
+  const remove = useMutation({
+    mutationFn: api.deleteDocument,
+    onSuccess: async (_result, id) => {
+      await queryClient.invalidateQueries({ queryKey: documentQueryKey(id), refetchType: "none" });
+      await refreshList();
+      setNotice("feedback.deleted");
+    },
+  });
 
   return <DocumentsContext.Provider value={{
-    documents, visits, patients, notice,
-    updateDocument: (id, dto) => save(api.updateDocument(id, dto), "feedback.updated"),
-    deleteDocument: (id) => save(api.deleteDocument(id), "feedback.deleted"),
+    notice,
+    uploadDocument: (dto) => upload.mutateAsync(dto),
+    updateDocument: (id, dto) => update.mutateAsync({ id, dto }),
+    deleteDocument: (id) => remove.mutateAsync(id),
   }}><Outlet /></DocumentsContext.Provider>;
 }
 

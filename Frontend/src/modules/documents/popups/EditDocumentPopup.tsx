@@ -1,17 +1,14 @@
 import { useTranslation } from "react-i18next";
+import DocumentFeedback from "../components/DocumentFeedback";
 import DocumentForm from "../components/DocumentForm";
-import { readDocumentForm } from "../documentUtils";
-import { useDocuments } from "../hooks/useDocuments";
-import type { DocumentMetadata } from "../sdk/documentsTypes";
+import { useDocument } from "../hooks/useDocuments";
 import DocumentPopup from "./DocumentPopup";
 
-export default function EditDocumentPopup({ record, onClose, onSaved }: {
-  record: DocumentMetadata; onClose: () => void; onSaved?: () => void;
-}) {
+export default function EditDocumentPopup({ id, onClose }: { id: number; onClose: () => void }) {
   const { t } = useTranslation("documents");
-  const { updateDocument } = useDocuments();
-  return <DocumentPopup title={t("actions.edit")} description={t("form.description")} onClose={onClose} onSuccess={onSaved}
-    submit={async (fields) => { await updateDocument(record.documentId, readDocumentForm(fields)); }}>
-    <DocumentForm record={record} />
+  const document = useDocument(id);
+  if (document.data && !document.isError) return <DocumentForm record={document.data} onClose={onClose} />;
+  return <DocumentPopup title={t("actions.edit")} description={t("form.editDescription")} onClose={onClose}>
+    <DocumentFeedback query={document} />
   </DocumentPopup>;
 }

@@ -75,13 +75,14 @@ function RelatedRecords({ id }: { id: number }) {
 
 function VisitDetails({ id }: { id: number }) {
   const { t, i18n } = useTranslation("visits");
-  const { patients, notice } = useVisits();
+  const { patients, doctorsQuery, notice } = useVisits();
   const navigate = useNavigate();
   const load = useCallback((signal: AbortSignal) => getVisit(id, signal), [id]);
   const resource = useVisitResource(load);
   const [savedVisit, setSavedVisit] = useState<Visit>();
   const [dialog, setDialog] = useState<"edit" | "delete">();
   const visit = savedVisit ?? resource.data;
+  const doctorName = doctorsQuery.data?.find((doctor) => doctor.id === visit?.doctorId)?.fullName;
   const display = (value: string | number | null) => value ?? t("notProvided");
   const close = () => setDialog(undefined);
 
@@ -100,7 +101,7 @@ function VisitDetails({ id }: { id: number }) {
         <DetailsSection title={t("sections.summary")}>
           <dl className="grid gap-4 sm:grid-cols-2">
             <DetailField label={t("fields.patientId")}><Link to={`/patients/${visit.patientId}`} className="font-medium text-primary underline-offset-4 hover:underline">{patients.data?.get(visit.patientId) ?? t("patientId", { id: visit.patientId })}</Link></DetailField>
-            <DetailField label={t("fields.doctorId")}>{visit.doctorId}</DetailField>
+            <DetailField label={t("fields.doctorId")}>{doctorName ?? t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable")}</DetailField>
             <DetailField label={t("fields.visitDate")}><time dateTime={visit.visitDate}>{formatVisitDate(visit.visitDate, i18n.language, t("notProvided"))}</time></DetailField>
             <DetailField label={t("fields.status")}>{t(`status.${visit.status}`)}</DetailField>
           </dl>

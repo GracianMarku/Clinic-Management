@@ -1,25 +1,27 @@
-export const documentTypes = ["Lab", "Imaging", "Report", "Referral", "Other"] as const;
-export type DocumentType = (typeof documentTypes)[number];
+export const documentTypeValues = { Lab: 1, Imaging: 2, Report: 3, Referral: 4, Other: 5 } as const;
+export type DocumentType = keyof typeof documentTypeValues;
+export const documentTypes = Object.keys(documentTypeValues) as DocumentType[];
 
-export interface CreateDocumentDto {
-  visitId: number;
-  type: DocumentType;
+export interface UpdateDocumentDto {
+  patientId: number;
+  visitId: number | null;
+  type: (typeof documentTypeValues)[DocumentType];
   description: string | null;
 }
 
-export type UpdateDocumentDto = CreateDocumentDto;
+export interface CreateDocumentDto extends UpdateDocumentDto {
+  file: File;
+}
 
-interface ReadDocumentDto {
+export interface DocumentMetadata {
   documentId: number;
-  visitId: number;
+  patientId: number;
+  patientFullName: string;
+  visitId: number | null;
   uploadedAt: string;
-  type: string;
+  type: string | number;
   description: string | null;
   fileName: string;
-  storedFileName: string;
   contentType: string;
   sizeBytes: number;
 }
-
-export type DocumentMetadata = Omit<ReadDocumentDto, "storedFileName">;
-export type { ReadDocumentDto };

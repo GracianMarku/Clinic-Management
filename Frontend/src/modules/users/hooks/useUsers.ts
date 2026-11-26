@@ -1,9 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteUser, getUpcomingAppointments, getUsers, updateUser } from "../sdk/usersApi";
+import { deleteUser, getDoctors, getUpcomingAppointments, getUsers, updateUser } from "../sdk/usersApi";
 import type { UpdateUserRequest } from "../sdk/usersTypes";
 
 export const usersQueryKey = ["users", "list"] as const;
 export const doctorsQueryKey = ["users", "doctors"] as const;
+
+export function useDoctors() {
+  return useQuery({
+    queryKey: doctorsQueryKey,
+    queryFn: ({ signal }) => getDoctors(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
 
 export function useUsers() {
   return useQuery({
