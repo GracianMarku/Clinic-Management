@@ -22,5 +22,9 @@ namespace Clinic_Management.Repositories.Interfaces
             int excludeAppointmentId,
             CancellationToken ct = default
             );
+
+        Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(
+    string doctorId,
+    CancellationToken ct = default);
     }
 }

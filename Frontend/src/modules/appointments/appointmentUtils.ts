@@ -26,7 +26,7 @@ export function appointmentDate(value: string): Date {
 export function toLocalDateTime(value: string): string {
   const date = appointmentDate(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}.${String(date.getMilliseconds()).padStart(3, "0")}`;
+  return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function inputDate(value: string, original?: string): Date {

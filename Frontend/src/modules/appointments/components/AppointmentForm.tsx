@@ -135,7 +135,8 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
           </>
           : field === "status" ? <select {...shared}>{appointmentStatuses.map((status) => <option key={status} value={status}>{t(`statuses.${status}`)}</option>)}</select>
           : field === "notes" ? <textarea {...shared} rows={3} />
-          : <input {...shared} type={field === "startTime" || field === "endTime" ? "datetime-local" : "text"} step={field === "startTime" || field === "endTime" ? "0.001" : undefined} />}
+          : field === "startTime" || field === "endTime" ? <input {...shared} type="datetime-local" step={60} />
+          : <input {...shared} type="text" />}
         {errors[field] && <p id={`${fieldId}-error`} className="mt-1 text-xs text-destructive">{t(errors[field])}</p>}
       </div>;
     })}</div>

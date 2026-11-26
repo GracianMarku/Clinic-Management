@@ -1,18 +1,28 @@
-﻿using Clinic_Management.DTOs.User;
+﻿using Clinic_Management.Data;
+using Clinic_Management.DTOs.Appointment;
+using Clinic_Management.DTOs.User;
 using Clinic_Management.Entities;
 using Clinic_Management.Enums;
+using Clinic_Management.Repositories.Interfaces;
 using Clinic_Management.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clinic_Management.Services.Implementations
 {
     public class UserService : IUserService
     {
         private readonly UserManager<AppUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ClinicDbContext _db;
+        private readonly IUnitOfWork _uow;
 
-        public UserService(UserManager<AppUser> userManager)
+        public UserService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, ClinicDbContext db, IUnitOfWork uow)
         {
             _userManager = userManager;
+            _roleManager = roleManager;
+            _db = db;
+            _uow = uow;
         }
 
         public async Task<List<ReadDoctorDto>> GetDoctorsAsync()
@@ -23,9 +33,189 @@ namespace Clinic_Management.Services.Implementations
             {
                 Id = d.Id,
                 FullName = string.IsNullOrWhiteSpace(d.FullName) ? d.UserName ?? d.Id : d.FullName
-                })
+            })
                 .OrderBy(d => d.FullName)
                 .ToList();
+        }
+
+        public async Task<List<ReadUserDto>> GetAllUsers(CancellationToken ct)
+        {
+            var users = await _userManager.Users
+                .AsNoTracking()
+                .OrderBy(u => u.FullName)
+                .ToListAsync(ct);
+
+            var result = new List<ReadUserDto>();
+
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+
+                result.Add(new ReadUserDto
+                {
+                    Id = user.Id,
+                    FullName = user.FullName ?? string.Empty,
+                    Email = user.Email ?? string.Empty,
+                    Roles = roles.ToList()
+                });
+            }
+
+            return result;
+        }
+
+        public async Task UpdateUserAsync(string id, UpdateUserDto dto, CancellationToken ct = default)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user == null)
+            {
+                throw new KeyNotFoundException("User not found");
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.FullName))
+            {
+                throw new ArgumentException("Full name is required");
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Email))
+            {
+                throw new ArgumentException("Email is required");
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Role))
+            {
+                throw new ArgumentException("Role is required");
+            }
+
+            var email = dto.Email.Trim().ToLower();
+            var role = dto.Role.Trim();
+
+            var existingUser = await _userManager.FindByEmailAsync(email);
+
+            if (existingUser != null && existingUser.Id != id)
+            {
+                throw new InvalidOperationException("A user with this email already exists");
+            }
+
+            var existingRole = await _roleManager.FindByNameAsync(role);
+
+            if (existingRole == null)
+            {
+                throw new KeyNotFoundException("Role does not exist");
+            }
+
+            role = existingRole.Name!;
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+
+            if (currentRoles.Contains(UserRole.Admin.ToString()) &&
+                role != UserRole.Admin.ToString())
+            {
+                var admins = await _userManager
+                    .GetUsersInRoleAsync(UserRole.Admin.ToString());
+
+                if (admins.Count <= 1)
+                {
+                    throw new InvalidOperationException("Cannot change the role of the last administrator");
+                }
+            }
+
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+
+            user.FullName = dto.FullName.Trim();
+            user.Email = email;
+            user.UserName = email;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+
+            EnsureIdentitySuccess(updateResult);
+
+            if (currentRoles.Count != 1 || !currentRoles.Contains(role))
+            {
+                var removeResult = await _userManager
+                    .RemoveFromRolesAsync(user, currentRoles);
+
+                EnsureIdentitySuccess(removeResult);
+
+                var addResult = await _userManager
+                    .AddToRoleAsync(user, role);
+
+                EnsureIdentitySuccess(addResult);
+            }
+
+            await transaction.CommitAsync(ct);
+        }
+
+        public async Task DeleteUserAsync(
+    string id,
+    bool confirm = false,
+    CancellationToken ct = default)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user == null)
+            {
+                throw new KeyNotFoundException("User not found");
+            }
+
+            if (await _userManager.IsInRoleAsync(
+                user, UserRole.Admin.ToString()))
+            {
+                var admins = await _userManager
+                    .GetUsersInRoleAsync(UserRole.Admin.ToString());
+
+                if (admins.Count <= 1)
+                {
+                    throw new InvalidOperationException(
+                        "Cannot delete the last administrator");
+                }
+            }
+
+            var appointments = await _uow.Appointments
+                .GetUpcomingAppointmentsByDoctorIdAsync(id, ct);
+
+            if (appointments.Any() && !confirm)
+            {
+                throw new InvalidOperationException(
+                    $"This user has {appointments.Count} upcoming appointments. Confirmation is required.");
+            }
+
+            var result = await _userManager.DeleteAsync(user);
+
+            EnsureIdentitySuccess(result);
+        }
+
+        public async Task<List<UpcomingAppointmentDto>> GetUpcomingAppointmentsAsync(
+    string id,
+    CancellationToken ct = default)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user == null)
+            {
+                throw new KeyNotFoundException("User not found");
+            }
+
+            var appointments = await _uow.Appointments
+                .GetUpcomingAppointmentsByDoctorIdAsync(id, ct);
+
+            return appointments.Select(a => new UpcomingAppointmentDto
+            {
+                AppointmentId = a.AppointmentId,
+                StartTime = a.StartTime,
+                EndTime = a.EndTime
+            }).ToList();
+        }
+
+        private void EnsureIdentitySuccess(IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(" | ",
+                    result.Errors.Select(e => e.Description));
+
+                throw new ArgumentException(errors);
+            }
         }
     }
 }

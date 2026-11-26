@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Outlet } from "react-router-dom";
 import { getPatients } from "../../patients/sdk/patientsApi";
 import type { Patient } from "../../patients/sdk/patientsTypes";
+import { doctorsQueryKey } from "../../users/hooks/useUsers";
 import { getDoctors } from "../../users/sdk/usersApi";
 import { AppointmentsContext } from "../hooks/useAppointments";
 import * as api from "../sdk/appointmentsApi";
 import type { Appointment, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
 
 export default function AppointmentsProvider() {
-  const [client] = useState(() => new QueryClient());
-  return <QueryClientProvider client={client}><AppointmentsDataProvider /></QueryClientProvider>;
-}
-
-function AppointmentsDataProvider() {
   const doctorsQuery = useQuery({
-    queryKey: ["users", "doctors"],
+    queryKey: doctorsQueryKey,
     queryFn: ({ signal }) => getDoctors(signal),
     staleTime: 5 * 60 * 1000,
   });
