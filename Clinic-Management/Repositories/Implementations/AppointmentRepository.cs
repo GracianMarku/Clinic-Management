@@ -1,5 +1,6 @@
 ﻿using Clinic_Management.Data;
 using Clinic_Management.Entities;
+using Clinic_Management.Enums;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -121,6 +122,22 @@ namespace Clinic_Management.Repositories.Implementations
                 .OrderByDescending(a => a.StartTime)
                 .ToListAsync(ct);
         }
+        public async Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(
+    string doctorId,
+    CancellationToken ct = default)
+{
+    var now = DateTime.UtcNow;
+
+    return await _db.Appointments
+        .AsNoTracking()
+        .Where(a =>
+            a.DoctorId == doctorId &&
+            a.EndTime > now &&
+            (a.Status == AppointmentStatus.Scheduled ||
+             a.Status == AppointmentStatus.CheckedIn))
+        .OrderBy(a => a.StartTime)
+        .ToListAsync(ct);
+}
 
     }
 }

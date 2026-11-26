@@ -31,7 +31,12 @@ namespace Clinic_Management.Services.Implementations
 
             var existingUser = await _userManager.FindByEmailAsync(email);
 
-            if(existingUser != null)
+            if (string.IsNullOrWhiteSpace(dto.FullName))
+            {
+                throw new ArgumentException("Full name is required");
+            }
+
+            if (existingUser != null)
             {
                 throw new InvalidOperationException("A user with this email already exists");
             }
@@ -43,6 +48,7 @@ namespace Clinic_Management.Services.Implementations
 
             var user = new AppUser
             {
+                FullName = dto.FullName.Trim(),
                 Email = email,
                 UserName = email
             };

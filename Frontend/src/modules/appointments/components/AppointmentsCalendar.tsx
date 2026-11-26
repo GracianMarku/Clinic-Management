@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { appointmentDate, calendarDays, dateKey, patientName } from "../appointmentUtils";
+import { appointmentDate, calendarDays, dateKey, doctorName, patientName } from "../appointmentUtils";
 import { useAppointments } from "../hooks/useAppointments";
 import type { Appointment } from "../sdk/appointmentsTypes";
 import AppointmentStatusBadge from "./AppointmentStatusBadge";
@@ -15,7 +15,8 @@ interface Props {
 }
 export default function AppointmentsCalendar({ appointments, selectedDate, today, onSelectDate, onDetails }: Props) {
   const { t, i18n } = useTranslation("appointments");
-  const { patients } = useAppointments();
+  const { patients, doctorsQuery } = useAppointments();
+  const doctorFallback = t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable");
   const locale = i18n.resolvedLanguage;
   const month = selectedDate.slice(0, 7);
   const days = calendarDays(month);
@@ -60,6 +61,7 @@ export default function AppointmentsCalendar({ appointments, selectedDate, today
         <button type="button" onClick={() => onDetails(item)} className="w-full space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-left outline-none hover:border-teal-300 focus-visible:ring-2 focus-visible:ring-primary">
           <span className="block text-xs text-slate-500 tabular-nums">{times.format(appointmentDate(item.startTime))} – {times.format(appointmentDate(item.endTime))}{dateKey(appointmentDate(item.startTime)) !== dateKey(appointmentDate(item.endTime)) && <span className="block">{dates.format(appointmentDate(item.endTime))}</span>}</span>
           <span className="block break-words text-sm font-medium">{patientName(item.patientId, patients)}</span>
+          <span className="block break-words text-xs text-slate-500">{doctorName(item, doctorsQuery.data) ?? doctorFallback}</span>
           <AppointmentStatusBadge status={item.status} />
           <span className="sr-only">{t("actions.details")}</span>
         </button>
