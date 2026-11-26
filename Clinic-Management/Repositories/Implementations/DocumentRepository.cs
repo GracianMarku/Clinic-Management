@@ -19,12 +19,16 @@ namespace Clinic_Management.Repositories.Implementations
         {
             return await _db.Documents
                 .AsNoTracking()
+                .Include(d => d.Patient)
+                .OrderByDescending(d => d.UploadedAt)
                 .ToListAsync(ct);
         }
 
         public async Task<Document?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.Documents.FirstOrDefaultAsync(d => d.DocumentId == id, ct);
+            return await _db.Documents
+                .Include(d => d.PatientId)
+                .FirstOrDefaultAsync(d => d.DocumentId == id, ct);
         }
 
         public async Task CreateAsync(Document document, CancellationToken ct = default)

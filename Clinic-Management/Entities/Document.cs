@@ -5,8 +5,11 @@ namespace Clinic_Management.Entities
     public class Document
     {
         public int DocumentId { get; set; }
-        public Visit Visit { get; set; }
-        public int VisitId { get; set; }
+     
+        public Patient Patient { get; set; }
+        public int PatientId { get; set; }
+        public Visit? Visit { get; set; }
+        public int? VisitId { get; set; }
         public DateTime UploadedAt { get; set; }
         public DocumentType Type { get; set; }
         public string? Description { get; set; }

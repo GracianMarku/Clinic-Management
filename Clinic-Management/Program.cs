@@ -1,5 +1,5 @@
-using Clinic_Management.AI.Interfaces;
 using Clinic_Management.AI.Implementations;
+using Clinic_Management.AI.Interfaces;
 using Clinic_Management.Configurations;
 using Clinic_Management.Data;
 using Clinic_Management.Entities;
@@ -8,6 +8,8 @@ using Clinic_Management.Repositories.Implementations;
 using Clinic_Management.Repositories.Interfaces;
 using Clinic_Management.Services.Implementations;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Storage.Implementations;
+using Clinic_Management.Storage.Interfaces;
 using Clinic_Management.Validators.Patient;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -140,6 +142,7 @@ namespace Clinic_Management
             builder.Services.AddScoped<IAIService, AIService>();
             builder.Services.AddScoped<IPatientHistoryService, PatientHistoryService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
             builder.Services.AddCors(opstions =>
             {

@@ -49,7 +49,15 @@ namespace Clinic_Management.Data
             modelBuilder.Entity<Document>()
                 .HasOne(d => d.Visit)
                 .WithMany(v => v.Documents)
-                .HasForeignKey(d => d.VisitId);
+                .HasForeignKey(d => d.VisitId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Patient -> Documents
+            modelBuilder.Entity<Document>()
+                .HasOne(d => d.Patient)
+                .WithMany(p => p.Documents)
+                .HasForeignKey(d => d.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Prescription -> PrescriptionItem
             modelBuilder.Entity<PrescriptionItem>()

@@ -30,9 +30,12 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateDocumentDto dto, CancellationToken ct)
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(12 * 1024 * 1024)]
+        public async Task<IActionResult> Create([FromForm] CreateDocumentDto dto, CancellationToken ct)
         {
             var created = await _documentService.CreateAsync(dto, ct);
+
             return CreatedAtAction(nameof(GetById), new { id = created.DocumentId }, created);
         }
 
@@ -43,11 +46,31 @@ namespace Clinic_Management.Controllers
             return Ok(updated);
         }
 
-        [HttpDelete]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
             await _documentService.DeleteAsync(id, ct);
+
             return NoContent();
+        }
+
+        [HttpGet("{id:int}/download")]
+        public async Task<IActionResult> Download(int id, CancellationToken ct)
+        {
+            var document = await _documentService.GetFileAsync(id, ct);
+
+            return File(document.FileStream, document.ContentType, document.FileName);
+        }
+
+        [HttpGet("{id:int}/preview")]
+        public async Task<IActionResult> Preview(int id, CancellationToken ct)
+        {
+            var document = await _documentService.GetFileAsync(id, ct);
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Content-Disposition"] = "inline";
+
+            return File(document.FileStream, document.ContentType, enableRangeProcessing: true);
         }
     }
 }
