@@ -27,7 +27,7 @@ namespace Clinic_Management.Repositories.Implementations
         public async Task<Document?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _db.Documents
-                .Include(d => d.PatientId)
+                .Include(d => d.Patient)
                 .FirstOrDefaultAsync(d => d.DocumentId == id, ct);
         }
 

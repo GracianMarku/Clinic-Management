@@ -8,8 +8,14 @@ namespace Clinic_Management.Mapping
     {
        public PatientProfile()
         {
-            CreateMap<CreatePatientDto, Patient>();
-            CreateMap<UpdatePatientDto, Patient>();
+            CreateMap<CreatePatientDto, Patient>()
+            .ForMember(dest => dest.CreatedAt,
+                opt => opt.Ignore());
+
+            CreateMap<UpdatePatientDto, Patient>()
+                .ForMember(dest => dest.CreatedAt,
+                    opt => opt.Ignore());
+
             CreateMap<Patient, ReadPatientDto>();
         }
     }

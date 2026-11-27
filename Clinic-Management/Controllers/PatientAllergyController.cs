@@ -50,5 +50,13 @@ namespace Clinic_Management.Controllers
             await _patientAllergy.DeleteAsync(id, ct);
             return NoContent();
         }
+
+        [HttpGet("patient/{patientId:int}")]
+        public async Task<IActionResult> GetByPatientId(int patientId, CancellationToken ct)
+        {
+            var allergies = await _patientAllergy.GetByPatientIdAsync(patientId, ct);
+
+            return Ok(allergies);
+        }
     }
 }
