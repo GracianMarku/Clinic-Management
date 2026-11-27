@@ -20,14 +20,9 @@ export default function LoginPage() {
   setSuccess(false);
 
   try {
-    const response = await login({
+    await login({
       email,
       password,
-    });
-
-    console.log("Authenticated user:", {
-      email: response.email,
-      role: response.role,
     });
 
   navigate("/dashboard", { replace: true });

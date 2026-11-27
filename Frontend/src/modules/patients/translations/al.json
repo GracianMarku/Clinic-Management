@@ -27,6 +27,7 @@
     "firstName": "Emri",
     "lastName": "Mbiemri",
     "dateOfBirth": "Dat\u00eblindja",
+    "registrationDate": "Data e regjistrimit",
     "gender": "Gjinia",
     "phone": "Numri i telefonit",
     "actions": "Veprimet",
@@ -83,8 +84,29 @@
     "personal": "T\u00eb dh\u00ebnat personale",
     "medical": "T\u00eb dh\u00ebnat mjek\u00ebsore",
     "allergies": "Alergjit\u00eb",
-    "noAllergyData": "T\u00eb dh\u00ebnat p\u00ebr alergjit\u00eb menaxhohen ve\u00e7mas dhe nuk ngarkohen k\u00ebtu. Kjo nuk konfirmon munges\u00ebn e alergjive.",
     "noNotes": "Nuk jan\u00eb dh\u00ebn\u00eb sh\u00ebnime."
+  },
+  "allergies": {
+    "add": "Shto alergji",
+    "edit": "Ndrysho alergjinë",
+    "delete": "Fshi alergjinë",
+    "confirmDelete": "Ta fshini regjistrimin e alergjisë për {{name}}? Ky veprim nuk mund të zhbëhet.",
+    "loading": "Po ngarkohen të dhënat për alergjitë…",
+    "empty": "Për këtë pacient nuk është regjistruar asnjë e dhënë për alergjitë.",
+    "fields": {
+      "allergen": "Alergjeni",
+      "reaction": "Reagimi",
+      "severity": "Shkalla e rëndesës"
+    },
+    "severity": {
+      "Mild": "E lehtë",
+      "Moderate": "E moderuar",
+      "Severe": "E rëndë"
+    },
+    "errors": {
+      "duplicate": "Ky alergjen është regjistruar tashmë për këtë pacient.",
+      "notFound": "Pacienti ose regjistrimi i alergjisë nuk u gjet."
+    }
   },
   "aiSummary": {
     "tabsLabel": "Detajet e pacientit",

@@ -30,7 +30,7 @@
     "columns": {
       "patient": "Pacienti",
       "dateTime": "Data / ora",
-      "doctor": "ID-ja e mjekut",
+      "doctor": "Mjeku",
       "status": "Statusi"
     },
     "summary": "Po shfaqen {{count}} nga {{total}} terminet e ardhshme.",
@@ -41,7 +41,7 @@
   "patients": {
     "title": "Pacientët e fundit",
     "subtitle": "Pacientët e regjistruar së fundmi në klinikën tuaj.",
-    "unavailable": "Datat e regjistrimit nuk janë në dispozicion, ndaj pacientët e regjistruar së fundmi nuk mund të renditen.",
+    "empty": "Asnjë pacient nuk ka ende një datë regjistrimi.",
     "open": "Hap pacientët"
   }
 }

@@ -27,6 +27,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "dateOfBirth": "Date of birth",
+    "registrationDate": "Registration date",
     "gender": "Gender",
     "phone": "Phone number",
     "actions": "Actions",
@@ -83,8 +84,29 @@
     "personal": "Personal Information",
     "medical": "Medical Information",
     "allergies": "Allergies",
-    "noAllergyData": "Allergy records are managed separately and are not loaded here. This does not confirm the absence of allergies.",
     "noNotes": "No notes provided."
+  },
+  "allergies": {
+    "add": "Add allergy",
+    "edit": "Edit allergy",
+    "delete": "Delete allergy",
+    "confirmDelete": "Delete the allergy record for {{name}}? This action cannot be undone.",
+    "loading": "Loading allergy records…",
+    "empty": "No allergy records have been entered for this patient.",
+    "fields": {
+      "allergen": "Allergen",
+      "reaction": "Reaction",
+      "severity": "Severity"
+    },
+    "severity": {
+      "Mild": "Mild",
+      "Moderate": "Moderate",
+      "Severe": "Severe"
+    },
+    "errors": {
+      "duplicate": "An allergy record for this allergen already exists for this patient.",
+      "notFound": "The patient or allergy record could not be found."
+    }
   },
   "aiSummary": {
     "tabsLabel": "Patient details",

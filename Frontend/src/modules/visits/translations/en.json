@@ -28,6 +28,12 @@
     "loadingAppointments": "Loading appointments…", "noAvailableAppointments": "No unlinked appointments are available for this patient.",
     "patientError": "Patient names could not be loaded.", "appointmentError": "Appointments could not be loaded."
   },
+  "patientAllergies": {
+    "title": "Patient Allergies",
+    "selectPatient": "Select a patient to see their allergy records.",
+    "empty": "No recorded allergies",
+    "severeWarning": "Severe allergies are recorded for this patient."
+  },
   "references": {
     "noMatchingPatients": "No patients found",
     "doctorsLoading": "Loading doctors...", "doctorsError": "Could not load doctors.", "doctorsEmpty": "No doctors found", "doctorUnavailable": "Doctor unavailable"

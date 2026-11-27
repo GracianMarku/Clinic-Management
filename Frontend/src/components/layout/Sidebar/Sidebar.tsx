@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { HeartPulse, X } from "lucide-react";
+import { HeartPulse, LogOut, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
 import { Button } from "../../ui/button";
@@ -8,9 +8,13 @@ import { sidebarItems } from "./sidebarItems";
 interface SidebarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onLogout: () => void;
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+const itemClassName = "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+const inactiveItemClassName = "text-slate-600 hover:bg-slate-100 hover:text-slate-950";
+
+function SidebarContent({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: () => void }) {
   const { t } = useTranslation("layout");
   return (
     <>
@@ -31,8 +35,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             to={path}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                isActive ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+              `${itemClassName} ${
+                isActive ? "bg-teal-50 text-teal-800" : inactiveItemClassName
               }`
             }
           >
@@ -41,20 +45,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="m-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-        <p className="text-xs font-medium text-slate-700">{t("sidebar.footerTitle")}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{t("sidebar.footerDescription")}</p>
+      <div className="shrink-0 border-t border-slate-100 px-3 py-4">
+        <button type="button" onClick={onLogout} className={`${itemClassName} ${inactiveItemClassName} w-full cursor-pointer text-left`}>
+          <LogOut className="size-[18px] shrink-0" aria-hidden="true" />
+          {t("sidebar.logout")}
+        </button>
       </div>
     </>
   );
 }
 
-export default function Sidebar({ open, onOpenChange }: SidebarProps) {
+export default function Sidebar({ open, onOpenChange, onLogout }: SidebarProps) {
   const { t } = useTranslation("layout");
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <SidebarContent />
+        <SidebarContent onLogout={onLogout} />
       </aside>
       <Dialog.Root open={open} onOpenChange={onOpenChange}>
         <Dialog.Portal>
@@ -64,7 +70,7 @@ export default function Sidebar({ open, onOpenChange }: SidebarProps) {
             <Dialog.Close render={<Button variant="ghost" size="icon" />} aria-label={t("sidebar.close")} className="absolute top-1 right-1">
               <X aria-hidden="true" />
             </Dialog.Close>
-            <SidebarContent onNavigate={() => onOpenChange(false)} />
+            <SidebarContent onNavigate={() => onOpenChange(false)} onLogout={onLogout} />
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

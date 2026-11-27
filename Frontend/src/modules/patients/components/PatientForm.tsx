@@ -16,7 +16,7 @@ interface Props {
 const blankPatient: PatientFormValues = { firstName: "", lastName: "", dateOfBirth: "", gender: "", phone: "", address: "", notes: "" };
 
 export default function PatientForm({ mode, initialValues, onSave, onCancel, onSavingChange }: Props) {
-  const { t } = useTranslation("patients");
+  const { t, i18n } = useTranslation("patients");
   const id = useId();
   const [values, setValues] = useState<PatientFormValues>(() => initialValues ? { ...initialValues } : { ...blankPatient });
   const [errors, setErrors] = useState<PatientFormErrors>({});
@@ -61,7 +61,7 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
   }
 
   const inputClass = "mt-2 min-h-10 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-destructive";
-  const fields = ["firstName", "lastName", "dateOfBirth", "gender", "phone", "address", "notes"] as const;
+  const fields = ["firstName", "lastName", "dateOfBirth", "gender", "phone", "registrationDate", "address", "notes"] as const;
   const required = ["firstName", "lastName", "dateOfBirth", "gender"];
 
   return (
@@ -73,6 +73,16 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map((field) => {
           const fieldId = `${id}-${field}`;
+          if (field === "registrationDate") {
+            return mode === "create" ? (
+              <div key={field}>
+                <label htmlFor={fieldId} className="text-sm font-medium text-slate-700">{t("fields.registrationDate")}</label>
+                <input id={fieldId} type="text" readOnly
+                  value={new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "medium" }).format()}
+                  className={`${inputClass} read-only:bg-slate-50`} />
+              </div>
+            ) : null;
+          }
           const shared = {
             id: fieldId, name: field, value: values[field], required: required.includes(field),
             "aria-invalid": !!errors[field], "aria-describedby": errors[field] ? `${fieldId}-error` : undefined,

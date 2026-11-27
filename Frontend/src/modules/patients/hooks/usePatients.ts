@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
 import type { CreatePatientDto, Patient, UpdatePatientDto } from "../sdk/patientsTypes";
 
+export const patientsQueryKey = ["patients", "list"] as const;
+
 interface PatientsState {
   patients: Patient[];
   isLoading: boolean;

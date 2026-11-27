@@ -28,6 +28,12 @@
     "loadingAppointments": "Po ngarkohen terminet…", "noAvailableAppointments": "Ky pacient nuk ka termine të palidhura me një vizitë.",
     "patientError": "Emrat e pacientëve nuk u ngarkuan.", "appointmentError": "Terminet nuk u ngarkuan."
   },
+  "patientAllergies": {
+    "title": "Alergjitë e pacientit",
+    "selectPatient": "Zgjidhni një pacient për të parë alergjitë e regjistruara.",
+    "empty": "Nuk ka alergji të regjistruara",
+    "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
+  },
   "references": {
     "noMatchingPatients": "Nuk u gjet asnjë pacient",
     "doctorsLoading": "Po ngarkohet lista e mjekëve...", "doctorsError": "Lista e mjekëve nuk mund të ngarkohej.", "doctorsEmpty": "Nuk u gjet asnjë mjek", "doctorUnavailable": "Mjeku nuk është i disponueshëm"

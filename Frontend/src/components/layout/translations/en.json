@@ -18,8 +18,7 @@
     "navigationLabel": "Main navigation",
     "title": "Clinic navigation",
     "close": "Close navigation",
-    "footerTitle": "Your clinic workspace",
-    "footerDescription": "A clear view of every care journey."
+    "logout": "Log out"
   },
   "header": {
     "openNavigation": "Open navigation",

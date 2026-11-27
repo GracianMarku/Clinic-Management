@@ -31,6 +31,7 @@ export interface Patient {
   phone: string;
   address: string | null;
   notes: string | null;
+  createdAt: string | null;
 }
 export interface CreatePatientDto {
   firstName: string;
