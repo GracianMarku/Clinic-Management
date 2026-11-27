@@ -18,8 +18,7 @@
     "navigationLabel": "Navigimi kryesor",
     "title": "Navigimi i klinikës",
     "close": "Mbyll navigimin",
-    "footerTitle": "Hapësira e klinikës suaj",
-    "footerDescription": "Një pasqyrë e qartë e kujdesit për çdo pacient."
+    "logout": "Dil nga llogaria"
   },
   "header": {
     "openNavigation": "Hap navigimin",

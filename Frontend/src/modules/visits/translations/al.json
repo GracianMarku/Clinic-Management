@@ -14,7 +14,7 @@
   "overview": { "label": "Përmbledhja e vizitave", "total": "Gjithsej vizita", "today": "Vizitat sot", "month": "Vizitat këtë muaj" },
   "filters": { "search": "Kërko vizita", "placeholder": "Emri i pacientit ose ID-ja e pacientit, mjekut apo vizitës", "allStatuses": "Të gjitha statuset", "from": "Nga data", "to": "Deri më" },
   "fields": {
-    "visitId": "ID-ja e vizitës", "patientId": "Pacienti", "doctorId": "ID-ja e mjekut", "appointmentId": "Termini", "visitDate": "Data dhe ora e vizitës", "status": "Statusi", "actions": "Veprimet",
+    "visitId": "ID-ja e vizitës", "patientId": "Pacienti", "doctorId": "Mjeku", "appointmentId": "Termini", "visitDate": "Data dhe ora e vizitës", "status": "Statusi", "actions": "Veprimet",
     "complaint": "Ankesa kryesore", "anamnesis": "Anamneza", "physicalExam": "Ekzaminimi fizik", "diagnosis": "Diagnoza", "treatmentPlan": "Plani i trajtimit",
     "temperature": "Temperatura", "bloodPressure": "Tensioni arterial", "heartRate": "Rrahjet e zemrës", "spO2": "Saturimi i oksigjenit (SpO₂ %)"
   },
@@ -22,11 +22,21 @@
   "table": { "label": "Regjistri i vizitave", "empty": "Ende nuk ka vizita", "emptyHint": "Shtoni një vizitë për të filluar regjistrimin e vizitave të pacientëve.", "noMatches": "Asnjë vizitë nuk përputhet me këta filtra" },
   "pagination": { "label": "Faqëzimi i vizitave", "summary": "Po shfaqen vizitat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{total}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
   "form": {
-    "description": "Zgjidhni pacientin dhe plotësoni hollësitë e vizitës. Termini, shënimet klinike dhe shenjat jetësore janë fakultative.",
-    "selectPatient": "Zgjidhni pacientin", "doctorHint": "Shënoni identifikuesin e mjekut që ju ka dhënë klinika. Sistemi nuk ka listë mjekësh.",
+    "description": "Zgjidhni pacientin dhe mjekun, pastaj plotësoni hollësitë e vizitës. Termini, shënimet klinike dhe shenjat jetësore janë fakultative.",
+    "selectPatient": "Zgjidhni pacientin", "searchPatient": "Kërko pacientët sipas emrit", "selectDoctor": "Zgjidh mjekun", "searchDoctor": "Kërko mjekun",
     "noAppointment": "Pa termin të lidhur", "loadingPatients": "Po ngarkohen pacientët…", "noPatients": "Shtoni një pacient te faqja Pacientët para se të krijoni vizitën.",
     "loadingAppointments": "Po ngarkohen terminet…", "noAvailableAppointments": "Ky pacient nuk ka termine të palidhura me një vizitë.",
     "patientError": "Emrat e pacientëve nuk u ngarkuan.", "appointmentError": "Terminet nuk u ngarkuan."
+  },
+  "patientAllergies": {
+    "title": "Alergjitë e pacientit",
+    "selectPatient": "Zgjidhni një pacient për të parë alergjitë e regjistruara.",
+    "empty": "Nuk ka alergji të regjistruara",
+    "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
+  },
+  "references": {
+    "noMatchingPatients": "Nuk u gjet asnjë pacient",
+    "doctorsLoading": "Po ngarkohet lista e mjekëve...", "doctorsError": "Lista e mjekëve nuk mund të ngarkohej.", "doctorsEmpty": "Nuk u gjet asnjë mjek", "doctorUnavailable": "Mjeku nuk është i disponueshëm"
   },
   "validation": {
     "required": "Kjo fushë është e detyrueshme.", "length": "Vlera është tepër e gjatë.", "date": "Shënoni një datë dhe orë lokale të vlefshme.",

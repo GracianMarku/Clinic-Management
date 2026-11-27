@@ -1,9 +1,7 @@
-import { Combobox } from "@base-ui/react/combobox";
-import { Check, ChevronDown } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { Doctor } from "../../users/sdk/usersTypes";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useAppointments } from "../hooks/useAppointments";
 import { appointmentErrorKey } from "../sdk/appointmentsApi";
 import { AppointmentStatus, appointmentStatuses, type Appointment } from "../sdk/appointmentsTypes";
@@ -29,6 +27,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
   const [errors, setErrors] = useState<AppointmentErrors>({});
   const fields = ["patientId", "doctorId", "startTime", "endTime", "status", "reason", "notes"] as const;
   const required = ["patientId", "doctorId", "startTime", "endTime", "status"];
+  const selectedPatient = patients.find((patient) => patient.patientId === values.patientId);
   const doctors = doctorsQuery.data;
   const selectedDoctor = doctors?.find((doctor) => doctor.id === values.doctorId);
   const doctorsUnavailable = !doctors?.length;
@@ -83,49 +82,42 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
       };
       return <div key={field} className={field === "reason" || field === "notes" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
         <label htmlFor={fieldId} className="text-sm font-medium text-slate-700">{t(`form.${field}`)}{required.includes(field) && <span className="ml-1 text-destructive" aria-hidden="true">*</span>}</label>
-        {field === "patientId" ? <select {...shared}><option value={0}>{t("form.selectPatient")}</option>{values.patientId > 0 && !patients.some((p) => p.patientId === values.patientId) && <option value={values.patientId}>{t("references.missingPatient", { id: values.patientId })}</option>}{patients.map((p) => <option key={p.patientId} value={p.patientId}>{p.firstName} {p.lastName} (#{p.patientId})</option>)}</select>
+        {field === "patientId" ? <SearchableSelect
+            id={fieldId}
+            className={shared.className}
+            aria-invalid={shared["aria-invalid"]}
+            aria-describedby={shared["aria-describedby"]}
+            items={patients}
+            value={selectedPatient}
+            onValueChange={(patient) => update("patientId", String(patient?.patientId ?? 0))}
+            getItemId={(patient) => patient.patientId}
+            getItemLabel={(patient) => `${patient.firstName} ${patient.lastName}`}
+            getItemDescription={(patient) => `#${patient.patientId}`}
+            placeholder={values.patientId > 0 ? t("references.missingPatient", { id: values.patientId }) : t("form.selectPatient")}
+            searchLabel={t("form.searchPatient")}
+            listLabel={t("fields.patient")}
+            emptyMessage={t("references.noMatchingPatients")}
+            disabled={saving || !patients.length}
+            required
+          />
           : field === "doctorId" ? <>
-            <Combobox.Root
+            <SearchableSelect
+              id={fieldId}
+              className={shared.className}
+              aria-invalid={shared["aria-invalid"]}
+              aria-describedby={shared["aria-describedby"]}
               items={doctors ?? []}
-              value={selectedDoctor ?? null}
+              value={selectedDoctor}
               onValueChange={(doctor) => update("doctorId", doctor?.id ?? "")}
-              itemToStringLabel={(doctor) => doctor.fullName}
-              itemToStringValue={(doctor) => doctor.id}
-              isItemEqualToValue={(item, value) => item.id === value.id}
+              getItemLabel={(doctor) => doctor.fullName}
+              getItemId={(doctor) => doctor.id}
+              placeholder={t(values.doctorId && doctors ? "references.doctorUnavailable" : "form.selectDoctor")}
+              searchLabel={t("form.searchDoctor")}
+              listLabel={t("fields.doctor")}
+              emptyMessage={t("references.doctorsEmpty")}
               disabled={saving || doctorsUnavailable}
               required
-            >
-              <Combobox.Trigger
-                id={fieldId}
-                type="button"
-                className={`${shared.className} flex items-center justify-between gap-2 text-left disabled:opacity-60`}
-                aria-invalid={shared["aria-invalid"]}
-                aria-describedby={shared["aria-describedby"]}
-              >
-                <span className="truncate">
-                  {selectedDoctor?.fullName ?? t(values.doctorId && doctors ? "references.doctorUnavailable" : "form.selectDoctor")}
-                </span>
-                <ChevronDown className="size-4 shrink-0 text-slate-500" aria-hidden="true" />
-              </Combobox.Trigger>
-              <Combobox.Portal>
-                <Combobox.Positioner sideOffset={4} className="z-60 w-(--anchor-width)">
-                  <Combobox.Popup className="rounded-lg border border-slate-200 bg-white p-1 shadow-md">
-                    <Combobox.Input
-                      aria-label={t("form.searchDoctor")}
-                      placeholder={t("form.searchDoctor")}
-                      className="w-full rounded-md border border-input px-2 py-1.5 text-sm outline-none focus-visible:border-primary"
-                    />
-                    <Combobox.Empty className="px-2 py-2 text-sm text-slate-500 empty:hidden">{t("references.doctorsEmpty")}</Combobox.Empty>
-                    <Combobox.List aria-label={t("fields.doctor")} className="max-h-48 overflow-y-auto overscroll-contain">
-                      {(doctor: Doctor) => <Combobox.Item key={doctor.id} value={doctor} className="flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm data-highlighted:bg-accent">
-                        {doctor.fullName}
-                        <Combobox.ItemIndicator><Check className="size-4" aria-hidden="true" /></Combobox.ItemIndicator>
-                      </Combobox.Item>}
-                    </Combobox.List>
-                  </Combobox.Popup>
-                </Combobox.Positioner>
-              </Combobox.Portal>
-            </Combobox.Root>
+            />
             {!doctors && doctorsQuery.isPending && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsLoading")}</p>}
             {!doctors && doctorsQuery.isError && <div className="mt-1 space-y-2 text-xs text-destructive">
               <p role="alert">{t("references.doctorsError")}</p>

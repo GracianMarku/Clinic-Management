@@ -46,6 +46,8 @@ namespace Clinic_Management.Services.Implementations
 
             var patient = _mapper.Map<Patient>(dto);
 
+            patient.CreatedAt = DateTime.UtcNow;
+
             await _uow.Patients.CreateAsync(patient, ct);
             await _uow.SaveChangesAsync(ct);
 

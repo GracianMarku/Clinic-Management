@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "react-router-dom";
 import * as api from "../sdk/patientsApi";
 import type { CreatePatientDto, Patient, UpdatePatientDto } from "../sdk/patientsTypes";
-import { PatientsContext } from "../hooks/usePatients";
+import { PatientsContext, patientsQueryKey } from "../hooks/usePatients";
 
 export default function PatientsProvider() {
+  const queryClient = useQueryClient();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,9 +34,11 @@ export default function PatientsProvider() {
   const createPatient = useCallback(async (dto: CreatePatientDto) => {
     const patient = await api.createPatient(dto);
     setNotice("success.created");
+    const filters = { queryKey: patientsQueryKey, exact: true };
+    void queryClient.cancelQueries(filters).then(() => queryClient.invalidateQueries(filters));
     await refreshPatients();
     return patient;
-  }, [refreshPatients]);
+  }, [queryClient, refreshPatients]);
 
   const updatePatient = useCallback(async (id: number, dto: UpdatePatientDto) => {
     const patient = await api.updatePatient(id, dto);

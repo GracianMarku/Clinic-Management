@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { apiSessionExpiry } from "@/lib/apiClient";
 import { getPatients } from "../../patients/sdk/patientsApi";
+import { useDoctors } from "../../users/hooks/useUsers";
 import { VisitsContext, useVisitResource } from "../hooks/useVisits";
 import * as api from "../sdk/visitsApi";
 import type { CreateVisitDto, UpdateVisitDto } from "../sdk/visitsTypes";
@@ -14,6 +15,7 @@ async function getPatientNames(signal: AbortSignal): Promise<ReadonlyMap<number,
 function VisitsState() {
   const visits = useVisitResource(api.getVisits);
   const patients = useVisitResource(getPatientNames);
+  const doctorsQuery = useDoctors();
   const [notice, setNotice] = useState<string | null>(null);
   const mounted = useRef(false);
   const refresh = visits.refresh;
@@ -47,7 +49,7 @@ function VisitsState() {
     onSaved("feedback.deleted");
   }
 
-  return <VisitsContext.Provider value={{ visits, patients, notice, createVisit, updateVisit, deleteVisit }}>
+  return <VisitsContext.Provider value={{ visits, patients, doctorsQuery, notice, createVisit, updateVisit, deleteVisit }}>
     <Outlet />
   </VisitsContext.Provider>;
 }

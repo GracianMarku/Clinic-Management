@@ -1,5 +1,6 @@
 import { appointmentDate, dateKey } from "../appointments/appointmentUtils";
 import { AppointmentStatus, type Appointment } from "../appointments/sdk/appointmentsTypes";
+import type { Patient } from "../patients/sdk/patientsTypes";
 import type { Visit } from "../visits/sdk/visitsTypes";
 
 export function dashboardSchedule(appointments: Appointment[], now: Date) {
@@ -20,4 +21,12 @@ export function dashboardSchedule(appointments: Appointment[], now: Date) {
 export function completedVisitsToday(visits: Pick<Visit, "visitDate" | "status">[], now: Date): number {
   const day = dateKey(now);
   return visits.filter((visit) => visit.status === "Completed" && dateKey(appointmentDate(visit.visitDate)) === day).length;
+}
+
+export function recentlyRegisteredPatients(patients: readonly Patient[]) {
+  return patients.flatMap((patient) => {
+    if (!patient.createdAt) return [];
+    const registeredAt = appointmentDate(patient.createdAt);
+    return Number.isFinite(registeredAt.getTime()) ? [{ patient, registeredAt }] : [];
+  }).sort((first, second) => second.registeredAt.getTime() - first.registeredAt.getTime()).slice(0, 5);
 }

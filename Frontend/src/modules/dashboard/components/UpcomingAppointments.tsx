@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { Appointment } from "../../appointments/sdk/appointmentsTypes";
 import { AppointmentStatus } from "../../appointments/sdk/appointmentsTypes";
+import { useDoctors } from "../../users/hooks/useUsers";
 
 export default function UpcomingAppointments({ entries, status, patientNames, retry }: {
   entries: { appointment: Appointment; start: Date }[];
@@ -12,6 +13,12 @@ export default function UpcomingAppointments({ entries, status, patientNames, re
   retry: () => void;
 }) {
   const { t, i18n } = useTranslation("dashboard");
+  const doctors = useDoctors();
+  const doctorFallback = t(doctors.isPending ? "appointments:references.doctorsLoading" : "appointments:references.doctorUnavailable");
+  const doctorNames = new Map(doctors.data?.flatMap(({ id, fullName }) => {
+    const name = fullName.trim();
+    return name && name !== id ? [[id, name] as const] : [];
+  }));
   const upcomingAppointments = entries.slice(0, 5);
   const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     day: "numeric", month: "short", year: "numeric",
@@ -51,7 +58,7 @@ export default function UpcomingAppointments({ entries, status, patientNames, re
                     <span className="mt-1 block text-xs text-slate-500 tabular-nums">{timeFormatter.format(start)}</span>
                   </time>
                 </td>
-                <td className="px-6 py-4 text-slate-600 wrap-anywhere">{appointment.doctorId || t("state.unavailable")}</td>
+                <td className="px-6 py-4 text-slate-600 wrap-anywhere">{doctorNames.get(appointment.doctorId) ?? doctorFallback}</td>
                 <td className="px-6 py-4">
                   <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${appointment.status === AppointmentStatus.CheckedIn ? "border-blue-100 bg-blue-50 text-blue-800" : "border-teal-100 bg-teal-50 text-teal-800"}`}>
                     <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />

@@ -30,7 +30,7 @@
     "columns": {
       "patient": "Patient",
       "dateTime": "Date / time",
-      "doctor": "Doctor ID",
+      "doctor": "Doctor",
       "status": "Status"
     },
     "summary": "Showing {{count}} of {{total}} upcoming appointments.",
@@ -41,7 +41,7 @@
   "patients": {
     "title": "Recent Patients",
     "subtitle": "The latest additions to your clinic.",
-    "unavailable": "Registration dates are unavailable, so recent patients cannot be listed.",
+    "empty": "No patients have a registration date yet.",
     "open": "Open Patients"
   }
 }

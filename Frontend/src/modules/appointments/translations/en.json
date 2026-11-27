@@ -105,6 +105,7 @@
     "reason": "Reason",
     "notes": "Notes",
     "selectPatient": "Select a patient",
+    "searchPatient": "Search patients by name",
     "description": "Choose a patient and enter the appointment details.",
     "selectDoctor": "Select doctor",
     "searchDoctor": "Search doctor",
@@ -127,6 +128,7 @@
   },
   "loading": "Loading appointments...",
   "references": {
+    "noMatchingPatients": "No patients found",
     "doctorsLoading": "Loading doctors...",
     "doctorsError": "Could not load doctors.",
     "doctorsEmpty": "No doctors found",

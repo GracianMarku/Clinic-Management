@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { Doctor } from "../../users/sdk/usersTypes";
 import { visitErrorKey } from "../sdk/visitsApi";
 import type { CreateVisitDto, UpdateVisitDto, Visit } from "../sdk/visitsTypes";
 
@@ -29,6 +31,7 @@ export function useVisitResource<Data>(load: (signal: AbortSignal) => Promise<Da
 interface VisitsContextValue {
   visits: Resource<Visit[]>;
   patients: Resource<ReadonlyMap<number, string>>;
+  doctorsQuery: UseQueryResult<Doctor[]>;
   notice: string | null;
   createVisit: (dto: CreateVisitDto) => Promise<Visit>;
   updateVisit: (id: number, dto: UpdateVisitDto) => Promise<Visit>;

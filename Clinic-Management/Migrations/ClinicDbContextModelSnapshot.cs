@@ -148,6 +148,9 @@ namespace Clinic_Management.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SizeBytes")
                         .HasColumnType("int");
 
@@ -161,10 +164,12 @@ namespace Clinic_Management.Migrations
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("VisitId")
+                    b.Property<int?>("VisitId")
                         .HasColumnType("int");
 
                     b.HasKey("DocumentId");
+
+                    b.HasIndex("PatientId");
 
                     b.HasIndex("VisitId");
 
@@ -182,6 +187,9 @@ namespace Clinic_Management.Migrations
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
@@ -513,11 +521,18 @@ namespace Clinic_Management.Migrations
 
             modelBuilder.Entity("Clinic_Management.Entities.Document", b =>
                 {
+                    b.HasOne("Clinic_Management.Entities.Patient", "Patient")
+                        .WithMany("Documents")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Clinic_Management.Entities.Visit", "Visit")
                         .WithMany("Documents")
                         .HasForeignKey("VisitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Patient");
 
                     b.Navigation("Visit");
                 });
@@ -633,6 +648,8 @@ namespace Clinic_Management.Migrations
                     b.Navigation("Allergies");
 
                     b.Navigation("Appointments");
+
+                    b.Navigation("Documents");
 
                     b.Navigation("Visits");
                 });

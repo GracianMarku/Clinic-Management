@@ -1,15 +1,19 @@
 {
   "title": "Documents",
-  "description": "Browse and manage metadata for documents linked to patient visits.",
-  "loading": "Loading records…",
+  "description": "Upload, find, and manage patient documents.",
+  "loading": "Loading documents…",
   "unavailable": "Unavailable",
   "notProvided": "Not provided",
-  "documentId": "Document #{{id}}",
-  "visitId": "Visit #{{id}}",
-  "patientId": "Patient #{{id}}",
+  "unnamedFile": "Unnamed file",
+  "patientNameUnavailable": "Patient name unavailable",
   "actions": {
-    "edit": "Edit metadata",
-    "delete": "Delete record",
+    "upload": "Upload Document",
+    "uploading": "Uploading…",
+    "preview": "Preview",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "edit": "Edit",
+    "delete": "Delete",
     "refresh": "Refresh",
     "retry": "Try again",
     "clear": "Clear filters",
@@ -19,48 +23,28 @@
     "save": "Save",
     "saving": "Saving…",
     "deleting": "Deleting…",
-    "viewFor": "View document #{{id}}",
-    "editFor": "Edit document #{{id}}",
-    "deleteFor": "Delete document #{{id}}"
+    "viewVisit": "View linked visit"
   },
   "fields": {
-    "id": "Document ID",
-    "name": "File name",
     "patient": "Patient",
     "visit": "Visit",
     "type": "Category",
-    "uploadedAt": "Recorded upload date",
-    "actions": "Actions",
+    "uploadedAt": "Uploaded",
     "description": "Description",
     "contentType": "File type",
     "size": "File size"
   },
-  "types": {
-    "Lab": "Lab",
-    "Imaging": "Imaging",
-    "Report": "Report",
-    "Referral": "Referral",
-    "Other": "Other"
-  },
-  "overview": {
-    "label": "Document overview",
-    "total": "Total documents",
-    "visits": "Linked visits",
-    "types": "Categories in use"
-  },
+  "types": { "Lab": "Lab", "Imaging": "Imaging", "Report": "Report", "Referral": "Referral", "Other": "Other" },
+  "overview": { "label": "Document overview", "total": "Total documents", "visits": "Linked visits", "types": "Categories in use" },
   "filters": {
     "search": "Search documents",
-    "placeholder": "File name, patient name, document ID or visit ID",
+    "placeholder": "Filename or patient name",
     "allTypes": "All categories",
-    "from": "From date",
-    "to": "Through date",
+    "from": "Uploaded from",
+    "to": "Uploaded through",
     "invalidRange": "The end date must be on or after the start date."
   },
-  "table": {
-    "label": "Document records",
-    "empty": "No document records yet",
-    "noMatches": "No documents match these filters."
-  },
+  "list": { "label": "Document records", "empty": "No documents yet", "noMatches": "No documents match these filters." },
   "pagination": {
     "label": "Documents pagination",
     "summary": "Showing {{start}}–{{end}} of {{total}} documents",
@@ -69,33 +53,51 @@
     "next": "Next page"
   },
   "references": {
-    "visits": "Visit references could not be loaded.",
-    "patients": "Patient names could not be loaded."
+    "loadingPatients": "Loading patients…",
+    "loadingVisits": "Loading visits…",
+    "visits": "Could not load visits.",
+    "patients": "Could not load patients."
   },
   "form": {
-    "description": "Edit the linked visit, category or description. This does not replace a file.",
-    "selectType": "Select a category"
+    "uploadDescription": "Choose a patient and category, then attach the document.",
+    "editDescription": "Update the patient, linked visit, category, or description.",
+    "selectPatient": "Select a patient",
+    "searchPatient": "Search patients by name",
+    "noMatchingPatients": "No patients found",
+    "patientUnavailable": "Patient unavailable",
+    "visitUnavailable": "Linked visit unavailable",
+    "noVisit": "No linked visit",
+    "selectType": "Select a category",
+    "chooseFile": "Drop a file here or choose a file",
+    "fileHelp": "PDF, JPG, JPEG, or PNG up to 10 MB."
   },
-  "details": {
-    "description": "Review document metadata and the linked visit.",
-    "summary": "Document metadata",
-    "filesUnavailable": "The server does not provide file previews or downloads."
+  "details": { "title": "Document details", "description": "Review the file and its patient information.", "summary": "Document information" },
+  "preview": {
+    "loading": "Loading preview…",
+    "error": "Could not load the document preview.",
+    "unsupported": "The server did not return a previewable PDF, JPEG, or PNG file."
   },
-  "delete": {
-    "description": "Delete the metadata record for {{name}} (ID {{id}})? This cannot be undone. This action does not delete file content."
+  "download": { "error": "Could not download the document." },
+  "delete": { "description": "Delete {{name}}? You cannot undo this action." },
+  "validation": {
+    "patient": "Select an existing patient.",
+    "visit": "Select a visit for this patient or remove the visit link.",
+    "type": "Select a category.",
+    "fileRequired": "Choose a file to upload.",
+    "oneFile": "Choose one file at a time.",
+    "fileType": "Choose a PDF, JPG, JPEG, or PNG file.",
+    "fileEmpty": "Choose a file that contains data.",
+    "fileSize": "The file must be 10 MB or smaller."
   },
   "errors": {
-    "required": "Complete the required field.",
-    "validation": "The server rejected the metadata. Check the linked visit and category.",
+    "validation": "The server rejected the request. Check the document information and try again.",
     "unauthorized": "Please sign in again to continue.",
     "forbidden": "You do not have permission for this action.",
-    "notFound": "This document record could not be found.",
+    "notFound": "The requested document or resource was not found.",
     "conflict": "This action conflicts with an existing record.",
     "network": "Cannot reach the server.",
+    "unsupportedRequest": "The server does not accept this request format.",
     "request": "The request could not be completed."
   },
-  "feedback": {
-    "updated": "Document metadata updated.",
-    "deleted": "Document metadata record deleted."
-  }
+  "feedback": { "uploaded": "Document uploaded.", "updated": "Document updated.", "deleted": "Document deleted." }
 }

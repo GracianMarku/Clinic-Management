@@ -10,5 +10,6 @@ namespace Clinic_Management.Services.Interfaces
         Task<ReadDocumentDto> CreateAsync(CreateDocumentDto dto,  CancellationToken ct = default);
         Task<ReadDocumentDto> UpdateAsync(int id, UpdateDocumentDto dto, CancellationToken ct = default);
         Task DeleteAsync(int id, CancellationToken ct = default);
+        Task<DocumentFileDto> GetFileAsync(int id, CancellationToken ct = default);
     }
 }

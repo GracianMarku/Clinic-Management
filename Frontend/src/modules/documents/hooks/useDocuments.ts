@@ -1,36 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { documentErrorKey, type deleteDocument, type updateDocument } from "../sdk/documentsApi";
-import type { DocumentMetadata } from "../sdk/documentsTypes";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext } from "react";
+import { getPatients } from "../../patients/sdk/patientsApi";
+import { getVisits } from "../../visits/sdk/visitsApi";
+import * as api from "../sdk/documentsApi";
 
-type State<Data> = { data?: Data; error?: string; loading: boolean };
-type Resource<Data> = State<Data> & { refresh: () => void };
-export interface VisitReference { visitId: number; patientId: number }
+export const documentsQueryKey = ["documents", "list"] as const;
+export const documentQueryKey = (id: number) => ["documents", "detail", id] as const;
 
-export function useDocumentResource<Data>(load: (signal: AbortSignal) => Promise<Data>): Resource<Data> {
-  const [state, setState] = useState<State<Data>>({ loading: true });
-  const [version, setVersion] = useState(0);
-  const refresh = useCallback(() => {
-    setState((previous) => ({ data: previous.data, loading: true }));
-    setVersion((previous) => previous + 1);
-  }, []);
-  useEffect(() => {
-    const request = new AbortController();
-    void load(request.signal).then(
-      (data) => { if (!request.signal.aborted) setState({ data, loading: false }); },
-      (error: unknown) => { if (!request.signal.aborted) setState({ error: documentErrorKey(error), loading: false }); },
-    );
-    return () => request.abort();
-  }, [load, version]);
-  return { ...state, refresh };
+export function useDocumentList() {
+  return useQuery({ queryKey: documentsQueryKey, queryFn: ({ signal }) => api.getDocuments(signal) });
+}
+
+export function useDocument(id: number) {
+  return useQuery({ queryKey: documentQueryKey(id), queryFn: ({ signal }) => api.getDocument(id, signal), retry: false });
+}
+
+export function useDocumentReferences() {
+  const patients = useQuery({ queryKey: ["documents", "patients"], queryFn: ({ signal }) => getPatients(signal) });
+  const visits = useQuery({ queryKey: ["documents", "visits"], queryFn: ({ signal }) => getVisits(signal) });
+  return { patients, visits };
+}
+
+export function useDocumentPreview(id: number) {
+  return useQuery({
+    queryKey: ["documents", "preview", id],
+    queryFn: ({ signal }) => api.getDocumentPreview(id, signal),
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
 }
 
 interface DocumentsState {
-  documents: Resource<DocumentMetadata[]>;
-  visits: Resource<Map<number, VisitReference>>;
-  patients: Resource<Map<number, string>>;
   notice: string | null;
-  updateDocument: typeof updateDocument;
-  deleteDocument: typeof deleteDocument;
+  uploadDocument: typeof api.uploadDocument;
+  updateDocument: typeof api.updateDocument;
+  deleteDocument: typeof api.deleteDocument;
 }
 
 export const DocumentsContext = createContext<DocumentsState | null>(null);

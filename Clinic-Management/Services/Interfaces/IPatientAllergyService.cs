@@ -9,5 +9,6 @@ namespace Clinic_Management.Services.Interfaces
         Task<ReadAllergyDto> CreateAsync(CreateAllergyDto dto, CancellationToken ct = default);
         Task<ReadAllergyDto> UpdateAsync(int id, UpdateAllergyDto dto, CancellationToken ct = default);
         Task DeleteAsync(int id, CancellationToken ct = default);
+        Task<IEnumerable<ReadAllergyDto>> GetByPatientIdAsync(int patientId, CancellationToken ct = default);
     }
 }

@@ -113,5 +113,19 @@ namespace Clinic_Management.Services.Implementations
             _uow.Allergies.Delete(allergy);
             await _uow.SaveChangesAsync(ct);
         }
+
+        public async Task<IEnumerable<ReadAllergyDto>> GetByPatientIdAsync(int patientId, CancellationToken ct = default)
+        {
+            var patient = await _uow.Patients.GetByIdAsync(patientId, ct);
+
+            if (patient == null)
+            {
+                throw new KeyNotFoundException($"Patient with id {patientId} not found");
+            }
+
+            var allergies = await _uow.Allergies.GetByPatientIdAsync(patientId, ct);
+
+            return _mapper.Map<IEnumerable<ReadAllergyDto>>(allergies);
+        }
     }
 }

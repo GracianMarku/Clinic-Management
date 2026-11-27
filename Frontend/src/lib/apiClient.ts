@@ -14,6 +14,10 @@ export function setApiSession(token: string, expiresAt: string) {
   apiSession = { token, expiresAt: Date.parse(expiresAt) };
 }
 
+export function clearApiSession() {
+  apiSession = undefined;
+}
+
 export function apiSessionExpiry(): number {
   return apiSession?.token && apiSession.expiresAt > Date.now() ? apiSession.expiresAt : 0;
 }

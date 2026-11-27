@@ -1,12 +1,18 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getAppointments } from "../../appointments/sdk/appointmentsApi";
+import { usePatientAllergies } from "../../patients/hooks/usePatientAllergies";
+import { allergySeverity } from "../../patients/patientAllergyUtils";
+import PatientAllergyPopup from "../../patients/popups/PatientAllergyPopup";
 import { useVisitResource, useVisits } from "../hooks/useVisits";
 import VisitPopupFrame from "../popups/VisitPopupFrame";
 import { visitErrorKey } from "../sdk/visitsApi";
 import { visitStatuses, type CreateVisitDto, type Visit, type VisitStatus } from "../sdk/visitsTypes";
-import { clinicalFields, clinicalKeys, formatVisitDate, initialVisit, toVisitDto, validateVisit, vitalKeys, vitalRanges } from "../visitUtils";
+import { clinicalFields, clinicalKeys, formatVisitDate, initialVisit, isVisitId, toVisitDto, validateVisit, vitalKeys, vitalRanges } from "../visitUtils";
+import VisitPatientAllergies from "./VisitPatientAllergies";
 
 const controlClass = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:bg-slate-50";
 
@@ -20,17 +26,26 @@ interface Props {
 
 export default function VisitForm({ title, original, onClose, onSave, onSaved }: Props) {
   const { t, i18n } = useTranslation("visits");
-  const { visits, patients } = useVisits();
+  const { visits, patients, doctorsQuery } = useVisits();
   const appointments = useVisitResource(getAppointments);
   const [values, setValues] = useState(() => initialVisit(original));
+  const [addingAllergy, setAddingAllergy] = useState(false);
   const [errors, setErrors] = useState<ReturnType<typeof validateVisit>>({});
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const formId = useId();
+  const patientId = isVisitId(values.patientId) ? values.patientId : undefined;
+  const allergies = usePatientAllergies(patientId);
+  const hasSevereAllergies = allergies.data?.some((allergy) => allergySeverity(allergy.severity) === "Severe");
+  const severeWarningId = `${formId}-severe-allergies`;
   const linkedIds = new Set(visits.data?.filter((visit) => visit.visitId !== original?.visitId).map((visit) => visit.appointmentId));
   const availableAppointments = appointments.data?.filter((appointment) => appointment.patientId === values.patientId && !linkedIds.has(appointment.appointmentId)) ?? [];
-  const patientOptions = [...(patients.data ?? [])].sort((first, second) => first[1].localeCompare(second[1], i18n.language));
+  const patientOptions = [...(patients.data ?? [])].map(([patientId, fullName]) => ({ patientId, fullName }))
+    .sort((first, second) => first.fullName.localeCompare(second.fullName, i18n.language));
+  const selectedPatient = patientOptions.find((patient) => patient.patientId === values.patientId);
+  const doctors = doctorsQuery.data;
+  const selectedDoctor = doctors?.find((doctor) => doctor.id === values.doctorId);
 
   function setField<Field extends keyof CreateVisitDto>(field: Field, value: CreateVisitDto[Field]) {
     setValues((previous) => ({ ...previous, [field]: value, ...(field === "patientId" ? { appointmentId: null } : {}) }));
@@ -86,18 +101,60 @@ export default function VisitForm({ title, original, onClose, onSave, onSaved }:
     }
   }
 
-  const originalPatientAvailable = patients.data?.has(values.patientId);
   const originalAppointmentAvailable = availableAppointments.some((item) => item.appointmentId === values.appointmentId);
 
   return <VisitPopupFrame title={title} description={t("form.description")} onClose={onClose} busy={busy}>
     <form onSubmit={(event) => void submit(event)} noValidate aria-busy={busy} className="space-y-5">
       <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
-        {field("patientId", (attributes) => <select {...attributes} required value={values.patientId || ""} onChange={(event) => setField("patientId", Number(event.target.value))}>
-          <option value="">{t("form.selectPatient")}</option>
-          {!!values.patientId && !originalPatientAvailable && <option value={values.patientId}>{t("patientId", { id: values.patientId })}</option>}
-          {patientOptions.map(([id, name]) => <option key={id} value={id}>{name} (#{id})</option>)}
-        </select>, patients.isLoading ? t("form.loadingPatients") : !patients.error && !patientOptions.length ? t("form.noPatients") : undefined)}
-        {field("doctorId", (attributes) => <input {...attributes} required maxLength={100} value={values.doctorId} onChange={(event) => setField("doctorId", event.target.value)} />, t("form.doctorHint"))}
+        {field("patientId", (attributes) => <>
+          <SearchableSelect
+            {...attributes}
+            aria-describedby={hasSevereAllergies ? [attributes["aria-describedby"], severeWarningId].filter(Boolean).join(" ") : attributes["aria-describedby"]}
+            items={patientOptions}
+            value={selectedPatient}
+            onValueChange={(patient) => {
+              const nextPatientId = patient?.patientId ?? 0;
+              if (nextPatientId !== values.patientId) {
+                setAddingAllergy(false);
+                setField("patientId", nextPatientId);
+              }
+            }}
+            getItemId={(patient) => patient.patientId}
+            getItemLabel={(patient) => patient.fullName}
+            getItemDescription={(patient) => `#${patient.patientId}`}
+            placeholder={values.patientId ? t("patientId", { id: values.patientId }) : t("form.selectPatient")}
+            searchLabel={t("form.searchPatient")}
+            listLabel={t("fields.patientId")}
+            emptyMessage={t("references.noMatchingPatients")}
+            disabled={busy || !patientOptions.length}
+            required
+          />
+          {hasSevereAllergies && <p id={severeWarningId} role="alert" className="mt-2 flex items-start gap-1.5 rounded-md bg-red-50 px-2 py-1.5 text-xs font-medium text-red-800">
+            <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />{t("patientAllergies.severeWarning")}
+          </p>}
+        </>, patients.isLoading ? t("form.loadingPatients") : !patients.error && !patientOptions.length ? t("form.noPatients") : undefined)}
+        {field("doctorId", (attributes) => <>
+          <SearchableSelect
+            {...attributes}
+            items={doctors ?? []}
+            value={selectedDoctor}
+            onValueChange={(doctor) => setField("doctorId", doctor?.id ?? "")}
+            getItemId={(doctor) => doctor.id}
+            getItemLabel={(doctor) => doctor.fullName}
+            placeholder={t(values.doctorId && !doctorsQuery.isPending ? "references.doctorUnavailable" : "form.selectDoctor")}
+            searchLabel={t("form.searchDoctor")}
+            listLabel={t("fields.doctorId")}
+            emptyMessage={t("references.doctorsEmpty")}
+            disabled={busy || !doctors?.length}
+            required
+          />
+          {!doctors && doctorsQuery.isPending && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsLoading")}</p>}
+          {!doctors && doctorsQuery.isError && <div className="mt-1 space-y-2 text-xs text-destructive">
+            <p role="alert">{t("references.doctorsError")}</p>
+            <Button type="button" variant="outline" size="sm" disabled={doctorsQuery.isFetching} onClick={() => void doctorsQuery.refetch()}>{t("actions.retry")}</Button>
+          </div>}
+          {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
+        </>)}
         {field("appointmentId", (attributes) => <select {...attributes} disabled={!values.patientId} value={values.appointmentId ?? ""} onChange={(event) => setField("appointmentId", Number(event.target.value) || null)}>
           <option value="">{t("form.noAppointment")}</option>
           {values.appointmentId !== null && !originalAppointmentAvailable && <option value={values.appointmentId}>{t("appointmentId", { id: values.appointmentId })}</option>}
@@ -115,6 +172,7 @@ export default function VisitForm({ title, original, onClose, onSave, onSaved }:
       <fieldset disabled={busy} className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
         <legend className="pr-2 text-sm font-semibold">{t("sections.clinical")}</legend>
         {clinicalKeys.map((name) => field(name, (attributes) => <textarea {...attributes} rows={3} maxLength={clinicalFields[name]} value={values[name] ?? ""} onChange={(event) => setField(name, event.target.value)} />))}
+        <VisitPatientAllergies selected={patientId !== undefined} allergies={allergies} onAdd={() => setAddingAllergy(true)} />
       </fieldset>
       <fieldset disabled={busy} className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
         <legend className="pr-2 text-sm font-semibold">{t("sections.vitals")}</legend>
@@ -130,5 +188,6 @@ export default function VisitForm({ title, original, onClose, onSave, onSaved }:
         <Button type="submit" disabled={busy}>{t(busy ? "actions.saving" : "actions.save")}</Button>
       </div>
     </form>
+    {addingAllergy && patientId !== undefined && <PatientAllergyPopup patientId={patientId} onClose={() => setAddingAllergy(false)} />}
   </VisitPopupFrame>;
 }

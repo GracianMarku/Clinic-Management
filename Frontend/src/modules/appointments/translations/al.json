@@ -105,6 +105,7 @@
     "reason": "Arsyeja",
     "notes": "Sh\u00ebnime",
     "selectPatient": "Zgjidh pacientin",
+    "searchPatient": "Kërko pacientët sipas emrit",
     "description": "Zgjidhni pacientin dhe vendosni detajet e terminit.",
     "selectDoctor": "Zgjidhni mjekun",
     "searchDoctor": "K\u00ebrko mjekun",
@@ -127,6 +128,7 @@
   },
   "loading": "Duke ngarkuar terminet...",
   "references": {
+    "noMatchingPatients": "Nuk u gjet asnjë pacient",
     "doctorsLoading": "Po ngarkohet lista e mjek\u00ebve...",
     "doctorsError": "Lista e mjek\u00ebve nuk mund t\u00eb ngarkohej.",
     "doctorsEmpty": "Nuk u gjet asnj\u00eb mjek",

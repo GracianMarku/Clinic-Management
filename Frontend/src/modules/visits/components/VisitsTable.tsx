@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ClipboardCheck, Eye, Pencil, Trash2 } from "luci
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useVisits } from "../hooks/useVisits";
 import type { Visit } from "../sdk/visitsTypes";
 import { formatVisitDate } from "../visitUtils";
 
@@ -20,6 +21,8 @@ interface Props {
 
 export default function VisitsTable({ rows, names, total, page, pageSize, filtered, onPage, onClear, onEdit, onDelete }: Props) {
   const { t, i18n } = useTranslation("visits");
+  const { doctorsQuery } = useVisits();
+  const doctorFallback = t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable");
   if (!rows.length) return <div className="grid justify-items-center gap-3 p-10 text-center">
     <ClipboardCheck aria-hidden="true" className="size-8 text-slate-400" />
     <p className="font-semibold">{t(filtered ? "table.noMatches" : "table.empty")}</p>
@@ -38,7 +41,7 @@ export default function VisitsTable({ rows, names, total, page, pageSize, filter
           {rows.map((visit) => <tr key={visit.visitId} className="hover:bg-slate-50/70">
             <th scope="row" className="px-5 py-4 font-medium"><Link to={`/visits/${visit.visitId}`} className="text-primary underline-offset-4 hover:underline">#{visit.visitId}</Link></th>
             <td className="px-5 py-4">{names.get(visit.patientId) ?? t("patientId", { id: visit.patientId })}</td>
-            <td className="max-w-48 px-5 py-4 break-all text-slate-600">{visit.doctorId}</td>
+            <td className="max-w-48 px-5 py-4 wrap-anywhere text-slate-600">{doctorsQuery.data?.find((doctor) => doctor.id === visit.doctorId)?.fullName ?? doctorFallback}</td>
             <td className="px-5 py-4 whitespace-nowrap"><time dateTime={visit.visitDate}>{formatVisitDate(visit.visitDate, i18n.language, t("notProvided"))}</time></td>
             <td className="px-5 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${visit.status === "Completed" ? "bg-teal-50 text-teal-800" : "bg-slate-100 text-slate-700"}`}>{t(`status.${visit.status}`)}</span></td>
             <td className="px-5 py-4"><div className="flex items-center gap-1">

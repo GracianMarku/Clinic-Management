@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getAppointments } from "../../appointments/sdk/appointmentsApi";
+import { patientsQueryKey } from "../../patients/hooks/usePatients";
 import { getPatients } from "../../patients/sdk/patientsApi";
 import { getVisits } from "../../visits/sdk/visitsApi";
-import { completedVisitsToday, dashboardSchedule } from "../dashboardUtils";
+import { completedVisitsToday, dashboardSchedule, recentlyRegisteredPatients } from "../dashboardUtils";
 
 type Result<Data> = { status: "loading" | "error" } | { status: "ready"; data: Data };
 
@@ -24,17 +26,12 @@ function useDashboardRequest<Data>(load: (signal: AbortSignal) => Promise<Data>)
   return { ...result, refresh };
 }
 
-async function loadPatients(signal: AbortSignal) {
-  const patients = await getPatients(signal);
-  return new Map(patients.map(({ patientId, firstName, lastName }) => [patientId, firstName + " " + lastName]));
-}
-
 async function loadVisits(signal: AbortSignal) {
   return (await getVisits(signal)).map(({ visitDate, status }) => ({ visitDate, status }));
 }
 
 export function useDashboard() {
-  const patients = useDashboardRequest(loadPatients);
+  const patients = useQuery({ queryKey: patientsQueryKey, queryFn: ({ signal }) => getPatients(signal) });
   const appointments = useDashboardRequest(getAppointments);
   const visits = useDashboardRequest(loadVisits);
   const [now, setNow] = useState(() => new Date());
@@ -47,7 +44,10 @@ export function useDashboard() {
 
   const appointmentData = appointments.status === "ready" ? appointments.data : undefined;
   const visitData = visits.status === "ready" ? visits.data : undefined;
+  const patientData = patients.data;
+  const patientNames = useMemo(() => patientData && new Map(patientData.map(({ patientId, firstName, lastName }) => [patientId, `${firstName} ${lastName}`])), [patientData]);
+  const recentPatients = useMemo(() => patientData ? recentlyRegisteredPatients(patientData) : [], [patientData]);
   const schedule = useMemo(() => appointmentData && dashboardSchedule(appointmentData, now), [appointmentData, now]);
   const completed = useMemo(() => visitData && completedVisitsToday(visitData, now), [visitData, now]);
-  return { patients, appointments, visits, now, schedule, completed };
+  return { patients, patientNames, recentPatients, appointments, visits, now, schedule, completed };
 }

@@ -11,8 +11,9 @@ import { useDashboard } from "../hooks/useDashboard";
 
 function DashboardContent() {
   const { t, i18n } = useTranslation("dashboard");
-  const { patients, appointments, visits, now, schedule, completed } = useDashboard();
-  const patientNames = patients.status === "ready" ? patients.data : undefined;
+  const { patients, patientNames, recentPatients, appointments, visits, now, schedule, completed } = useDashboard();
+  const patientStatus = patients.data ? "ready" : patients.isError ? "error" : "loading";
+  const retryPatients = () => { void patients.refetch(); };
   const dateLabel = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     day: "numeric", month: "long", year: "numeric",
   }).format(now);
@@ -33,14 +34,14 @@ function DashboardContent() {
         <p>{t("timeNotice")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon="patients" value={patientNames?.size} status={patients.status} href="/patients" retry={patients.refresh} />
+        <StatCard icon="patients" value={patients.data?.length} status={patientStatus} href="/patients" retry={retryPatients} />
         <StatCard icon="appointments" value={schedule?.today} status={appointments.status} href="/appointments" retry={appointments.refresh} />
         <StatCard icon="visits" value={completed} status={visits.status} href="/visits" retry={visits.refresh} />
         <StatCard icon="upcoming" value={schedule?.upcoming.length} status={appointments.status} href="/appointments" retry={appointments.refresh} />
       </div>
       <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <UpcomingAppointments entries={schedule?.upcoming ?? []} status={appointments.status} patientNames={patientNames} retry={appointments.refresh} />
-        <RecentPatients />
+        <RecentPatients entries={recentPatients} status={patientStatus} retry={retryPatients} />
       </div>
     </div>
   );
