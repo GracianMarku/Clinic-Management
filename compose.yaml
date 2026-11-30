@@ -1,0 +1,55 @@
+services:
+  api:
+    image: clinic-api:dev
+    container_name: clinic-api
+    restart: unless-stopped
+    ports:
+     - "127.0.0.1:5280:8080"
+    env_file: 
+     - ./clinic-api.env 
+    depends_on:
+      sql:
+        condition: service_healthy
+    networks:
+     - clinic-network 
+    
+  frontend:
+    image: clinic-frontend:dev
+    container_name: clinic-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - api
+    networks:
+      - clinic-network
+
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    pull_policy: never
+    container_name: clinic-sql
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:14330:1433"
+    env_file:
+      - ./clinic-sql.env
+    volumes:
+      - clinic-sql-data:/var/opt/mssql
+    networks:
+      - clinic-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+networks:
+  clinic-network:
+    external: true
+
+volumes:
+  clinic-sql-data:
+    external: true

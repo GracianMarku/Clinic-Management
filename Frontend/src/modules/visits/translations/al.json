@@ -1,0 +1,62 @@
+{
+  "title": "Vizitat",
+  "description": "Shikoni dhe menaxhoni vizitat e pacientëve dhe të dhënat e tyre klinike.",
+  "loading": "Po ngarkohen të dhënat e vizitave…",
+  "notProvided": "Nuk është shënuar",
+  "patientId": "Pacienti #{{id}}",
+  "appointmentId": "Termini #{{id}}",
+  "actions": {
+    "add": "Shto vizitë", "edit": "Ndrysho vizitën", "delete": "Fshi vizitën", "view": "Shiko vizitën",
+    "refresh": "Rifresko", "retry": "Provo përsëri", "clear": "Pastro filtrat", "back": "Kthehu te vizitat",
+    "close": "Mbyll", "cancel": "Anulo", "save": "Ruaj vizitën", "saving": "Po ruhet…", "deleting": "Po fshihet…",
+    "viewFor": "Shiko vizitën #{{id}}", "editFor": "Ndrysho vizitën #{{id}}", "deleteFor": "Fshi vizitën #{{id}}"
+  },
+  "overview": { "label": "Përmbledhja e vizitave", "total": "Gjithsej vizita", "today": "Vizitat sot", "month": "Vizitat këtë muaj" },
+  "filters": { "search": "Kërko vizita", "placeholder": "Emri i pacientit ose ID-ja e pacientit, mjekut apo vizitës", "allStatuses": "Të gjitha statuset", "from": "Nga data", "to": "Deri më" },
+  "fields": {
+    "visitId": "ID-ja e vizitës", "patientId": "Pacienti", "doctorId": "Mjeku", "appointmentId": "Termini", "visitDate": "Data dhe ora e vizitës", "status": "Statusi", "actions": "Veprimet",
+    "complaint": "Ankesa kryesore", "anamnesis": "Anamneza", "physicalExam": "Ekzaminimi fizik", "diagnosis": "Diagnoza", "treatmentPlan": "Plani i trajtimit",
+    "temperature": "Temperatura", "bloodPressure": "Tensioni arterial", "heartRate": "Rrahjet e zemrës", "spO2": "Saturimi i oksigjenit (SpO₂ %)"
+  },
+  "status": { "Draft": "Draft", "Completed": "E përfunduar" },
+  "table": { "label": "Regjistri i vizitave", "empty": "Ende nuk ka vizita", "emptyHint": "Shtoni një vizitë për të filluar regjistrimin e vizitave të pacientëve.", "noMatches": "Asnjë vizitë nuk përputhet me këta filtra" },
+  "pagination": { "label": "Faqëzimi i vizitave", "summary": "Po shfaqen vizitat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{total}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
+  "form": {
+    "description": "Zgjidhni pacientin dhe mjekun, pastaj plotësoni hollësitë e vizitës. Termini, shënimet klinike dhe shenjat jetësore janë fakultative.",
+    "selectPatient": "Zgjidhni pacientin", "searchPatient": "Kërko pacientët sipas emrit", "selectDoctor": "Zgjidh mjekun", "searchDoctor": "Kërko mjekun",
+    "noAppointment": "Pa termin të lidhur", "loadingPatients": "Po ngarkohen pacientët…", "noPatients": "Shtoni një pacient te faqja Pacientët para se të krijoni vizitën.",
+    "loadingAppointments": "Po ngarkohen terminet…", "noAvailableAppointments": "Ky pacient nuk ka termine të palidhura me një vizitë.",
+    "patientError": "Emrat e pacientëve nuk u ngarkuan.", "appointmentError": "Terminet nuk u ngarkuan."
+  },
+  "patientAllergies": {
+    "title": "Alergjitë e pacientit",
+    "selectPatient": "Zgjidhni një pacient për të parë alergjitë e regjistruara.",
+    "empty": "Nuk ka alergji të regjistruara",
+    "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
+  },
+  "references": {
+    "noMatchingPatients": "Nuk u gjet asnjë pacient",
+    "doctorsLoading": "Po ngarkohet lista e mjekëve...", "doctorsError": "Lista e mjekëve nuk mund të ngarkohej.", "doctorsEmpty": "Nuk u gjet asnjë mjek", "doctorUnavailable": "Mjeku nuk është i disponueshëm"
+  },
+  "validation": {
+    "required": "Kjo fushë është e detyrueshme.", "length": "Vlera është tepër e gjatë.", "date": "Shënoni një datë dhe orë lokale të vlefshme.",
+    "status": "Zgjidhni një status të vlefshëm.", "appointment": "Zgjidhni një termin të lirë për këtë pacient ose mos e lidhni vizitën me asnjë termin.",
+    "range": "Shënoni një numër nga {{min}} deri në {{max}}.", "integerRange": "Shënoni një numër të plotë nga {{min}} deri në {{max}}.",
+    "dateRange": "Data e fundit nuk mund të jetë para datës së fillimit."
+  },
+  "errors": {
+    "request": "Kërkesa nuk mund të përfundonte. Provoni përsëri.", "network": "Nuk mund të lidhemi me serverin. Kontrolloni lidhjen dhe provoni përsëri.",
+    "validation": "Serveri nuk i pranoi vlerat. Kontrolloni formularin dhe provoni përsëri.", "unauthorized": "Hyni përsëri për të vazhduar.", "forbidden": "Nuk keni leje për këtë veprim.",
+    "notFound": "Regjistrimi i kërkuar nuk u gjet.", "conflict": "Ky veprim bie ndesh me regjistrimet ekzistuese.",
+    "appointmentPatient": "Termini i zgjedhur i përket një pacienti tjetër.", "appointmentTaken": "Termini i zgjedhur është tashmë i lidhur me një vizitë.",
+    "hasDocuments": "Kjo vizitë nuk mund të fshihet sepse ka dokumente të lidhura.", "hasPrescriptions": "Kjo vizitë nuk mund të fshihet sepse ka receta të lidhura."
+  },
+  "feedback": { "created": "Vizita u krijua.", "updated": "Vizita u përditësua.", "deleted": "Vizita u fshi." },
+  "delete": { "description": "Ta fshini vizitën #{{id}}? Ky veprim nuk mund të zhbëhet. Vizitat me receta ose dokumente të lidhura nuk mund të fshihen." },
+  "sections": { "summary": "Përmbledhja e vizitës", "appointment": "Termini i lidhur", "clinical": "Shënimet klinike", "vitals": "Shenjat jetësore", "prescriptions": "Recetat", "documents": "Dokumentet" },
+  "details": {
+    "title": "Vizita #{{id}}", "description": "Shikoni hollësitë e vizitës dhe regjistrimet e lidhura.", "appointmentTime": "Fillimi i terminit",
+    "noAppointment": "Nuk ka termin të lidhur me këtë vizitë.", "noPrescriptions": "Nuk ka receta të lidhura me këtë vizitë.", "noDocuments": "Nuk ka dokumente të lidhura me këtë vizitë.",
+    "prescriptionId": "Receta #{{id}}", "bytes": "{{size}} bajt"
+  }
+}

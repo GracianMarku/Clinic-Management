@@ -1,0 +1,32 @@
+﻿{
+  "brand": {
+    "name": "Clinic Management",
+    "tagline": "Care, connected."
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "patients": "Patients",
+    "appointments": "Appointments",
+    "visits": "Visits",
+    "prescriptions": "Prescriptions",
+    "documents": "Documents",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "sidebar": {
+    "workspace": "Workspace",
+    "navigationLabel": "Main navigation",
+    "title": "Clinic navigation",
+    "close": "Close navigation",
+    "logout": "Log out"
+  },
+  "header": {
+    "openNavigation": "Open navigation",
+    "language": "Language",
+    "profileLabel": "Profile placeholder: Clinic Admin, Administrator",
+    "name": "Clinic Admin",
+    "role": "Administrator",
+    "initials": "CA"
+  },
+  "skipToContent": "Skip to content"
+}

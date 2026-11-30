@@ -1,0 +1,32 @@
+﻿{
+  "brand": {
+    "name": "Menaxhimi i Klinikës",
+    "tagline": "Kujdes i ndërlidhur."
+  },
+  "navigation": {
+    "dashboard": "Paneli",
+    "patients": "Pacientët",
+    "appointments": "Terminet",
+    "visits": "Vizitat",
+    "prescriptions": "Recetat",
+    "documents": "Dokumentet",
+    "users": "Përdoruesit",
+    "settings": "Cilësimet"
+  },
+  "sidebar": {
+    "workspace": "Hapësira e punës",
+    "navigationLabel": "Navigimi kryesor",
+    "title": "Navigimi i klinikës",
+    "close": "Mbyll navigimin",
+    "logout": "Dil nga llogaria"
+  },
+  "header": {
+    "openNavigation": "Hap navigimin",
+    "language": "Gjuha",
+    "profileLabel": "Profili demonstrues: Administratori i klinikës",
+    "name": "Administratori i klinikës",
+    "role": "Administrator",
+    "initials": "AK"
+  },
+  "skipToContent": "Kalo te përmbajtja"
+}

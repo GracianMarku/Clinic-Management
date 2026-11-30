@@ -1,0 +1,84 @@
+{
+  "title": "Përdoruesit",
+  "subtitle": "Menaxhoni llogaritë e stafit të klinikës.",
+  "loading": "Duke ngarkuar përdoruesit...",
+  "notProvided": "Nuk është dhënë",
+  "actions": {
+    "add": "Shto përdorues",
+    "cancel": "Anulo",
+    "close": "Mbyll dritaren",
+    "create": "Krijo përdorues",
+    "creating": "Duke krijuar...",
+    "save": "Ruaj ndryshimet",
+    "saving": "Duke ruajtur...",
+    "editFor": "Ndrysho të dhënat për {{name}}",
+    "deleteFor": "Fshi {{name}}",
+    "delete": "Fshi përgjithmonë",
+    "deleting": "Duke fshirë...",
+    "retry": "Provo përsëri"
+  },
+  "fields": {
+    "fullName": "Emri i plotë",
+    "email": "Emaili",
+    "password": "Fjalëkalimi",
+    "role": "Roli",
+    "actions": "Veprimet"
+  },
+  "roles": {
+    "Admin": "Administrator",
+    "Doctor": "Mjek",
+    "Receptionist": "Recepsionist"
+  },
+  "filters": {
+    "search": "Kërko përdorues",
+    "placeholder": "Kërko sipas emrit të plotë ose emailit",
+    "allRoles": "Të gjitha rolet",
+    "clear": "Pastro filtrat"
+  },
+  "table": {
+    "label": "Lista e përdoruesve",
+    "caption": "Llogaritë e regjistruara të stafit të klinikës",
+    "noRole": "Pa rol të caktuar"
+  },
+  "empty": {
+    "noUsers": "Ende nuk ka përdorues të regjistruar",
+    "noMatches": "Asnjë përdorues nuk përputhet me filtrat"
+  },
+  "validation": {
+    "fullNameRequired": "Shkruani emrin e plotë."
+  },
+  "edit": {
+    "title": "Ndrysho përdoruesin",
+    "description": "Ndryshoni emrin e plotë, emailin ose rolin e përdoruesit.",
+    "selectRole": "Zgjidhni një rol",
+    "multipleRoles": "Ky përdorues ka disa role. Kur t'i ruani ndryshimet, roli i zgjedhur do t'i zëvendësojë ato."
+  },
+  "delete": {
+    "title": "Fshi përdoruesin",
+    "checkDescription": "Kontrolli i termineve duhet të përfundojë me sukses përpara se të fshini {{name}}.",
+    "checking": "Duke kontrolluar terminet e ardhshme...",
+    "confirm": "Ta fshini përgjithmonë {{name}}? Ky veprim nuk mund të zhbëhet.",
+    "upcoming_one": "Ky përdorues ka {{count}} termin të ardhshëm.",
+    "upcoming_other": "Ky përdorues ka {{count}} termine të ardhshme.",
+    "reassign": "Mund ta anuloni fshirjen dhe t'ia caktoni këto termine një mjeku tjetër përpara se ta fshini mjekun, ose të vazhdoni me fshirjen.",
+    "timezone": "Orët shfaqen sipas zonës kohore {{timezone}}."
+  },
+  "success": {
+    "created": "Përdoruesi u regjistrua me sukses.",
+    "updated": "Të dhënat e përdoruesit u ndryshuan me sukses.",
+    "deleted": "Përdoruesi u fshi me sukses."
+  },
+  "errors": {
+    "load": "Përdoruesit nuk mund të ngarkohen.",
+    "create": "Përdoruesi nuk mund të krijohej.",
+    "unexpected": "Ndodhi një gabim i papritur.",
+    "update": "Të dhënat e përdoruesit nuk mund të ndryshoheshin.",
+    "delete": "Përdoruesi nuk mund të fshihej.",
+    "appointmentCheck": "Terminet e ardhshme nuk mund të kontrolloheshin. Provoni përsëri përpara se të fshini përdoruesin.",
+    "userNotFound": "Ky përdorues nuk u gjet.",
+    "duplicateEmail": "Një përdorues me këtë email ekziston tashmë.",
+    "lastAdminDelete": "Nuk mund ta fshini administratorin e fundit.",
+    "lastAdminRole": "Nuk mund ta ndryshoni rolin e administratorit të fundit.",
+    "validation": "Serveri i refuzoi vlerat e dërguara."
+  }
+}

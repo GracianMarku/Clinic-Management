@@ -1,0 +1,170 @@
+﻿{
+  "title": "Pacient\u00ebt",
+  "subtitle": "Menaxhoni dhe shikoni pacient\u00ebt e klinik\u00ebs.",
+  "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb",
+  "actions": {
+    "add": "Shto pacient",
+    "view": "Shiko detajet",
+    "edit": "Ndrysho pacientin",
+    "viewFor": "Shiko detajet e pacientit {{name}}",
+    "editFor": "Ndrysho t\u00eb dh\u00ebnat e pacientit {{name}}",
+    "cancel": "Anulo",
+    "save": "Ruaj",
+    "saveChanges": "Ruaj ndryshimet",
+    "close": "Mbyll dritaren",
+    "back": "Kthehu te pacient\u00ebt",
+    "delete": "Fshi pacientin",
+    "deleteFor": "Fshi pacientin {{name}}",
+    "saving": "Duke ruajtur...",
+    "deleting": "Duke fshir\u00eb...",
+    "retry": "Provo p\u00ebrs\u00ebri"
+  },
+  "overview": {
+    "total": "Gjithsej pacient\u00eb"
+  },
+  "fields": {
+    "name": "Emri i pacientit",
+    "firstName": "Emri",
+    "lastName": "Mbiemri",
+    "dateOfBirth": "Dat\u00eblindja",
+    "registrationDate": "Data e regjistrimit",
+    "gender": "Gjinia",
+    "phone": "Numri i telefonit",
+    "actions": "Veprimet",
+    "address": "Adresa",
+    "notes": "Sh\u00ebnime",
+    "id": "ID e pacientit"
+  },
+  "gender": {
+    "female": "Fem\u00ebr",
+    "male": "Mashkull"
+  },
+  "filters": {
+    "search": "K\u00ebrko pacient\u00eb",
+    "placeholder": "K\u00ebrko sipas emrit ose telefonit",
+    "allGenders": "T\u00eb gjitha gjinit\u00eb",
+    "clear": "Pastro filtrat"
+  },
+  "table": {
+    "label": "Lista e pacient\u00ebve",
+    "caption": "T\u00eb dh\u00ebnat e pacient\u00ebve t\u00eb klinik\u00ebs."
+  },
+  "empty": {
+    "title": "Nuk u gjet asnj\u00eb pacient",
+    "description": "Provoni nj\u00eb k\u00ebrkim tjet\u00ebr ose pastroni filtrat p\u00ebr t\u00eb shfaqur pacient\u00ebt."
+  },
+  "pagination": {
+    "label": "Faqet e list\u00ebs s\u00eb pacient\u00ebve",
+    "summary": "Po shfaqen {{start}}\u2013{{end}} nga {{total}} pacient\u00eb",
+    "page": "Faqja {{page}} nga {{total}}",
+    "previous": "Faqja e m\u00ebparshme",
+    "next": "Faqja tjet\u00ebr"
+  },
+  "create": {
+    "title": "Shto pacient"
+  },
+  "edit": {
+    "title": "Ndrysho pacientin"
+  },
+  "form": {
+    "requiredHint": "Fushat e sh\u00ebnuara me * jan\u00eb t\u00eb detyrueshme.",
+    "selectGender": "Zgjidh gjinin\u00eb"
+  },
+  "validation": {
+    "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
+    "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
+    "maxLength": "Lejohen deri n\u00eb {{max}} karaktere.",
+    "pastDate": "Vendosni nj\u00eb dat\u00eb t\u00eb vlefshme p\u00ebrpara dit\u00ebs s\u00eb sotme."
+  },
+  "notFound": {
+    "title": "Pacienti nuk u gjet",
+    "description": "Nuk ka pacient me k\u00ebt\u00eb ID."
+  },
+  "details": {
+    "personal": "T\u00eb dh\u00ebnat personale",
+    "medical": "T\u00eb dh\u00ebnat mjek\u00ebsore",
+    "allergies": "Alergjit\u00eb",
+    "noNotes": "Nuk jan\u00eb dh\u00ebn\u00eb sh\u00ebnime."
+  },
+  "allergies": {
+    "add": "Shto alergji",
+    "edit": "Ndrysho alergjinë",
+    "delete": "Fshi alergjinë",
+    "confirmDelete": "Ta fshini regjistrimin e alergjisë për {{name}}? Ky veprim nuk mund të zhbëhet.",
+    "loading": "Po ngarkohen të dhënat për alergjitë…",
+    "empty": "Për këtë pacient nuk është regjistruar asnjë e dhënë për alergjitë.",
+    "fields": {
+      "allergen": "Alergjeni",
+      "reaction": "Reagimi",
+      "severity": "Shkalla e rëndesës"
+    },
+    "severity": {
+      "Mild": "E lehtë",
+      "Moderate": "E moderuar",
+      "Severe": "E rëndë"
+    },
+    "errors": {
+      "duplicate": "Ky alergjen është regjistruar tashmë për këtë pacient.",
+      "notFound": "Pacienti ose regjistrimi i alergjisë nuk u gjet."
+    }
+  },
+  "aiSummary": {
+    "tabsLabel": "Detajet e pacientit",
+    "overviewTab": "Përmbledhje",
+    "tab": "Përmbledhje me IA",
+    "title": "Përmbledhje e historikut të pacientit me IA",
+    "description": "Zgjidhni të dhënat që do t’i dërgohen shërbimit të IA të konfiguruar nga klinika dhe përcaktoni fokusin e përmbledhjes.",
+    "period": "Periudha",
+    "periods": {
+      "3": "3 muajt e fundit",
+      "6": "6 muajt e fundit",
+      "12": "12 muajt e fundit",
+      "all": "I gjithë historiku mjekësor",
+      "custom": "Interval i personalizuar"
+    },
+    "from": "Nga data",
+    "to": "Deri më",
+    "categories": "Përfshi në përmbledhje",
+    "allergyHint": "Nëse zgjidhen, alergjitë përfshihen pavarësisht intervalit të datave.",
+    "instructions": "Udhëzime ose pyetje shtesë ",
+    "instructionsPlaceholder": "Për shembull: Përmblidh diagnozat e regjistruara dhe thekso informacionin që mungon.",
+    "instructionsHint": "Përshtatni periudhën dhe kategoritë me udhëzimet tuaja. Serveri nuk i nxjerr filtrat nga teksti.",
+    "invalidDates": "Vendosni data të vlefshme. Data e përfundimit duhet të jetë e njëjtë me datën e fillimit ose pas saj.",
+    "missingCategories": "Zgjidhni të paktën një kategori.",
+    "generate": "Gjenero përmbledhjen me IA",
+    "generating": "Po gjenerohet përmbledhja…",
+    "result": "Përmbledhja e gjeneruar",
+    "generatedAt": "Gjeneruar më:",
+    "disclaimer": "Një profesionist shëndetësor duhet ta kontrollojë këtë përmbledhje të gjeneruar me IA kundrejt të dhënave të pacientit përpara se të mbështetet tek ajo.",
+    "signIn": "Hyr"
+  },
+  "history": {
+    "title": "Historiku i pacientit",
+    "appointments": "Terminet",
+    "visits": "Vizitat",
+    "prescriptions": "Recetat",
+    "documents": "Dokumentet",
+    "placeholder": "K\u00ebto t\u00eb dh\u00ebna nuk ngarkohen n\u00eb k\u00ebt\u00eb faqe."
+  },
+  "loading": "Duke ngarkuar t\u00eb dh\u00ebnat e pacient\u00ebve...",
+  "delete": {
+    "title": "Fshi pacientin",
+    "confirm": "T\u00eb fshihet pacienti {{name}}? Ky veprim nuk mund t\u00eb zhb\u00ebhet. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen."
+  },
+  "success": {
+    "created": "Pacienti u krijua.",
+    "updated": "Pacienti u p\u00ebrdit\u00ebsua.",
+    "deleted": "Pacienti u fshi."
+  },
+  "errors": {
+    "request": "K\u00ebrkesa d\u00ebshtoi. Ju lutemi provoni p\u00ebrs\u00ebri.",
+    "network": "Nuk mund t\u00eb lidhemi me serverin. Kontrolloni lidhjen dhe provoni p\u00ebrs\u00ebri.",
+    "validation": "Serveri i refuzoi k\u00ebto vlera. Kontrolloni fushat dhe kufijt\u00eb e gjat\u00ebsis\u00eb.",
+    "unauthorized": "K\u00ebrkohet autentikim. Ju lutemi hyni p\u00ebrs\u00ebri.",
+    "forbidden": "Nuk keni leje p\u00ebr k\u00ebt\u00eb veprim.",
+    "notFound": "Pacienti nuk u gjet. T\u00eb dh\u00ebnat mund t\u00eb jen\u00eb fshir\u00eb.",
+    "conflict": "Veprimi pengohet nga t\u00eb dh\u00ebnat e lidhura. Pacient\u00ebt me vizita nuk mund t\u00eb fshihen.",
+    "invalidId": "ID e pacientit \u00ebsht\u00eb e pavlefshme.",
+    "details": "Detajet e pacientit nuk mund t\u00eb ngarkohen."
+  }
+}

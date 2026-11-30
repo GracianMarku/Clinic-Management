@@ -1,0 +1,47 @@
+﻿{
+  "title": "Dashboard",
+  "subtitle": "Overview of clinic activity.",
+  "today": "Today:",
+  "timeNotice": "Dates and times use this device’s time zone.",
+  "state": { "loading": "Loading…", "error": "Could not load data.", "retry": "Try again", "unavailable": "Unavailable" },
+  "stats": {
+    "patients": {
+      "label": "Total Patients",
+      "detail": "Registered at the clinic"
+    },
+    "appointments": {
+      "label": "Today's Appointments",
+      "detail": "Appointments starting today, all statuses"
+    },
+    "visits": {
+      "label": "Completed Visits",
+      "detail": "Visits dated today with Completed status"
+    },
+    "upcoming": {
+      "label": "Upcoming Appointments",
+      "detail": "Scheduled or checked in within the next 7 days"
+    }
+  },
+  "appointments": {
+    "title": "Upcoming Appointments",
+    "subtitle": "Active appointments starting within the next 7 days.",
+    "tableLabel": "Upcoming appointments table",
+    "caption": "Upcoming appointments, ordered by date and time.",
+    "columns": {
+      "patient": "Patient",
+      "dateTime": "Date / time",
+      "doctor": "Doctor",
+      "status": "Status"
+    },
+    "summary": "Showing {{count}} of {{total}} upcoming appointments.",
+    "empty": "No upcoming appointments in the next 7 days.",
+    "open": "Open Appointments",
+    "patientId": "Patient #{{id}}"
+  },
+  "patients": {
+    "title": "Recent Patients",
+    "subtitle": "The latest additions to your clinic.",
+    "empty": "No patients have a registration date yet.",
+    "open": "Open Patients"
+  }
+}

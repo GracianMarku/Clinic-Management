@@ -1,0 +1,143 @@
+﻿using Clinic_Management.Data;
+using Clinic_Management.Entities;
+using Clinic_Management.Enums;
+using Clinic_Management.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clinic_Management.Repositories.Implementations
+{
+    public class AppointmentRepository : IAppointmentRepository
+    {
+        private readonly ClinicDbContext _db;
+
+        public AppointmentRepository(ClinicDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task<List<Appointment>> GetAllAsync(CancellationToken ct = default)
+        {
+            return await _db.Appointments
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public async Task<Appointment?> GetByIdAsync(int id, CancellationToken ct = default)
+        {
+            return await _db.Appointments
+                .FirstOrDefaultAsync(a => a.AppointmentId == id, ct);
+        }
+
+        public async Task CreateAsync(Appointment appointment, CancellationToken ct = default)
+        {
+            await _db.Appointments.AddAsync(appointment, ct);
+        }
+
+        public void Update(Appointment appointment)
+        {
+            _db.Appointments.Update(appointment);
+        }
+
+        public void Delete(Appointment appointment)
+        {
+            _db.Appointments.Remove(appointment);
+        }
+
+        public async Task<bool> HasDoctorOverlapAsync(string doctorId, DateTime startTime, DateTime endTime, CancellationToken ct = default)
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.DoctorId == doctorId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime, ct
+            );
+        }
+
+        public async Task<bool> HasPatientOverlapAsync(
+            int patientId,
+            DateTime startTime,
+            DateTime endTime,
+            CancellationToken ct = default)
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.PatientId == patientId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime, ct
+            );
+        }
+
+        public async Task<bool> HasDoctorOverlapForUpdateAsync(
+            string doctorId,
+            DateTime startTime,
+            DateTime endTime,
+            int excludeAppointmentId,
+            CancellationToken ct = default
+            )
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.DoctorId == doctorId && 
+            startTime < a.EndTime &&
+            endTime > a.StartTime &&
+            a.AppointmentId != excludeAppointmentId, ct
+            );
+        }
+
+        public async Task<bool> HasPatientOverlapForUpdateAsync(
+           int patientId,
+           DateTime startTime,
+           DateTime endTime,
+           int excludeAppointmentId,
+           CancellationToken ct = default
+           )
+        {
+            return await _db.Appointments.AnyAsync(a =>
+            a.PatientId == patientId &&
+            startTime < a.EndTime &&
+            endTime > a.StartTime &&
+            a.AppointmentId != excludeAppointmentId, ct
+            );
+        }
+
+        public async Task<List<Appointment>> GetByPatientIdAsync(
+    int patientId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    CancellationToken ct = default)
+        {
+            var query = _db.Appointments
+                .AsNoTracking()
+                .Where(a => a.PatientId == patientId);
+
+            if (fromDate.HasValue)
+            {
+                query = query.Where(a => a.StartTime >= fromDate.Value.Date);
+            }
+
+            if (toDate.HasValue)
+            {
+                var endDate = toDate.Value.Date.AddDays(1);
+                query = query.Where(a => a.StartTime < endDate);
+            }
+
+            return await query
+                .OrderByDescending(a => a.StartTime)
+                .ToListAsync(ct);
+        }
+        public async Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(
+    string doctorId,
+    CancellationToken ct = default)
+{
+    var now = DateTime.UtcNow;
+
+    return await _db.Appointments
+        .AsNoTracking()
+        .Where(a =>
+            a.DoctorId == doctorId &&
+            a.EndTime > now &&
+            (a.Status == AppointmentStatus.Scheduled ||
+             a.Status == AppointmentStatus.CheckedIn))
+        .OrderBy(a => a.StartTime)
+        .ToListAsync(ct);
+}
+
+    }
+}

@@ -1,0 +1,8 @@
+clinic-api.env
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+uploads/

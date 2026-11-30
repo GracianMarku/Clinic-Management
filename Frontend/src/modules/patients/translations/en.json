@@ -1,0 +1,170 @@
+{
+  "title": "Patients",
+  "subtitle": "Manage and view clinic patients.",
+  "notProvided": "Not provided",
+  "actions": {
+    "add": "Add Patient",
+    "view": "View Details",
+    "edit": "Edit Patient",
+    "viewFor": "View details for {{name}}",
+    "editFor": "Edit {{name}}",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "close": "Close dialog",
+    "back": "Back to Patients",
+    "delete": "Delete Patient",
+    "deleteFor": "Delete {{name}}",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "retry": "Retry"
+  },
+  "overview": {
+    "total": "Total Patients"
+  },
+  "fields": {
+    "name": "Patient name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "dateOfBirth": "Date of birth",
+    "registrationDate": "Registration date",
+    "gender": "Gender",
+    "phone": "Phone number",
+    "actions": "Actions",
+    "address": "Address",
+    "notes": "Notes",
+    "id": "Patient ID"
+  },
+  "gender": {
+    "female": "Female",
+    "male": "Male"
+  },
+  "filters": {
+    "search": "Search patients",
+    "placeholder": "Search by name or phone",
+    "allGenders": "All genders",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "label": "Patients list",
+    "caption": "Clinic patient records."
+  },
+  "empty": {
+    "title": "No patients found",
+    "description": "Try a different search or clear the filters to view patients."
+  },
+  "pagination": {
+    "label": "Patient list pagination",
+    "summary": "Showing {{start}}\u2013{{end}} of {{total}} patients",
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "create": {
+    "title": "Add Patient"
+  },
+  "edit": {
+    "title": "Edit Patient"
+  },
+  "form": {
+    "requiredHint": "Fields marked * are required.",
+    "selectGender": "Select gender"
+  },
+  "validation": {
+    "summary": "Please check the highlighted fields.",
+    "required": "This field is required.",
+    "maxLength": "Use no more than {{max}} characters.",
+    "pastDate": "Enter a valid date before today."
+  },
+  "notFound": {
+    "title": "Patient not found",
+    "description": "No patient exists with this ID."
+  },
+  "details": {
+    "personal": "Personal Information",
+    "medical": "Medical Information",
+    "allergies": "Allergies",
+    "noNotes": "No notes provided."
+  },
+  "allergies": {
+    "add": "Add allergy",
+    "edit": "Edit allergy",
+    "delete": "Delete allergy",
+    "confirmDelete": "Delete the allergy record for {{name}}? This action cannot be undone.",
+    "loading": "Loading allergy records…",
+    "empty": "No allergy records have been entered for this patient.",
+    "fields": {
+      "allergen": "Allergen",
+      "reaction": "Reaction",
+      "severity": "Severity"
+    },
+    "severity": {
+      "Mild": "Mild",
+      "Moderate": "Moderate",
+      "Severe": "Severe"
+    },
+    "errors": {
+      "duplicate": "An allergy record for this allergen already exists for this patient.",
+      "notFound": "The patient or allergy record could not be found."
+    }
+  },
+  "aiSummary": {
+    "tabsLabel": "Patient details",
+    "overviewTab": "Overview",
+    "tab": "AI Summary",
+    "title": "AI Patient History Summary",
+    "description": "Choose which records to send to the clinic’s configured AI service and what the summary should focus on.",
+    "period": "Period",
+    "periods": {
+      "3": "Last 3 months",
+      "6": "Last 6 months",
+      "12": "Last 12 months",
+      "all": "Entire medical history",
+      "custom": "Custom date range"
+    },
+    "from": "From date",
+    "to": "To date",
+    "categories": "Include in summary",
+    "allergyHint": "If selected, allergies are included regardless of the date range.",
+    "instructions": "Additional instructions or questions (optional)",
+    "instructionsPlaceholder": "For example: Summarize the recorded diagnoses and highlight any missing information.",
+    "instructionsHint": "Set the period and categories above to match your instructions. The server does not extract filters from your text.",
+    "invalidDates": "Enter valid start and end dates. The end date must be on or after the start date.",
+    "missingCategories": "Select at least one category.",
+    "generate": "Generate AI Summary",
+    "generating": "Generating summary…",
+    "result": "Generated summary",
+    "generatedAt": "Generated:",
+    "disclaimer": "A medical professional must review this AI-generated summary against the patient’s records before relying on it.",
+    "signIn": "Sign in"
+  },
+  "history": {
+    "title": "Patient History",
+    "appointments": "Appointments",
+    "visits": "Visits",
+    "prescriptions": "Prescriptions",
+    "documents": "Documents",
+    "placeholder": "These records are not loaded on this page."
+  },
+  "loading": "Loading patient records...",
+  "delete": {
+    "title": "Delete Patient",
+    "confirm": "Delete patient {{name}}? This action cannot be undone. Related records may prevent deletion."
+  },
+  "success": {
+    "created": "Patient created.",
+    "updated": "Patient updated.",
+    "deleted": "Patient deleted."
+  },
+  "errors": {
+    "request": "The request failed. Please try again.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "validation": "The server rejected these values. Check the fields and their length limits.",
+    "unauthorized": "Authentication is required. Please sign in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "Patient not found. The record may have been deleted.",
+    "conflict": "The action is blocked by related records. Patients with visits cannot be deleted.",
+    "invalidId": "Invalid patient ID.",
+    "details": "Could not load patient details."
+  }
+}

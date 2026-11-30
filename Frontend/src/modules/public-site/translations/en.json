@@ -1,0 +1,190 @@
+{
+  "brand": {
+    "name": "Clinic",
+    "tagline": "Care, considered."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About us",
+    "services": "Services",
+    "doctors": "Doctors",
+    "contact": "Contact",
+    "book": "Book an appointment",
+    "login": "Login",
+    "main": "Main navigation",
+    "language": "Language",
+    "open": "Open navigation",
+    "close": "Close navigation",
+    "menu": "Explore the clinic",
+    "skip": "Skip to main content",
+    "breadcrumb": "Breadcrumb",
+    "notFound": "Page not found"
+  },
+  "header": {
+    "welcome": "For patients, families & a healthier tomorrow.",
+    "information": "A thoughtful approach to your health."
+  },
+  "meta": {
+    "description": "Explore clinic information, example care services and appointment enquiry options. Clinic-specific details are awaiting confirmation."
+  },
+  "actions": {
+    "contact": "Contact us",
+    "allServices": "Explore all services",
+    "learnMore": "Learn more",
+    "learnAbout": "Learn about {{service}}",
+    "askAboutCare": "Ask about this service",
+    "about": "Get to know the clinic",
+    "team": "Meet the team"
+  },
+  "hero": {
+    "eyebrow": "Your health. Your next chapter.",
+    "title": "Good care starts",
+    "accent": "with a conversation.",
+    "description": "Make space for your health. Explore care options, get to know the clinic, and find out how to arrange your next visit.",
+    "note": "A little clarity goes a long way. Find the information you need before getting in touch.",
+    "imageTitle": "A clearer path to care.",
+    "imageSubtitle": "One thoughtful step at a time.",
+    "pathLabel": "Your journey, made clearer",
+    "path": {
+      "explore": "Explore care options",
+      "understand": "Understand your next step",
+      "connect": "Connect with the clinic"
+    }
+  },
+  "images": {
+    "interior": "Stock photograph of an empty, light-filled healthcare corridor with seating.",
+    "stethoscope": "Stock photograph of a stethoscope resting on fabric.",
+    "illustrative": "Illustrative stock photography. Not the clinic\u2019s facilities."
+  },
+  "services": {
+    "eyebrow": "Care & services",
+    "title": "Explore your care options.",
+    "intro": "A starting point for understanding different kinds of care. Ask the clinic about availability and which services may be suitable for your needs.",
+    "previewTitle": "Care for the everyday.\nAnd what comes next.",
+    "previewDescription": "An introduction to care options, with room for your questions and individual needs.",
+    "sampleNotice": "Example services only. The clinic\u2019s actual services and availability have not yet been confirmed."
+  },
+  "about": {
+    "eyebrow": "About the clinic",
+    "title": "More understanding.\nA more personal experience.",
+    "intro": "Healthcare begins with people. This website offers a place to learn about the clinic and prepare for a conversation about your care.",
+    "previewTitle": "Room for questions.\nTime to understand.",
+    "description": "A considered care experience starts by listening. Clear information, respectful conversations and shared understanding can help make the next step feel more manageable.",
+    "contentNotice": "Sample introduction. Clinic-specific information and this proposed approach are awaiting approval.",
+    "imageEyebrow": "A considered approach",
+    "imageTitle": "The person comes before the process.",
+    "values": {
+      "listening": {
+        "title": "Space to be heard",
+        "description": "An approach that makes room for your questions and concerns."
+      },
+      "clarity": {
+        "title": "Clarity at every step",
+        "description": "Plain language to help you understand your care options."
+      },
+      "respect": {
+        "title": "Care with respect",
+        "description": "An emphasis on dignity, privacy and individual needs."
+      }
+    },
+    "principlesEyebrow": "What matters in care",
+    "principlesTitle": "Thoughtful care, from the first conversation.",
+    "principles": {
+      "mission": {
+        "title": "A patient-centred mission",
+        "description": "The proposed mission is simple: help people feel informed and involved in their care. The clinic\u2019s official mission will be added once confirmed."
+      },
+      "approach": {
+        "title": "A collaborative approach",
+        "description": "A care conversation should leave room for questions, explanations and an understanding of possible next steps. These are guiding ideas, not a promise of specific treatment."
+      },
+      "environment": {
+        "title": "Planning your visit",
+        "description": "Details of the clinic\u2019s facilities, location and accessibility will appear once confirmed. Please check practical arrangements before making a visit."
+      }
+    }
+  },
+  "doctors": {
+    "eyebrow": "The medical team",
+    "title": "Get to know the people\nbehind your care.",
+    "intro": "Clear, approved profiles can help you understand a clinician\u2019s role and area of practice before you arrange a visit.",
+    "previewTitle": "Care is a human connection.",
+    "previewDescription": "A place to get to know the clinic\u2019s medical team, once verified profiles are available.",
+    "pendingLabel": "Verified profiles coming later",
+    "pendingTitle": "A proper introduction takes care.",
+    "pendingDescription": "Doctor profiles are not available yet. Names, specialties, biographies and photographs will be shared only after the clinic confirms them. No sample clinicians are presented as real staff."
+  },
+  "cta": {
+    "eyebrow": "Take the next step",
+    "title": "Your next chapter starts\nwith a conversation.",
+    "description": "Find out how to enquire about an appointment, what to ask, and how the clinic can confirm a suitable time."
+  },
+  "contact": {
+    "eyebrow": "Get in touch",
+    "title": "A conversation away.",
+    "intro": "Find the practical details you need to contact the clinic and plan a visit. Contact links and directions become available once the clinic confirms them.",
+    "previewTitle": "Let\u2019s make the next step clearer.",
+    "previewDescription": "Contact details, opening hours and directions, all in one place.",
+    "phone": "Call the clinic",
+    "email": "Email enquiries",
+    "address": "Visit the clinic",
+    "hours": "Opening hours",
+    "pending": {
+      "phone": "Clinic phone number to be confirmed.",
+      "email": "Clinic email address to be confirmed.",
+      "address": "Clinic address to be confirmed.",
+      "hours": "Opening hours to be confirmed."
+    },
+    "mapReady": "Find your way to the clinic.",
+    "mapDescription": "Open the clinic\u2019s configured map for directions.",
+    "mapPending": "The right place, once confirmed.",
+    "mapPendingDescription": "Directions will be available when the clinic\u2019s address and map link have been confirmed.",
+    "directions": "Open directions",
+    "onlineTitle": "Prefer to send a message?",
+    "onlineDescription": "Online message submission is not available yet. When a clinic phone number or email is confirmed, you can use the contact options above. No message is collected or sent from this page."
+  },
+  "booking": {
+    "eyebrow": "Arrange a visit",
+    "title": "Your next step,\nat your own pace.",
+    "intro": "An appointment begins with an enquiry. Explore the information below to understand how to get in touch and confirm a visit with the clinic.",
+    "stepsEyebrow": "How to get started",
+    "stepsTitle": "A little preparation.\nA clearer conversation.",
+    "step": "Step {{number}}",
+    "steps": {
+      "explore": {
+        "title": "Explore your care options",
+        "description": "Read about the clinic and ask whether the service you are interested in is available."
+      },
+      "contact": {
+        "title": "Get in touch",
+        "description": "Use the clinic\u2019s confirmed contact details to ask about availability and any practical arrangements."
+      },
+      "confirm": {
+        "title": "Confirm the details together",
+        "description": "Confirm the date, time, location and any preparation directly with the clinic before your visit."
+      }
+    },
+    "availabilityLabel": "Appointment enquiries",
+    "unavailableTitle": "Online requests are not available yet.",
+    "unavailableDescription": "This page explains how to arrange a visit. It does not create an appointment or send a booking request. Use a confirmed clinic contact method when one is available.",
+    "contactPending": "The clinic\u2019s contact details are still being confirmed. Check the Contact page for the latest information.",
+    "contactOptions": "View contact options",
+    "call": "Ask about an appointment",
+    "email": "Send an appointment enquiry",
+    "confirmationNote": "A visit is arranged only when the clinic confirms it."
+  },
+  "footer": {
+    "description": "A place for clear information, thoughtful questions, and your next step in care.",
+    "contentNotice": "Temporary clinic brand. Service examples and introductory content await clinic approval.",
+    "explore": "Explore",
+    "visit": "Plan your visit",
+    "copyright": "\u00a9 {{year}} {{name}}. All rights reserved.",
+    "questions": "Questions? Get in touch."
+  },
+  "notFound": {
+    "title": "This page is not here.",
+    "description": "Let\u2019s help you find your way back to the information you need.",
+    "back": "Back to home"
+  },
+  "loading": "Loading page..."
+}

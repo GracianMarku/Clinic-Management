@@ -1,0 +1,157 @@
+{
+  "title": "Appointments",
+  "subtitle": "Manage and organize patient appointments",
+  "stats": {
+    "total": "Total Appointments",
+    "totalHint": "All appointment records",
+    "today": "Today's Appointments",
+    "todayHint": "All statuses today, in this device\u2019s timezone",
+    "upcoming": "Upcoming Appointments",
+    "upcomingHint": "Scheduled or checked in, starting later",
+    "cancelled": "Cancelled Appointments",
+    "cancelledHint": "All cancelled appointments"
+  },
+  "statuses": {
+    "Scheduled": "Scheduled",
+    "CheckedIn": "Checked In",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "NoShow": "No Show"
+  },
+  "fields": {
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "date": "Date",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "reason": "Reason",
+    "notes": "Notes",
+    "status": "Status",
+    "actions": "Actions",
+    "id": "Appointment ID"
+  },
+  "actions": {
+    "new": "New Appointment",
+    "details": "View Details",
+    "edit": "Edit Appointment",
+    "viewFor": "View appointment for {{name}}",
+    "editFor": "Edit appointment for {{name}}",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete Appointment",
+    "deleteFor": "Delete appointment for {{name}}",
+    "retry": "Retry",
+    "saving": "Saving...",
+    "deleting": "Deleting..."
+  },
+  "views": {
+    "label": "Appointment view",
+    "list": "List View",
+    "calendar": "Calendar View"
+  },
+  "filters": {
+    "search": "Search appointments",
+    "placeholder": "Search patient or doctor name",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "label": "Appointments",
+    "caption": "Appointments ordered by start date and time."
+  },
+  "empty": {
+    "title": "No appointments found",
+    "description": "Try a different search or clear the filters to view appointments."
+  },
+  "pagination": {
+    "label": "Appointment list pagination",
+    "summary": "Showing {{start}}\u2013{{end}} of {{total}} appointments",
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "calendar": {
+    "label": "Appointment calendar",
+    "caption": "Appointment calendar for {{month}}",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "hint": "Dots mark days with appointments matching your search and status filters. Select a day to view its appointments.",
+    "dayLabel": "{{date}}: {{count}} appointments",
+    "count_one": "{{count}} appointment",
+    "count_other": "{{count}} appointments",
+    "empty": "No appointments match the filters for this day."
+  },
+  "create": {
+    "title": "New Appointment"
+  },
+  "edit": {
+    "title": "Edit Appointment"
+  },
+  "details": {
+    "title": "Appointment Details",
+    "notProvided": "Not provided",
+    "description": "Appointment times are shown in {{timezone}}."
+  },
+  "form": {
+    "requiredHint": "Fields marked * are required. Times are shown in {{timezone}} and sent to the server in UTC.",
+    "patientId": "Patient",
+    "doctorId": "Doctor",
+    "startTime": "Start date and time",
+    "endTime": "End date and time",
+    "status": "Status",
+    "reason": "Reason",
+    "notes": "Notes",
+    "selectPatient": "Select a patient",
+    "searchPatient": "Search patients by name",
+    "description": "Choose a patient and enter the appointment details.",
+    "selectDoctor": "Select doctor",
+    "searchDoctor": "Search doctor",
+    "editHint": "The server requires a future start time even when editing an existing appointment."
+  },
+  "validation": {
+    "summary": "Please check the highlighted fields.",
+    "required": "This field is required.",
+    "dateTime": "Enter a valid date and time.",
+    "endAfterStart": "End time must be later than start time.",
+    "status": "Select a valid appointment status.",
+    "patient": "Select an existing patient.",
+    "doctor": "Select an available doctor.",
+    "future": "Start time must be in the future."
+  },
+  "feedback": {
+    "created": "Appointment created.",
+    "updated": "Appointment updated.",
+    "deleted": "Appointment deleted."
+  },
+  "loading": "Loading appointments...",
+  "references": {
+    "noMatchingPatients": "No patients found",
+    "doctorsLoading": "Loading doctors...",
+    "doctorsError": "Could not load doctors.",
+    "doctorsEmpty": "No doctors found",
+    "doctorUnavailable": "Doctor unavailable",
+    "loading": "Loading patient names...",
+    "error": "Patient names could not be loaded. Patient IDs are shown instead; name search and saving require this list.",
+    "empty": "Create a patient in Patients before scheduling an appointment.",
+    "missingPatient": "Patient #{{id}} is unavailable. Select an existing patient."
+  },
+  "delete": {
+    "title": "Delete Appointment",
+    "confirm": "Delete appointment #{{id}} for {{name}}? This action cannot be undone. Linked records may prevent deletion."
+  },
+  "errors": {
+    "request": "The server could not complete the request. Linked records may prevent deletion. Please retry or contact the clinic administrator.",
+    "network": "Cannot reach the server. Check your connection and retry.",
+    "validation": "The server rejected these values. Check the patient, doctor, status and appointment times.",
+    "unauthorized": "Authentication is required. Please sign in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The appointment or selected patient was not found. Refresh the list and retry.",
+    "conflict": "The request conflicts with existing records. Refresh and check the appointment details.",
+    "doctorOverlap": "The doctor already has an appointment during this time. Choose another time or doctor.",
+    "patientOverlap": "The patient already has an appointment during this time. Choose another time.",
+    "invalidId": "Invalid appointment ID."
+  }
+}

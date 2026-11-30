@@ -1,0 +1,77 @@
+﻿using Clinic_Management.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clinic_Management.Data
+{
+    public class ClinicDbContext : IdentityDbContext<AppUser>
+    {
+        public  ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base (options) 
+            {}
+
+        public DbSet<Patient> Patients { get; set; }
+        public DbSet<PatientAllergy> PatientAllergies { get; set; }
+        public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<Visit> Visits { get; set; }
+        public DbSet<Prescription> Prescriptions { get; set; }
+        public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
+        public DbSet<Document> Documents { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Patient -> Appointments
+            modelBuilder.Entity<Appointment>()
+                .HasOne(a => a.Patient)
+                .WithMany(p => p.Appointments)
+                .HasForeignKey(a => a.PatientId);
+
+            // Patient -> Visits
+            modelBuilder.Entity<Visit>()
+                .HasOne(v => v.Patient)
+                .WithMany(p => p.Visits)
+                .HasForeignKey(v => v.PatientId);
+
+            // Patient -> Allergies
+            modelBuilder.Entity<PatientAllergy>()
+                .HasOne(a => a.Patient)
+                .WithMany(p => p.Allergies)
+                .HasForeignKey(a => a.PatientId);
+
+            // Visit -> Prescription
+            modelBuilder.Entity<Prescription>()
+                .HasOne(p => p.Visit)
+                .WithMany(v => v.Prescriptions)
+                .HasForeignKey(p => p.VisitId);
+
+            // Visit -> Documents
+            modelBuilder.Entity<Document>()
+                .HasOne(d => d.Visit)
+                .WithMany(v => v.Documents)
+                .HasForeignKey(d => d.VisitId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Patient -> Documents
+            modelBuilder.Entity<Document>()
+                .HasOne(d => d.Patient)
+                .WithMany(p => p.Documents)
+                .HasForeignKey(d => d.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Prescription -> PrescriptionItem
+            modelBuilder.Entity<PrescriptionItem>()
+                .HasOne(pi => pi.Prescription)
+                .WithMany(p => p.PrescriptionItem)
+                .HasForeignKey(pi => pi.PrescriptionId);
+
+
+            modelBuilder.Entity<Visit>()
+            .HasOne(v => v.Appointment)
+            .WithOne(a => a.Visit)
+            .HasForeignKey<Visit>(v => v.AppointmentId);
+
+        }
+
+    }
+}

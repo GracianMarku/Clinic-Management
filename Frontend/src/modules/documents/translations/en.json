@@ -1,0 +1,103 @@
+{
+  "title": "Documents",
+  "description": "Upload, find, and manage patient documents.",
+  "loading": "Loading documents…",
+  "unavailable": "Unavailable",
+  "notProvided": "Not provided",
+  "unnamedFile": "Unnamed file",
+  "patientNameUnavailable": "Patient name unavailable",
+  "actions": {
+    "upload": "Upload Document",
+    "uploading": "Uploading…",
+    "preview": "Preview",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "clear": "Clear filters",
+    "back": "Back to documents",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "deleting": "Deleting…",
+    "viewVisit": "View linked visit"
+  },
+  "fields": {
+    "patient": "Patient",
+    "visit": "Visit",
+    "type": "Category",
+    "uploadedAt": "Uploaded",
+    "description": "Description",
+    "contentType": "File type",
+    "size": "File size"
+  },
+  "types": { "Lab": "Lab", "Imaging": "Imaging", "Report": "Report", "Referral": "Referral", "Other": "Other" },
+  "overview": { "label": "Document overview", "total": "Total documents", "visits": "Linked visits", "types": "Categories in use" },
+  "filters": {
+    "search": "Search documents",
+    "placeholder": "Filename or patient name",
+    "allTypes": "All categories",
+    "from": "Uploaded from",
+    "to": "Uploaded through",
+    "invalidRange": "The end date must be on or after the start date."
+  },
+  "list": { "label": "Document records", "empty": "No documents yet", "noMatches": "No documents match these filters." },
+  "pagination": {
+    "label": "Documents pagination",
+    "summary": "Showing {{start}}–{{end}} of {{total}} documents",
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "references": {
+    "loadingPatients": "Loading patients…",
+    "loadingVisits": "Loading visits…",
+    "visits": "Could not load visits.",
+    "patients": "Could not load patients."
+  },
+  "form": {
+    "uploadDescription": "Choose a patient and category, then attach the document.",
+    "editDescription": "Update the patient, linked visit, category, or description.",
+    "selectPatient": "Select a patient",
+    "searchPatient": "Search patients by name",
+    "noMatchingPatients": "No patients found",
+    "patientUnavailable": "Patient unavailable",
+    "visitUnavailable": "Linked visit unavailable",
+    "noVisit": "No linked visit",
+    "selectType": "Select a category",
+    "chooseFile": "Drop a file here or choose a file",
+    "fileHelp": "PDF, JPG, JPEG, or PNG up to 10 MB."
+  },
+  "details": { "title": "Document details", "description": "Review the file and its patient information.", "summary": "Document information" },
+  "preview": {
+    "loading": "Loading preview…",
+    "error": "Could not load the document preview.",
+    "unsupported": "The server did not return a previewable PDF, JPEG, or PNG file."
+  },
+  "download": { "error": "Could not download the document." },
+  "delete": { "description": "Delete {{name}}? You cannot undo this action." },
+  "validation": {
+    "patient": "Select an existing patient.",
+    "visit": "Select a visit for this patient or remove the visit link.",
+    "type": "Select a category.",
+    "fileRequired": "Choose a file to upload.",
+    "oneFile": "Choose one file at a time.",
+    "fileType": "Choose a PDF, JPG, JPEG, or PNG file.",
+    "fileEmpty": "Choose a file that contains data.",
+    "fileSize": "The file must be 10 MB or smaller."
+  },
+  "errors": {
+    "validation": "The server rejected the request. Check the document information and try again.",
+    "unauthorized": "Please sign in again to continue.",
+    "forbidden": "You do not have permission for this action.",
+    "notFound": "The requested document or resource was not found.",
+    "conflict": "This action conflicts with an existing record.",
+    "network": "Cannot reach the server.",
+    "unsupportedRequest": "The server does not accept this request format.",
+    "request": "The request could not be completed."
+  },
+  "feedback": { "uploaded": "Document uploaded.", "updated": "Document updated.", "deleted": "Document deleted." }
+}

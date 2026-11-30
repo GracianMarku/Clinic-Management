@@ -1,0 +1,157 @@
+{
+  "title": "Terminet",
+  "subtitle": "Menaxhoni dhe organizoni terminet e pacient\u00ebve",
+  "stats": {
+    "total": "Gjithsej termine",
+    "totalHint": "T\u00eb gjitha terminet",
+    "today": "Terminet e sotme",
+    "todayHint": "T\u00eb gjitha statuset sot, sipas zon\u00ebs kohore t\u00eb pajisjes",
+    "upcoming": "Terminet e ardhshme",
+    "upcomingHint": "T\u00eb planifikuara ose me pacient t\u00eb mb\u00ebrritur, q\u00eb fillojn\u00eb m\u00eb von\u00eb",
+    "cancelled": "Terminet e anuluara",
+    "cancelledHint": "T\u00eb gjitha terminet e anuluara"
+  },
+  "statuses": {
+    "Scheduled": "Planifikuar",
+    "CheckedIn": "Pacienti ka mb\u00ebrritur",
+    "Completed": "P\u00ebrfunduar",
+    "Cancelled": "Anuluar",
+    "NoShow": "Nuk u paraqit"
+  },
+  "fields": {
+    "patient": "Pacienti",
+    "doctor": "Mjeku",
+    "date": "Data",
+    "startTime": "Ora e fillimit",
+    "endTime": "Ora e p\u00ebrfundimit",
+    "reason": "Arsyeja",
+    "notes": "Sh\u00ebnime",
+    "status": "Statusi",
+    "actions": "Veprimet",
+    "id": "ID e terminit"
+  },
+  "actions": {
+    "new": "Termin i ri",
+    "details": "Shiko detajet",
+    "edit": "Ndrysho terminin",
+    "viewFor": "Shiko terminin e pacientit {{name}}",
+    "editFor": "Ndrysho terminin e pacientit {{name}}",
+    "save": "Ruaj",
+    "saveChanges": "Ruaj ndryshimet",
+    "cancel": "Anulo",
+    "close": "Mbyll",
+    "delete": "Fshi terminin",
+    "deleteFor": "Fshi terminin e pacientit {{name}}",
+    "retry": "Provo p\u00ebrs\u00ebri",
+    "saving": "Duke ruajtur...",
+    "deleting": "Duke fshir\u00eb..."
+  },
+  "views": {
+    "label": "Pamja e termineve",
+    "list": "Lista",
+    "calendar": "Kalendari"
+  },
+  "filters": {
+    "search": "K\u00ebrko termine",
+    "placeholder": "K\u00ebrko emrin e pacientit ose t\u00eb mjekut",
+    "allStatuses": "T\u00eb gjitha statuset",
+    "clear": "Pastro filtrat"
+  },
+  "table": {
+    "label": "Terminet",
+    "caption": "Terminet t\u00eb renditura sipas dat\u00ebs dhe or\u00ebs s\u00eb fillimit."
+  },
+  "empty": {
+    "title": "Nuk u gjet asnj\u00eb termin",
+    "description": "Provoni nj\u00eb k\u00ebrkim tjet\u00ebr ose pastroni filtrat p\u00ebr t\u00eb shfaqur terminet."
+  },
+  "pagination": {
+    "label": "Faqet e list\u00ebs s\u00eb termineve",
+    "summary": "Po shfaqen {{start}}\u2013{{end}} nga {{total}} termine",
+    "page": "Faqja {{page}} nga {{total}}",
+    "previous": "Faqja e m\u00ebparshme",
+    "next": "Faqja tjet\u00ebr"
+  },
+  "calendar": {
+    "label": "Kalendari i termineve",
+    "caption": "Kalendari i termineve p\u00ebr {{month}}",
+    "previous": "Muaji i m\u00ebparsh\u00ebm",
+    "next": "Muaji tjet\u00ebr",
+    "today": "Sot",
+    "hint": "Pikat tregojn\u00eb dit\u00ebt me termine q\u00eb p\u00ebrputhen me k\u00ebrkimin dhe statusin e zgjedhur. Zgjidhni nj\u00eb dit\u00eb p\u00ebr t\u00eb par\u00eb terminet.",
+    "dayLabel": "{{date}}: {{count}} termine",
+    "count_one": "{{count}} termin",
+    "count_other": "{{count}} termine",
+    "empty": "Nuk ka termine q\u00eb p\u00ebrputhen me filtrat p\u00ebr k\u00ebt\u00eb dit\u00eb."
+  },
+  "create": {
+    "title": "Termin i ri"
+  },
+  "edit": {
+    "title": "Ndrysho terminin"
+  },
+  "details": {
+    "title": "Detajet e terminit",
+    "notProvided": "Nuk \u00ebsht\u00eb dh\u00ebn\u00eb",
+    "description": "Oraret e terminit shfaqen n\u00eb {{timezone}}."
+  },
+  "form": {
+    "requiredHint": "Fushat me * jan\u00eb t\u00eb detyrueshme. Oraret shfaqen n\u00eb {{timezone}} dhe d\u00ebrgohen n\u00eb server n\u00eb UTC.",
+    "patientId": "Pacienti",
+    "doctorId": "Mjeku",
+    "startTime": "Data dhe ora e fillimit",
+    "endTime": "Data dhe ora e p\u00ebrfundimit",
+    "status": "Statusi",
+    "reason": "Arsyeja",
+    "notes": "Sh\u00ebnime",
+    "selectPatient": "Zgjidh pacientin",
+    "searchPatient": "Kërko pacientët sipas emrit",
+    "description": "Zgjidhni pacientin dhe vendosni detajet e terminit.",
+    "selectDoctor": "Zgjidhni mjekun",
+    "searchDoctor": "K\u00ebrko mjekun",
+    "editHint": "Serveri k\u00ebrkon orar fillimi n\u00eb t\u00eb ardhmen edhe kur ndryshoni nj\u00eb termin ekzistues."
+  },
+  "validation": {
+    "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
+    "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
+    "dateTime": "Vendosni nj\u00eb dat\u00eb dhe or\u00eb t\u00eb vlefshme.",
+    "endAfterStart": "Ora e p\u00ebrfundimit duhet t\u00eb jet\u00eb pas or\u00ebs s\u00eb fillimit.",
+    "status": "Zgjidhni nj\u00eb status t\u00eb vlefsh\u00ebm t\u00eb terminit.",
+    "patient": "Zgjidhni nj\u00eb pacient ekzistues.",
+    "doctor": "Zgjidhni nj\u00eb mjek t\u00eb disponuesh\u00ebm.",
+    "future": "Ora e fillimit duhet t\u00eb jet\u00eb n\u00eb t\u00eb ardhmen."
+  },
+  "feedback": {
+    "created": "Termini u krijua.",
+    "updated": "Termini u p\u00ebrdit\u00ebsua.",
+    "deleted": "Termini u fshi."
+  },
+  "loading": "Duke ngarkuar terminet...",
+  "references": {
+    "noMatchingPatients": "Nuk u gjet asnjë pacient",
+    "doctorsLoading": "Po ngarkohet lista e mjek\u00ebve...",
+    "doctorsError": "Lista e mjek\u00ebve nuk mund t\u00eb ngarkohej.",
+    "doctorsEmpty": "Nuk u gjet asnj\u00eb mjek",
+    "doctorUnavailable": "Mjeku nuk \u00ebsht\u00eb i disponuesh\u00ebm",
+    "loading": "Duke ngarkuar emrat e pacient\u00ebve...",
+    "error": "Emrat e pacient\u00ebve nuk mund t\u00eb ngarkohen. Shfaqen ID e pacient\u00ebve; k\u00ebrkimi sipas emrit dhe ruajtja k\u00ebrkojn\u00eb k\u00ebt\u00eb list\u00eb.",
+    "empty": "Krijoni nj\u00eb pacient te Pacient\u00ebt p\u00ebrpara se t\u00eb caktoni nj\u00eb termin.",
+    "missingPatient": "Pacienti #{{id}} nuk \u00ebsht\u00eb i disponuesh\u00ebm. Zgjidhni nj\u00eb pacient ekzistues."
+  },
+  "delete": {
+    "title": "Fshi terminin",
+    "confirm": "T\u00eb fshihet termini #{{id}} i pacientit {{name}}? Ky veprim nuk mund t\u00eb zhb\u00ebhet. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen."
+  },
+  "errors": {
+    "request": "Serveri nuk mund ta p\u00ebrfundoj\u00eb k\u00ebrkes\u00ebn. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen. Provoni p\u00ebrs\u00ebri ose kontaktoni administratorin e klinik\u00ebs.",
+    "network": "Nuk mund t\u00eb lidhemi me serverin. Kontrolloni lidhjen dhe provoni p\u00ebrs\u00ebri.",
+    "validation": "Serveri i refuzoi k\u00ebto vlera. Kontrolloni pacientin, mjekun, statusin dhe oraret e terminit.",
+    "unauthorized": "K\u00ebrkohet autentikim. Ju lutemi hyni p\u00ebrs\u00ebri.",
+    "forbidden": "Nuk keni leje p\u00ebr k\u00ebt\u00eb veprim.",
+    "notFound": "Termini ose pacienti i zgjedhur nuk u gjet. Rifreskoni list\u00ebn dhe provoni p\u00ebrs\u00ebri.",
+    "conflict": "K\u00ebrkesa bie ndesh me t\u00eb dh\u00ebnat ekzistuese. Rifreskoni dhe kontrolloni detajet e terminit.",
+    "doctorOverlap": "Mjeku ka nj\u00eb termin n\u00eb k\u00ebt\u00eb orar. Zgjidhni nj\u00eb orar ose mjek tjet\u00ebr.",
+    "patientOverlap": "Pacienti ka nj\u00eb termin n\u00eb k\u00ebt\u00eb orar. Zgjidhni nj\u00eb orar tjet\u00ebr.",
+    "invalidId": "ID e terminit \u00ebsht\u00eb e pavlefshme."
+  }
+}
