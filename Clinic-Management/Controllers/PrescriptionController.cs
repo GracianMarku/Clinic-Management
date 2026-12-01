@@ -1,10 +1,13 @@
 ﻿using Clinic_Management.DTOs.Prescription;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
 {
     [ApiController]
+    [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
     [Route("api/[controller]")]
     public class PrescriptionController : ControllerBase
     {
@@ -41,6 +44,12 @@ namespace Clinic_Management.Controllers
         {
             var updated = await _prescription.UpdateAsync(id, dto, ct);
             return Ok(updated);
+        }
+
+        [HttpPost("{id:int}/release")]
+        public async Task<ActionResult<PrescriptionReleaseDto>> Release(int id, CancellationToken ct)
+        {
+            return Ok(await _prescription.ReleaseAsync(id, ct));
         }
 
         [HttpDelete]

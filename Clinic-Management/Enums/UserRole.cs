@@ -4,6 +4,7 @@
     {
         Admin,
         Doctor,
-        Receptionist
+        Receptionist,
+        Patient
     }
 }

@@ -9,6 +9,14 @@ namespace Clinic_Management.Entities
         public int VisitId { get; set; }
         public DateTime Date { get; set; }
         public string? Notes { get; set; }
+        public DateTime? ReleasedAt { get; set; }
+        public string? ReleasedByUserId { get; set; }
+
+        public void RevokeRelease()
+        {
+            ReleasedAt = null;
+            ReleasedByUserId = null;
+        }
 
         public ICollection<PrescriptionItem> PrescriptionItem { get; set; } = new List<PrescriptionItem>();
     }

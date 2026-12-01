@@ -9,6 +9,7 @@ namespace Clinic_Management.Services.Interfaces
         Task<ReadPrescriptionDto> GetByIdAsync(int id, CancellationToken ct = default);
         Task<ReadPrescriptionDto> CreateAsync(CreatePrescriptionDto dto, CancellationToken ct = default);
         Task<ReadPrescriptionDto> UpdateAsync(int id, UpdatePrescriptionDto dto, CancellationToken ct = default);
+        Task<PrescriptionReleaseDto> ReleaseAsync(int id, CancellationToken ct);
         Task DeleteAsync(int id, CancellationToken ct = default);
     }
 }

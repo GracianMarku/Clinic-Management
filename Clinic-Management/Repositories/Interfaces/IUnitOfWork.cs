@@ -1,4 +1,6 @@
-﻿namespace Clinic_Management.Repositories.Interfaces
+﻿using Microsoft.EntityFrameworkCore.Storage;
+
+namespace Clinic_Management.Repositories.Interfaces
 {
     public interface IUnitOfWork
     {
@@ -9,6 +11,8 @@
         IPrescriptionItemRepository PrescriptionItems { get; }
         IPrescriptionRepository Prescriptions { get; }
         IVisitRepository Visits { get; }
+
+        Task<IDbContextTransaction> BeginSerializableAsync(CancellationToken ct);
 
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }

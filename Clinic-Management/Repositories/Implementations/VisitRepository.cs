@@ -3,27 +3,41 @@ using Clinic_Management.Entities;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+using Clinic_Management.Auth;
+using Clinic_Management.DTOs.Patients;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class VisitRepository : IVisitRepository
     {
         private readonly ClinicDbContext _db;
+        private readonly ClinicalAccess _access;
 
-        public VisitRepository(ClinicDbContext db)
+        public VisitRepository(ClinicDbContext db, ClinicalAccess access)
         {
             _db = db;
+            _access = access;
+        }
+
+        public Task<List<PortalVisitDto>> GetPortalVisitsAsync(int? id, CancellationToken ct)
+        {
+            return _access.PatientPortalVisits().AsNoTracking()
+                .Where(record => id == null || record.VisitId == id)
+                .OrderByDescending(v => v.VisitDate).ThenByDescending(v => v.VisitId)
+                .Select(v => new PortalVisitDto(v.VisitId, v.VisitDate))
+                .ToListAsync(ct);
         }
 
         public async Task<List<Visit>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _db.Visits
+            return await _access.Visits()
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
 
         public async Task<Visit?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.Visits
+            return await _access.Visits()
                 .FirstOrDefaultAsync(v => v.VisitId == id, ct);
         }
 
@@ -66,7 +80,7 @@ namespace Clinic_Management.Repositories.Implementations
     DateTime? toDate,
     CancellationToken ct = default)
         {
-            var query = _db.Visits
+            var query = _access.Visits(completedHistory: true)
                 .AsNoTracking()
                 .Where(v => v.PatientId == patientId);
 

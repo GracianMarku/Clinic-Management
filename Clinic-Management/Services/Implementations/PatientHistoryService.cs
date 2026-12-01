@@ -5,6 +5,8 @@ using Clinic_Management.Services.Interfaces;
 using Clinic_Management.Entities;
 using System.Text.Json;
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Services.Implementations
 {
     public class PatientHistoryService : IPatientHistoryService
@@ -31,13 +33,13 @@ namespace Clinic_Management.Services.Implementations
             if (request.FromDate.HasValue && request.ToDate.HasValue &&
                 request.FromDate.Value.Date > request.ToDate.Value.Date)
             {
-                throw new ArgumentException(
+                throw new RequestValidationException(
                     "From date cannot be greater than to date.");
             }
 
             if (request.ToDate?.Date == DateTime.MaxValue.Date)
             {
-                throw new ArgumentException("Invalid end date.");
+                throw new RequestValidationException("Invalid end date.");
             }
 
             if (!request.IncludeVisits &&
@@ -45,11 +47,12 @@ namespace Clinic_Management.Services.Implementations
                 !request.IncludeAllergies &&
                 !request.IncludeAppointments)
             {
-                throw new ArgumentException(
+                throw new RequestValidationException(
                     "At least one history category must be selected.");
             }
 
-            // 2. Check if the patient exists
+            // Authorize and collect a consistent snapshot before calling the provider.
+            await using var transaction = await _unitOfWork.BeginSerializableAsync(ct);
 
             var patient = await _unitOfWork.Patients
                 .GetByIdAsync(patientId, ct);
@@ -80,6 +83,8 @@ namespace Clinic_Management.Services.Implementations
                 ? await _unitOfWork.Appointments.GetByPatientIdAsync(
                     patientId, request.FromDate, request.ToDate, ct)
                 : new List<Appointment>();
+
+            await transaction.CommitAsync(ct);
 
             // 4. Prepare patient data for AI
 

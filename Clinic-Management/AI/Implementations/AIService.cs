@@ -8,12 +8,16 @@ namespace Clinic_Management.AI.Implementations
 {
     public class AIService : IAIService
     {
-        private readonly ResponsesClient _client;
-        private readonly string _model;
+        private readonly AISettings _settings;
 
         public AIService(IOptions<AISettings> options)
         {
-            var settings = options.Value;
+            _settings = options.Value;
+        }
+
+        public async Task<string> GenerateResponseAsync(string prompt, CancellationToken cancellationToken = default)
+        {
+            var settings = _settings;
 
             if (string.IsNullOrWhiteSpace(settings.ApiKey))
             {
@@ -25,13 +29,8 @@ namespace Clinic_Management.AI.Implementations
                 throw new InvalidOperationException("OpenAI model is not configured.");
             }
 
-            _client = new ResponsesClient(settings.ApiKey);
-            _model = settings.Model;
-        }
-
-        public async Task<string> GenerateResponseAsync(string prompt, CancellationToken cancellationToken = default)
-        {
-            var response = await _client.CreateResponseAsync(_model, prompt, cancellationToken: cancellationToken);
+            var client = new ResponsesClient(settings.ApiKey);
+            var response = await client.CreateResponseAsync(settings.Model, prompt, cancellationToken: cancellationToken);
 
             return response.Value.GetOutputText();
         }

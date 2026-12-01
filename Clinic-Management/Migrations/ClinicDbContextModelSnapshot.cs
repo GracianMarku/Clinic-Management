@@ -61,6 +61,9 @@ namespace Clinic_Management.Migrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PatientId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -86,6 +89,10 @@ namespace Clinic_Management.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("PatientId")
+                        .IsUnique()
+                        .HasFilter("[PatientId] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -264,6 +271,12 @@ namespace Clinic_Management.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReleasedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReleasedByUserId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("VisitId")
@@ -506,6 +519,16 @@ namespace Clinic_Management.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic_Management.Entities.AppUser", b =>
+                {
+                    b.HasOne("Clinic_Management.Entities.Patient", "Patient")
+                        .WithOne()
+                        .HasForeignKey("Clinic_Management.Entities.AppUser", "PatientId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("Clinic_Management.Entities.Appointment", b =>

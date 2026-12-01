@@ -9,6 +9,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
+using System.Data;
+using Clinic_Management.Auth;
+using Clinic_Management.Data;
+using Clinic_Management.Enums;
+using Microsoft.EntityFrameworkCore;
+
 namespace Clinic_Management.Services.Implementations
 {
     public class AuthService : IAuthService
@@ -16,58 +22,62 @@ namespace Clinic_Management.Services.Implementations
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtSettings _jwtSettings;
+        private readonly ClinicDbContext _db;
 
-        public AuthService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IOptions<JwtSettings> jwtSettings)
+        public AuthService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IOptions<JwtSettings> jwtSettings, ClinicDbContext db)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtSettings.Value;
+            _db = db;
         }
 
         public async Task RegisterAsync(RegisterDto dto)
         {
-            var email = dto.Email.Trim().ToLower();
-            var role = dto.Role.Trim();
+            var role = await _roleManager.FindByNameAsync(dto.Role.Trim());
+            if (role?.Name == null || !Enum.GetNames<UserRole>().Contains(role.Name))
+                throw new KeyNotFoundException("Staff role not found.");
+            if (role.Name == nameof(UserRole.Patient))
+                throw new ForbiddenOperationException();
 
-            var existingUser = await _userManager.FindByEmailAsync(email);
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            await CreateAccountAsync(dto.FullName, dto.Email, dto.Password, role.Name);
+            await transaction.CommitAsync();
+        }
 
-            if (string.IsNullOrWhiteSpace(dto.FullName))
-            {
-                throw new ArgumentException("Full name is required");
-            }
+        public async Task<PatientAccountDto> ProvisionPatientAsync(CreatePatientAccountDto dto, CancellationToken ct)
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            var patient = await _db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.PatientId == dto.PatientId, ct);
+            if (patient == null) throw new KeyNotFoundException("Patient not found.");
+            if (!await _db.Visits.AnyAsync(v => v.PatientId == patient.PatientId && v.Status == VisitStatus.Completed, ct))
+                throw new RequestConflictException("A completed visit is required to provision a patient account.");
+            if (await _db.Users.AnyAsync(u => u.PatientId == patient.PatientId, ct))
+                throw new RequestConflictException("This patient already has an account.");
 
-            if (existingUser != null)
-            {
-                throw new InvalidOperationException("A user with this email already exists");
-            }
+            var user = await CreateAccountAsync($"{patient.FirstName} {patient.LastName}", dto.Email, dto.Password,
+                nameof(UserRole.Patient), patient.PatientId);
+            await transaction.CommitAsync(ct);
+            return new PatientAccountDto(user.Id, patient.PatientId, user.Email!);
+        }
 
-            if (!await _roleManager.RoleExistsAsync(role))
-            {
-                throw new KeyNotFoundException($"Role '{role}' does not exist");
-            }
+        private async Task<AppUser> CreateAccountAsync(string fullName, string email, string password, string role, int? patientId = null)
+        {
+            email = email.Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(fullName)) throw new RequestValidationException("Full name is required.");
+            if (await _userManager.FindByEmailAsync(email) != null)
+                throw new RequestConflictException("A user with this email already exists.");
 
-            var user = new AppUser
-            {
-                FullName = dto.FullName.Trim(),
-                Email = email,
-                UserName = email
-            };
+            var user = new AppUser { FullName = fullName.Trim(), Email = email, UserName = email, PatientId = patientId };
+            EnsureIdentitySuccess(await _userManager.CreateAsync(user, password));
+            EnsureIdentitySuccess(await _userManager.AddToRoleAsync(user, role));
+            return user;
+        }
 
-            var result = await _userManager.CreateAsync(user, dto.Password);
-
-            if(!result.Succeeded)
-            {
-                var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
-                throw new ArgumentException(errors);
-            }
-
-            var roleResult = await _userManager.AddToRoleAsync(user, role);
-
-            if(!roleResult.Succeeded)
-            {
-                var errors = string.Join(" | ", roleResult.Errors.Select(e => e.Description));
-                throw new ArgumentException(errors);
-            }
+        private static void EnsureIdentitySuccess(IdentityResult result)
+        {
+            if (!result.Succeeded)
+                throw new RequestValidationException(string.Join(" | ", result.Errors.Select(error => error.Description)));
         }
 
         public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
@@ -89,7 +99,9 @@ namespace Clinic_Management.Services.Implementations
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? string.Empty;
+            var role = roles.Count == 1 ? roles[0] : null;
+            if (role == null || string.IsNullOrEmpty(user.SecurityStamp) || !CurrentAccount.HasValidRole(user, roles, role))
+                throw new UnauthorizedAccessException("Invalid account.");
 
             var token = await GenerateJwtTokenAsync(user, roles);
             var expiresAt = DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes);
@@ -114,10 +126,17 @@ namespace Clinic_Management.Services.Implementations
                 new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Name, user.UserName ?? string.Empty)
+                new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
+                new Claim(CurrentAccount.SecurityStampClaim, CurrentAccount.AccountVersion(user.SecurityStamp!))
             };
 
-            claims.AddRange(userClaims);
+            claims.AddRange(userClaims.Where(claim =>
+            {
+                var type = JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.TryGetValue(claim.Type, out var mapped)
+                    ? mapped : claim.Type;
+                return type != ClaimTypes.Role && type != ClaimTypes.NameIdentifier &&
+                    type != ClaimTypes.Name && type != JwtRegisteredClaimNames.Sub && type != CurrentAccount.SecurityStampClaim;
+            }));
 
             foreach(var role in roles)
             {

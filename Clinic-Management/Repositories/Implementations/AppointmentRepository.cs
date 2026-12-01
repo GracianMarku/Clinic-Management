@@ -4,27 +4,31 @@ using Clinic_Management.Enums;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class AppointmentRepository : IAppointmentRepository
     {
         private readonly ClinicDbContext _db;
+        private readonly ClinicalAccess _access;
 
-        public AppointmentRepository(ClinicDbContext db)
+        public AppointmentRepository(ClinicDbContext db, ClinicalAccess access)
         {
             _db = db;
+            _access = access;
         }
 
         public async Task<List<Appointment>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _db.Appointments
+            return await _access.Appointments()
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
 
         public async Task<Appointment?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.Appointments
+            return await _access.Appointments()
                 .FirstOrDefaultAsync(a => a.AppointmentId == id, ct);
         }
 
@@ -103,7 +107,7 @@ namespace Clinic_Management.Repositories.Implementations
     DateTime? toDate,
     CancellationToken ct = default)
         {
-            var query = _db.Appointments
+            var query = _access.Appointments()
                 .AsNoTracking()
                 .Where(a => a.PatientId == patientId);
 

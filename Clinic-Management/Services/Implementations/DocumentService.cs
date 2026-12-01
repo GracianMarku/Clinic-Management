@@ -6,19 +6,23 @@ using Clinic_Management.Services.Interfaces;
 using Clinic_Management.Storage.Interfaces;
 
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Services.Implementations
 {
     public class DocumentService : IDocumentService
     {
         private readonly IUnitOfWork _uow;
         private readonly IMapper _mapper;
+        private readonly ClinicalAccess _access;
         private readonly IFileStorageService _fileStorage;
         private readonly ILogger<DocumentService> _logger;
 
-        public DocumentService(IUnitOfWork uow, IMapper mapper, IFileStorageService fileStorage, ILogger<DocumentService> logger)
+        public DocumentService(IUnitOfWork uow, IMapper mapper, IFileStorageService fileStorage, ILogger<DocumentService> logger, ClinicalAccess access)
         {
             _uow = uow;
             _mapper = mapper;
+            _access = access;
             _fileStorage = fileStorage;
             _logger = logger;
         }   
@@ -43,6 +47,9 @@ namespace Clinic_Management.Services.Implementations
 
         public async Task<ReadDocumentDto> CreateAsync(CreateDocumentDto dto,  CancellationToken ct = default)
         {
+            await using var transaction = await _uow.BeginSerializableAsync(ct);
+            if (_access.IsReceptionist && dto.VisitId.HasValue)
+                throw new ForbiddenOperationException();
             var patient = await _uow.Patients.GetByIdAsync(
        dto.PatientId, ct);
 
@@ -65,14 +72,14 @@ namespace Clinic_Management.Services.Implementations
 
                 if (visit.PatientId != dto.PatientId)
                 {
-                    throw new ArgumentException(
+                    throw new RequestValidationException(
                         "The selected visit does not belong to this patient.");
                 }
             }
 
             if (!Enum.IsDefined(dto.Type))
             {
-                throw new ArgumentException("Invalid document type.");
+                throw new RequestValidationException("Invalid document type.");
             }
 
             var contentType = await ValidateFileAsync(dto.File, ct);
@@ -99,6 +106,7 @@ namespace Clinic_Management.Services.Implementations
             {
                 await _uow.Documents.CreateAsync(document, ct);
                 await _uow.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
             }
             catch
             {
@@ -114,6 +122,7 @@ namespace Clinic_Management.Services.Implementations
 
         public async Task<ReadDocumentDto> UpdateAsync(int id, UpdateDocumentDto dto, CancellationToken ct = default)
         {
+            await using var transaction = await _uow.BeginSerializableAsync(ct);
             var document = await _uow.Documents.GetByIdAsync(id, ct);
 
             if(document == null)
@@ -141,14 +150,14 @@ namespace Clinic_Management.Services.Implementations
 
                 if (visit.PatientId != dto.PatientId)
                 {
-                    throw new ArgumentException(
+                    throw new RequestValidationException(
                         "The selected visit does not belong to this patient");
                 }
             }
 
             if (!Enum.IsDefined(dto.Type))
             {
-                throw new ArgumentException("Invalid document type.");
+                throw new RequestValidationException("Invalid document type.");
             }
 
             _mapper.Map(dto, document);
@@ -158,6 +167,7 @@ namespace Clinic_Management.Services.Implementations
             _uow.Documents.Update(document);
 
             await _uow.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
 
             return _mapper.Map<ReadDocumentDto>(document);
         }
@@ -230,12 +240,12 @@ namespace Clinic_Management.Services.Implementations
         {
             if (file == null || file.Length == 0)
             {
-                throw new ArgumentException("A file is required.");
+                throw new RequestValidationException("A file is required.");
             }
 
             if (file.Length > MaxFileSize)
             {
-                throw new ArgumentException(
+                throw new RequestValidationException(
                     "File size cannot exceed 10 MB.");
             }
 
@@ -244,7 +254,7 @@ namespace Clinic_Management.Services.Implementations
 
             if (!AllowedFileTypes.TryGetValue(extension, out var contentType))
             {
-                throw new ArgumentException("Unsupported file type.");
+                throw new RequestValidationException("Unsupported file type.");
             }
 
             await using var stream = file.OpenReadStream();
@@ -273,7 +283,7 @@ namespace Clinic_Management.Services.Implementations
 
             if (!isValid)
             {
-                throw new ArgumentException(
+                throw new RequestValidationException(
                     "File content does not match the selected file type.");
             }
 

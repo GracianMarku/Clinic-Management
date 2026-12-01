@@ -8,8 +8,14 @@ namespace Clinic_Management.Mapping
     {
         public PatientAllergyProfile()
         {
-            CreateMap<CreateAllergyDto, PatientAllergy>();
-            CreateMap<UpdateAllergyDto, PatientAllergy>();
+            CreateMap<CreateAllergyDto, PatientAllergy>()
+                .ForMember(a => a.Reaction, opt => opt.NullSubstitute(string.Empty))
+                .ForMember(a => a.Severity, opt => opt.NullSubstitute(string.Empty))
+                .ForMember(a => a.Notes, opt => opt.NullSubstitute(string.Empty));
+            CreateMap<UpdateAllergyDto, PatientAllergy>()
+                .ForMember(a => a.Reaction, opt => opt.NullSubstitute(string.Empty))
+                .ForMember(a => a.Severity, opt => opt.NullSubstitute(string.Empty))
+                .ForMember(a => a.Notes, opt => opt.NullSubstitute(string.Empty));
             CreateMap<PatientAllergy, ReadAllergyDto>();  
         }
     }

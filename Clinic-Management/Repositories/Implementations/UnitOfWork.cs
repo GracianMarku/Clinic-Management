@@ -1,6 +1,10 @@
 ﻿using Clinic_Management.Data;
 using Clinic_Management.Repositories.Interfaces;
 
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class UnitOfWork : IUnitOfWork
@@ -34,6 +38,9 @@ namespace Clinic_Management.Repositories.Implementations
             Prescriptions = prescriptions;
             Visits = visits;
         }
+
+        public Task<IDbContextTransaction> BeginSerializableAsync(CancellationToken ct) =>
+            _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
 
         public async Task<int> SaveChangesAsync(CancellationToken ct = default)
         {

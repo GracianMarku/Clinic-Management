@@ -1,11 +1,14 @@
 ﻿using Clinic_Management.DTOs.PatientAllergy;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Client;
 
 namespace Clinic_Management.Controllers
 {
     [ApiController]
+    [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
     [Route("api/[controller]")]
     public class PatientAllergyController : ControllerBase
     {

@@ -1,5 +1,7 @@
 ﻿using Clinic_Management.DTOs.Appointment;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
@@ -16,6 +18,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = AuthorizationPolicies.Staff)]
         public async Task<IActionResult> GetAll(CancellationToken ct)
         {
             var appointments = await _appointmentService.GetAllAsync(ct);
@@ -23,6 +26,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthorizationPolicies.Staff)]
         public async Task<IActionResult> GetById(int id, CancellationToken ct)
         {
             var appointment = await _appointmentService.GetByIdAsync(id, ct);
@@ -30,6 +34,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
         public async Task<IActionResult> Create([FromBody] CreateAppointmentDto dto, CancellationToken ct)
         {
             var created = await _appointmentService.CreateAsync(dto, ct);
@@ -37,13 +42,22 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAppointmentDto dto, CancellationToken ct)
         {
             var updated = await _appointmentService.UpdateAsync(id, dto, ct);
             return Ok(updated);
         }
 
+        [HttpPost("{id:int}/cancel")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        public async Task<ActionResult<ReadAppointmentDto>> Cancel(int id, CancellationToken ct)
+        {
+            return Ok(await _appointmentService.CancelAsync(id, ct));
+        }
+
         [HttpDelete]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
             await _appointmentService.DeleteAsync(id, ct);

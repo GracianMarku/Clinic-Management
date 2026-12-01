@@ -1,3 +1,6 @@
+**/clinic-api.env
+**/clinic-sql.env
+**/uploads/
 **/.classpath
 **/.dockerignore
 **/.env

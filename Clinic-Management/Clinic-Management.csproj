@@ -7,6 +7,7 @@
     <RootNamespace>Clinic_Management</RootNamespace>
     <UserSecretsId>3511d80a-ced7-4e84-b07d-75846b55127f</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AuthorizationChecks" />
     <Folder Include="Migrations\" />
     <Folder Include="Auth\" />
   </ItemGroup>

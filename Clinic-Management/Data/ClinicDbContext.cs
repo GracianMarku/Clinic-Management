@@ -21,6 +21,17 @@ namespace Clinic_Management.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<AppUser>()
+                .HasOne(user => user.Patient)
+                .WithOne()
+                .HasForeignKey<AppUser>(user => user.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<AppUser>()
+                .HasIndex(user => user.PatientId)
+                .IsUnique()
+                .HasFilter("[PatientId] IS NOT NULL");
+
             // Patient -> Appointments
             modelBuilder.Entity<Appointment>()
                 .HasOne(a => a.Patient)
