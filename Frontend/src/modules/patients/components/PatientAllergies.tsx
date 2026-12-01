@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import type { PatientAllergy } from "../sdk/patientAllergiesTypes";
 import PatientAllergySeverity from "./PatientAllergySeverity";
 
 export default function PatientAllergies({ patientId }: { patientId: number }) {
+  const can = usePermissions();
   const { t } = useTranslation("patients");
   const allergies = usePatientAllergies(patientId);
   const [form, setForm] = useState<{ id?: number } | null>(null);
@@ -19,7 +21,7 @@ export default function PatientAllergies({ patientId }: { patientId: number }) {
     <section aria-labelledby="patient-allergies-heading" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <h2 id="patient-allergies-heading" className="text-base font-semibold text-slate-900">{t("details.allergies")}</h2>
-        <Button size="lg" onClick={() => setForm({})}><Plus aria-hidden="true" />{t("allergies.add")}</Button>
+        {can("allergies.create") && <Button size="lg" onClick={() => setForm({})}><Plus aria-hidden="true" />{t("allergies.add")}</Button>}
       </div>
       {allergies.isPending ? <p role="status" className="p-5 text-sm text-slate-500">{t("allergies.loading")}</p>
         : allergies.isError ? (
@@ -49,10 +51,10 @@ export default function PatientAllergies({ patientId }: { patientId: number }) {
                       <td className="px-5 py-4 whitespace-pre-wrap text-slate-600 wrap-anywhere">{allergy.notes?.trim() || t("notProvided")}</td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="icon-lg" onClick={() => setForm({ id: allergy.patientAllergyId })}
-                            aria-label={t("actions.editFor", { name: allergy.allergen })} title={t("allergies.edit")}><Pencil aria-hidden="true" /></Button>
-                          <Button variant="ghost" size="icon-lg" onClick={() => setDeleting(allergy)}
-                            aria-label={t("actions.deleteFor", { name: allergy.allergen })} title={t("allergies.delete")}><Trash2 aria-hidden="true" /></Button>
+                          {can("allergies.update") && <Button variant="ghost" size="icon-lg" onClick={() => setForm({ id: allergy.patientAllergyId })}
+                            aria-label={t("actions.editFor", { name: allergy.allergen })} title={t("allergies.edit")}><Pencil aria-hidden="true" /></Button>}
+                          {can("allergies.delete") && <Button variant="ghost" size="icon-lg" onClick={() => setDeleting(allergy)}
+                            aria-label={t("actions.deleteFor", { name: allergy.allergen })} title={t("allergies.delete")}><Trash2 aria-hidden="true" /></Button>}
                         </div>
                       </td>
                     </tr>

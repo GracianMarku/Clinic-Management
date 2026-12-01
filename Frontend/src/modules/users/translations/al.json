@@ -25,6 +25,7 @@
     "actions": "Veprimet"
   },
   "roles": {
+    "Patient": "Pacient",
     "Admin": "Administrator",
     "Doctor": "Mjek",
     "Receptionist": "Recepsionist"

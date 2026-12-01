@@ -11,6 +11,7 @@
     "prescriptions": "Prescriptions",
     "documents": "Documents",
     "users": "Users",
+    "uploadDocument": "Upload document",
     "settings": "Settings"
   },
   "sidebar": {
@@ -28,5 +29,35 @@
     "role": "Administrator",
     "initials": "CA"
   },
-  "skipToContent": "Skip to content"
+  "skipToContent": "Skip to content",
+  "roles": {
+    "Admin": "Administrator",
+    "Doctor": "Doctor",
+    "Receptionist": "Receptionist",
+    "Patient": "Patient"
+  },
+  "portal": {
+    "title": "Patient portal",
+    "visits": "Completed visits",
+    "prescriptions": "Released prescriptions",
+    "back": "Back to list",
+    "loading": "Loading records\u2026",
+    "details": "View details",
+    "completed": "Completed visit",
+    "released": "Released on {{date}}",
+    "notFound": "This record is unavailable.",
+    "forbidden": "You do not have access to these records.",
+    "error": "Could not load records.",
+    "retry": "Try again",
+    "unavailable": "Date unavailable",
+    "noItems": "No medication items are listed.",
+    "dose": "Dose",
+    "frequency": "Frequency",
+    "duration": "Duration",
+    "instructions": "Instructions",
+    "empty": {
+      "visits": "No completed visits are available.",
+      "prescriptions": "No released prescriptions are available."
+    }
+  }
 }

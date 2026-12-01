@@ -13,12 +13,15 @@ export interface CreateDocumentDto extends UpdateDocumentDto {
   file: File;
 }
 
-export interface DocumentMetadata {
+export interface DocumentUploadReceipt {
   documentId: number;
+  uploadedAt: string;
+}
+
+export interface DocumentMetadata extends DocumentUploadReceipt {
   patientId: number;
   patientFullName: string;
   visitId: number | null;
-  uploadedAt: string;
   type: string | number;
   description: string | null;
   fileName: string;

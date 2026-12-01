@@ -1,3 +1,5 @@
+import type { Role } from "@/modules/auth/permissions";
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -8,13 +10,14 @@ import { useUsers } from "../hooks/useUsers";
 import CreateUserPopup from "../popups/CreateUserPopup";
 import DeleteUserPopup from "../popups/DeleteUserPopup";
 import EditUserPopup from "../popups/EditUserPopup";
-import type { User, UserRole } from "../sdk/usersTypes";
+import type { User } from "../sdk/usersTypes";
 
 export default function UsersPage() {
+  const can = usePermissions();
   const { t } = useTranslation("users");
   const usersQuery = useUsers();
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState<UserRole | "">("");
+  const [role, setRole] = useState<Role | "">("");
   const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const [popup, setPopup] = useState<{ kind: "edit" | "delete"; user: User } | null>(null);
   const [notice, setNotice] = useState<"success.updated" | "success.deleted" | null>(null);
@@ -36,10 +39,10 @@ export default function UsersPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
           <p className="mt-2 text-sm text-slate-500">{t("subtitle")}</p>
         </div>
-        <Button size="lg" onClick={() => { setNotice(null); setIsCreateUserOpen(true); }}>
+        {can("users.create") && <Button size="lg" onClick={() => { setNotice(null); setIsCreateUserOpen(true); }}>
           <Plus aria-hidden="true" />
           {t("actions.add")}
-        </Button>
+        </Button>}
       </div>
 
       {notice && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">{t(notice)}</p>}

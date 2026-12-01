@@ -35,6 +35,7 @@
     "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
   },
   "references": {
+    "appointmentRestricted": "Detajet e terminit t\u00eb lidhur nuk jan\u00eb t\u00eb disponueshme.",
     "noMatchingPatients": "Nuk u gjet asnjë pacient",
     "doctorsLoading": "Po ngarkohet lista e mjekëve...", "doctorsError": "Lista e mjekëve nuk mund të ngarkohej.", "doctorsEmpty": "Nuk u gjet asnjë mjek", "doctorUnavailable": "Mjeku nuk është i disponueshëm"
   },

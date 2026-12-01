@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAppointments } from "../../appointments/sdk/appointmentsApi";
@@ -8,7 +9,7 @@ import { completedVisitsToday, dashboardSchedule, recentlyRegisteredPatients } f
 
 type Result<Data> = { status: "loading" | "error" } | { status: "ready"; data: Data };
 
-function useDashboardRequest<Data>(load: (signal: AbortSignal) => Promise<Data>) {
+function useDashboardRequest<Data>(load: ((signal: AbortSignal) => Promise<Data>) | undefined) {
   const [result, setResult] = useState<Result<Data>>({ status: "loading" });
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => {
@@ -16,6 +17,7 @@ function useDashboardRequest<Data>(load: (signal: AbortSignal) => Promise<Data>)
     setVersion((previous) => previous + 1);
   }, []);
   useEffect(() => {
+    if (!load) return;
     const request = new AbortController();
     void load(request.signal).then(
       (data) => { if (!request.signal.aborted) setResult({ status: "ready", data }); },
@@ -31,9 +33,10 @@ async function loadVisits(signal: AbortSignal) {
 }
 
 export function useDashboard() {
+  const can = usePermissions();
   const patients = useQuery({ queryKey: patientsQueryKey, queryFn: ({ signal }) => getPatients(signal) });
   const appointments = useDashboardRequest(getAppointments);
-  const visits = useDashboardRequest(loadVisits);
+  const visits = useDashboardRequest(can("visits.read") ? loadVisits : undefined);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const update = () => setNow(new Date());

@@ -21,13 +21,6 @@ export interface CreateVisitDto {
 export type UpdateVisitDto = CreateVisitDto;
 export interface Visit extends CreateVisitDto { visitId: number }
 
-export interface VisitPrescription {
-  prescriptionId: number;
-  visitId: number;
-  date: string;
-  notes: string | null;
-}
-
 export interface VisitDocument {
   documentId: number;
   visitId: number;

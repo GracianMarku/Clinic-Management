@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿import { usePermissions } from "@/modules/auth/hooks/usePermissions";
+import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -9,11 +10,13 @@ import { appointmentErrorKey } from "../sdk/appointmentsApi";
 import { useAppointments } from "../hooks/useAppointments";
 import AppointmentPopupFrame from "./AppointmentPopupFrame";
 
-export default function AppointmentDetailsPopup({ appointmentId, onClose, onEdit, onDelete }: {
+export default function AppointmentDetailsPopup({ appointmentId, onClose, onEdit, onDelete, onCancel }: {
   appointmentId: number; onClose: () => void;
   onEdit: (appointment: Appointment) => void;
   onDelete: (appointment: Appointment) => void;
+  onCancel: (appointment: Appointment) => void;
 }) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("appointments");
   const { patients, getAppointment, doctorsQuery } = useAppointments();
   const doctorFallback = t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable");
@@ -42,10 +45,10 @@ export default function AppointmentDetailsPopup({ appointmentId, onClose, onEdit
       <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{t(error)}</p>{validId && <Button variant="outline" onClick={() => { setError(null); setLoading(true); setAttempt((value) => value + 1); }}>{t("actions.retry")}</Button>}</div> : appointment && <>
       <p className="mb-5 text-xs text-slate-500">{t("fields.id")}: {appointment.appointmentId}</p>
       <dl className="grid gap-5 sm:grid-cols-2">
-        {[{ field: "patient", value: patientName(appointment.patientId, patients) }, { field: "doctor", value: doctorName(appointment, doctorsQuery.data) ?? doctorFallback }, { field: "startTime", value: dateTimes.format(appointmentDate(appointment.startTime)) }, { field: "endTime", value: dateTimes.format(appointmentDate(appointment.endTime)) }, { field: "reason", value: appointment.reason }, { field: "notes", value: appointment.notes }].map(({ field, value }) => <div key={field} className={field === "reason" || field === "notes" ? "min-w-0 sm:col-span-2" : "min-w-0"}><dt className="text-xs text-slate-500">{t(`fields.${field}`)}</dt><dd className="mt-1.5 text-sm break-words whitespace-pre-wrap text-slate-800">{value || t("details.notProvided")}</dd></div>)}
+        {[{ field: "patient", value: patientName(appointment.patientId, patients) }, { field: "doctor", value: doctorName(appointment, doctorsQuery.data) ?? doctorFallback }, { field: "startTime", value: dateTimes.format(appointmentDate(appointment.startTime)) }, { field: "endTime", value: dateTimes.format(appointmentDate(appointment.endTime)) }, { field: "reason", value: appointment.reason }, { field: "notes", value: appointment.notes }].filter(({ field }) => (field !== "notes" && field !== "reason") || (can("appointments.notes.read") && (can("clinical.manageAny") || patients.some(({ patientId }) => patientId === appointment.patientId)))).map(({ field, value }) => <div key={field} className={field === "reason" || field === "notes" ? "min-w-0 sm:col-span-2" : "min-w-0"}><dt className="text-xs text-slate-500">{t(`fields.${field}`)}</dt><dd className="mt-1.5 text-sm break-words whitespace-pre-wrap text-slate-800">{value || t("details.notProvided")}</dd></div>)}
         <div><dt className="mb-2 text-xs text-slate-500">{t("fields.status")}</dt><dd><AppointmentStatusBadge status={appointment.status} /></dd></div>
       </dl>
-      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button variant="outline" size="lg" onClick={onClose}>{t("actions.close")}</Button><Button variant="outline" size="lg" onClick={() => onDelete(appointment)}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button><Button size="lg" onClick={() => onEdit(appointment)}><Pencil aria-hidden="true" />{t("actions.edit")}</Button></div>
+      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button variant="outline" size="lg" onClick={onClose}>{t("actions.close")}</Button>{can("appointments.cancel") && (appointment.status === "Scheduled" || appointment.status === "CheckedIn") && <Button variant="outline" size="lg" onClick={() => onCancel(appointment)}>{t("cancellation.action")}</Button>}{can("appointments.delete") && <Button variant="outline" size="lg" onClick={() => onDelete(appointment)}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}{can("appointments.update") && <Button size="lg" onClick={() => onEdit(appointment)}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}</div>
     </>}
   </AppointmentPopupFrame>;
 }

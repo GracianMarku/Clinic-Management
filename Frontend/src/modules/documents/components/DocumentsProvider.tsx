@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
@@ -7,13 +8,14 @@ import * as api from "../sdk/documentsApi";
 import type { UpdateDocumentDto } from "../sdk/documentsTypes";
 
 function DocumentsState() {
+  const can = usePermissions();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
   const refreshList = () => queryClient.invalidateQueries({ queryKey: documentsQueryKey });
   const upload = useMutation({
     mutationFn: api.uploadDocument,
     onSuccess: async () => {
-      await refreshList();
+      if (can("documents.read")) await refreshList();
       setNotice("feedback.uploaded");
     },
   });

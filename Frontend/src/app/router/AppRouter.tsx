@@ -1,6 +1,11 @@
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import RequirePermission from "./RequirePermission";
+const PatientPortalLayout = lazy(() => import("../../modules/portal/components/PatientPortalLayout"));
+const PortalVisitsPage = lazy(() => import("../../modules/portal/pages/PortalVisitsPage"));
+const PortalPrescriptionsPage = lazy(() => import("../../modules/portal/pages/PortalPrescriptionsPage"));
+const DocumentsUploadPage = lazy(() => import("../../modules/documents/pages/DocumentsUploadPage"));
 const LoginPage = lazy(() => import("../../modules/auth/pages/LoginPage"));
 const MainLayout = lazy(() => import("../../components/layout/MainLayout"));
 const DashboardPage = lazy(() => import("../../modules/dashboard/pages/DashboardPage"));
@@ -46,31 +51,63 @@ export default function AppRouter() {
         </Route>
         <Route path="/login" element={<LoginPage />} />
 
-        <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/appointments" element={<AppointmentsProvider />}>
-            <Route index element={<AppointmentsPage />} />
+        <Route element={<RequirePermission permission="dashboard.access" />}>
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route element={<RequirePermission permission="appointments.access" />}>
+              <Route path="/appointments" element={<AppointmentsProvider />}>
+                <Route index element={<AppointmentsPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="visits.access" />}>
+              <Route path="/visits" element={<VisitsProvider />}>
+                <Route index element={<VisitsPage />} />
+                <Route path=":id" element={<VisitDetailsPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="prescriptions.access" />}>
+              <Route path="/prescriptions" element={<PrescriptionsProvider />}>
+                <Route index element={<PrescriptionsPage />} />
+                <Route path=":id" element={<PrescriptionDetailsPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="documents.access" />}>
+              <Route path="/documents" element={<DocumentsProvider />}>
+                <Route index element={<DocumentsPage />} />
+                <Route path=":id" element={<DocumentDetailsPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="documents.upload" />}>
+              <Route path="/documents/upload" element={<DocumentsProvider />}>
+                <Route index element={<DocumentsUploadPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="patients.access" />}>
+              <Route path="/patients" element={<PatientsProvider />}>
+                <Route index element={<PatientsPage />} />
+                <Route path=":id" element={<PatientDetailsPage />} />
+              </Route>
+            </Route>
+            <Route element={<RequirePermission permission="users.access" />}>
+              <Route path="/users" element={<UsersPage />} />
+            </Route>
           </Route>
-          <Route path="/visits" element={<VisitsProvider />}>
-            <Route index element={<VisitsPage />} />
-            <Route path=":id" element={<VisitDetailsPage />} />
-          </Route>
-          <Route path="/prescriptions" element={<PrescriptionsProvider />}>
-            <Route index element={<PrescriptionsPage />} />
-            <Route path=":id" element={<PrescriptionDetailsPage />} />
-          </Route>
-          <Route path="/documents" element={<DocumentsProvider />}>
-            <Route index element={<DocumentsPage />} />
-            <Route path=":id" element={<DocumentDetailsPage />} />
-          </Route>
-          <Route path="/patients" element={<PatientsProvider />}>
-            <Route index element={<PatientsPage />} />
-            <Route path=":id" element={<PatientDetailsPage />} />
-          </Route>
-
-          <Route path="/users" element={<UsersPage />} />
         </Route>
 
+        <Route element={<RequirePermission permission="portal.access" />}>
+          <Route path="/portal" element={<PatientPortalLayout />}>
+            <Route index element={<Navigate to="visits" replace />} />
+            <Route element={<RequirePermission permission="portal.visits.read" />}>
+              <Route path="visits" element={<PortalVisitsPage />} />
+              <Route path="visits/:id" element={<PortalVisitsPage />} />
+            </Route>
+            <Route element={<RequirePermission permission="portal.prescriptions.read" />}>
+              <Route path="prescriptions" element={<PortalPrescriptionsPage />} />
+              <Route path="prescriptions/:id" element={<PortalPrescriptionsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/portal/visits" replace />} />
+          </Route>
+        </Route>
       </Routes>
       </Suspense>
     </BrowserRouter>

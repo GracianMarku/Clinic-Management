@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ interface Props {
 const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", status: AppointmentStatus.Scheduled, reason: "", notes: "" };
 
 export default function AppointmentForm({ initialValues, onSave, onCancel, onSavingChange }: Props) {
+  const can = usePermissions();
   const { t } = useTranslation("appointments");
   const id = useId();
   const { patients, patientsLoading, patientsError, refreshPatients, doctorsQuery } = useAppointments();
@@ -72,7 +74,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
     {!patientsLoading && !patientsError && !patients.length && <p role="status" className="text-sm text-slate-500">{t("references.empty")}</p>}
     {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
     <fieldset disabled={saving} className="space-y-5">
-    <div className="grid gap-4 sm:grid-cols-2">{fields.map((field) => {
+    <div className="grid gap-4 sm:grid-cols-2">{fields.filter((field) => (field !== "reason" && field !== "notes") || can("appointments.notes.write")).map((field) => {
       const fieldId = `${id}-${field}`;
       const shared = {
         id: fieldId, name: field, value: values[field], required: required.includes(field),

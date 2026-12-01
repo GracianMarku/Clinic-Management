@@ -18,6 +18,10 @@ export async function updateAppointment(id: number, dto: UpdateAppointmentDto): 
   return (await apiClient.put<Appointment>(`/api/Appointment/${id}`, dto)).data;
 }
 
+export async function cancelAppointment(id: number): Promise<Appointment> {
+  return (await apiClient.post<Appointment>(`/api/Appointment/${id}/cancel`)).data;
+}
+
 export async function deleteAppointment(id: number): Promise<void> {
   // The controller has [HttpDelete] with no route template: id binds from the query.
   await apiClient.delete<void>("/api/Appointment", { params: { id } });

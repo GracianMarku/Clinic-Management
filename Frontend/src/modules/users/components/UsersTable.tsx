@@ -1,13 +1,13 @@
 import { Pencil, SearchX, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { UserRole, type User } from "../sdk/usersTypes";
+import type { User } from "../sdk/usersTypes";
 
 const columns = ["fullName", "email", "role", "actions"] as const;
 const roleStyles = new Map<string, string>([
-  [UserRole.Admin, "border-amber-100 bg-amber-50 text-amber-800"],
-  [UserRole.Doctor, "border-teal-100 bg-teal-50 text-teal-800"],
-  [UserRole.Receptionist, "border-blue-100 bg-blue-50 text-blue-800"],
+  ["Admin", "border-amber-100 bg-amber-50 text-amber-800"],
+  ["Doctor", "border-teal-100 bg-teal-50 text-teal-800"],
+  ["Receptionist", "border-blue-100 bg-blue-50 text-blue-800"],
 ]);
 const defaultRoleStyle = "border-slate-200 bg-slate-100 text-slate-700";
 

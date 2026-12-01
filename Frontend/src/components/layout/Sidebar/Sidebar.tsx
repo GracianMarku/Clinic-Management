@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { Dialog } from "@base-ui/react/dialog";
 import { HeartPulse, LogOut, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ const inactiveItemClassName = "text-slate-600 hover:bg-slate-100 hover:text-slat
 
 function SidebarContent({ onNavigate, onLogout }: { onNavigate?: () => void; onLogout: () => void }) {
   const { t } = useTranslation("layout");
+  const can = usePermissions();
   return (
     <>
       <div className="flex h-20 shrink-0 items-center gap-3 border-b border-slate-100 px-6">
@@ -29,7 +31,7 @@ function SidebarContent({ onNavigate, onLogout }: { onNavigate?: () => void; onL
       </div>
       <nav aria-label={t("sidebar.navigationLabel")} className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
         <p className="mb-3 px-3 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{t("sidebar.workspace")}</p>
-        {sidebarItems.map(({ path, labelKey, icon: Icon }) => (
+        {sidebarItems.filter(({ permission, hideWith }) => can(permission) && (!hideWith || !can(hideWith))).map(({ path, labelKey, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}

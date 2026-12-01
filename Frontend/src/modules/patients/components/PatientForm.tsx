@@ -1,4 +1,5 @@
-﻿import { useId, useRef, useState, type FormEvent } from "react";
+﻿import { usePermissions } from "@/modules/auth/hooks/usePermissions";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { localDateString, validatePatient, type PatientFormErrors } from "../patientUtils";
@@ -16,6 +17,7 @@ interface Props {
 const blankPatient: PatientFormValues = { firstName: "", lastName: "", dateOfBirth: "", gender: "", phone: "", address: "", notes: "" };
 
 export default function PatientForm({ mode, initialValues, onSave, onCancel, onSavingChange }: Props) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("patients");
   const id = useId();
   const [values, setValues] = useState<PatientFormValues>(() => initialValues ? { ...initialValues } : { ...blankPatient });
@@ -71,7 +73,7 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
       {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
       <fieldset disabled={saving} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((field) => {
+        {fields.filter((field) => field !== "notes" || can("patients.notes.write")).map((field) => {
           const fieldId = `${id}-${field}`;
           if (field === "registrationDate") {
             return mode === "create" ? (

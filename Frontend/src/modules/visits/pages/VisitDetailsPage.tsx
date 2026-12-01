@@ -1,3 +1,4 @@
+import { useCanManageClinicalRecord } from "@/modules/auth/hooks/usePermissions";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,6 +58,7 @@ function RelatedRecords({ id }: { id: number }) {
           <p className="font-medium">{t("details.prescriptionId", { id: item.prescriptionId })}</p>
           <p className="text-xs text-slate-500"><time dateTime={item.date}>{date(item.date)}</time></p>
           {item.notes && <p className="wrap-anywhere whitespace-pre-wrap text-slate-700">{item.notes}</p>}
+          <p className="text-xs text-slate-500">{t(item.releasedAt ? "prescriptions:release.released" : "prescriptions:release.unreleased")}</p>
         </li>)}
       </ul> : <p className="text-sm text-slate-500">{t("details.noPrescriptions")}</p>)}
     </DetailsSection>
@@ -75,6 +77,7 @@ function RelatedRecords({ id }: { id: number }) {
 
 function VisitDetails({ id }: { id: number }) {
   const { t, i18n } = useTranslation("visits");
+  const canManage = useCanManageClinicalRecord();
   const { patients, doctorsQuery, notice } = useVisits();
   const navigate = useNavigate();
   const load = useCallback((signal: AbortSignal) => getVisit(id, signal), [id]);
@@ -90,8 +93,8 @@ function VisitDetails({ id }: { id: number }) {
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("details.title", { id })}</h1><p className="mt-1 text-sm text-slate-500">{t("details.description")}</p></div>
       {visit && <div className="flex flex-wrap gap-2">
-        <Button size="lg" variant="outline" onClick={() => setDialog("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>
-        <Button size="lg" variant="destructive" onClick={() => setDialog("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>
+        {canManage("visits.update", visit.doctorId) && <Button size="lg" variant="outline" onClick={() => setDialog("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
+        {canManage("visits.delete", visit.doctorId) && <Button size="lg" variant="destructive" onClick={() => setDialog("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
       </div>}
     </div>
     {notice === "feedback.updated" && savedVisit && <p role="status" className="text-sm font-medium text-teal-800">{t(notice)}</p>}
@@ -107,7 +110,7 @@ function VisitDetails({ id }: { id: number }) {
           </dl>
         </DetailsSection>
         <DetailsSection title={t("sections.appointment")}>
-          {visit.appointmentId === null ? <p className="text-sm text-slate-500">{t("details.noAppointment")}</p> : <VisitAppointment key={visit.appointmentId} id={visit.appointmentId} />}
+          {visit.appointmentId === null ? <p className="text-sm text-slate-500">{t("details.noAppointment")}</p> : canManage("appointments.read", visit.doctorId) ? <VisitAppointment key={visit.appointmentId} id={visit.appointmentId} /> : <p className="text-sm text-slate-500">{t("references.appointmentRestricted")}</p>}
         </DetailsSection>
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
@@ -119,7 +122,7 @@ function VisitDetails({ id }: { id: number }) {
           {vitalKeys.map((field) => <DetailField key={field} label={t(`fields.${field}`)}>{visit[field] === null ? t("notProvided") : new Intl.NumberFormat(i18n.language).format(visit[field])}</DetailField>)}
         </dl></DetailsSection>
       </div>
-      <RelatedRecords id={visit.visitId} />
+      <RelatedRecords key={visit.status} id={visit.visitId} />
       {dialog === "edit" && <EditVisitPopup visit={visit} onClose={close} onSaved={setSavedVisit} />}
       {dialog === "delete" && <DeleteVisitPopup id={visit.visitId} onClose={close} onDeleted={() => navigate("/visits", { replace: true })} />}
     </>}

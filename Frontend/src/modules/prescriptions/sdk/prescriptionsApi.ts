@@ -20,6 +20,10 @@ export async function updatePrescription(id: number, dto: UpdatePrescriptionDto)
   return (await apiClient.put<Prescription>(path, dto, { params: { id } })).data;
 }
 
+export async function releasePrescription(id: number) {
+  return (await apiClient.post<{ prescriptionId: number; releasedAt: string; releasedByUserId: string }>(path + "/" + id + "/release")).data;
+}
+
 export async function deletePrescription(id: number): Promise<void> {
   await apiClient.delete<void>(path, { params: { id } });
 }

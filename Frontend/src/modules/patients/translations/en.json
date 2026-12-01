@@ -166,5 +166,27 @@
     "conflict": "The action is blocked by related records. Patients with visits cannot be deleted.",
     "invalidId": "Invalid patient ID.",
     "details": "Could not load patient details."
+  },
+  "account": {
+    "tab": "Account",
+    "title": "Patient portal account",
+    "status": "Account status",
+    "statusUnavailable": "Account status unavailable",
+    "linked": "Account exists",
+    "emailUnavailable": "Email unavailable",
+    "action": "Create Patient Account",
+    "description": "The patient needs at least one completed visit to create a portal account.",
+    "email": "Patient email",
+    "password": "Initial password",
+    "confirmPassword": "Confirm password",
+    "invalidEmail": "Enter a valid email address with up to 256 characters.",
+    "passwordRequirements": "Use at least six characters, including a number.",
+    "passwordMismatch": "The passwords must match.",
+    "created": "Patient account created.",
+    "validation": "The server rejected the account details. Check the email and password and try again.",
+    "ineligible": "A completed visit is required before creating this account.",
+    "duplicatePatient": "This patient already has a portal account.",
+    "duplicateEmail": "An account already uses this email address.",
+    "conflict": "The account could not be created because of a conflicting change. Try again."
   }
 }

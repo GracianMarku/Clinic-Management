@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useEffect, useState } from "react";
 import { CalendarDays, List, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -17,9 +18,10 @@ import type { AppointmentFilters } from "../types";
 
 const pageSize = 6;
 const blankFilters: AppointmentFilters = { search: "", status: "", date: "" };
-type Popup = { kind: "create" } | { kind: "edit" | "delete"; appointment: Appointment } | { kind: "details"; id: number } | null;
+type Popup = { kind: "create" } | { kind: "edit" | "delete" | "cancel"; appointment: Appointment } | { kind: "details"; id: number } | null;
 
 export default function AppointmentsPage() {
+  const can = usePermissions();
   const { t } = useTranslation("appointments");
   const { appointments, isLoading, error, notice, refreshAppointments, patients, patientsLoading, patientsError, refreshPatients, doctorsQuery } = useAppointments();
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function AppointmentsPage() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1><p className="mt-2 text-sm text-slate-500">{t("subtitle")}</p></div>
-      <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>
+      {can("appointments.create") && <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>}
     </div>
     {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
     {patientsError && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p>{t("references.error")} {t(patientsError)}</p><Button variant="outline" onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
@@ -62,6 +64,7 @@ export default function AppointmentsPage() {
     {popup?.kind === "create" && <CreateAppointmentPopup onClose={closePopup} />}
     {popup?.kind === "edit" && <EditAppointmentPopup key={popup.appointment.appointmentId} appointment={popup.appointment} onClose={closePopup} />}
     {popup?.kind === "delete" && <DeleteAppointmentPopup appointment={popup.appointment} onClose={closePopup} />}
-    {popup?.kind === "details" && <AppointmentDetailsPopup key={popup.id} appointmentId={popup.id} onClose={closePopup} onDelete={(a) => setPopup({ kind: "delete", appointment: a })} onEdit={(a) => setPopup({ kind: "edit", appointment: a })} />}
+    {popup?.kind === "cancel" && <DeleteAppointmentPopup cancellation appointment={popup.appointment} onClose={closePopup} />}
+    {popup?.kind === "details" && <AppointmentDetailsPopup key={popup.id} appointmentId={popup.id} onClose={closePopup} onCancel={(appointment) => setPopup({ kind: "cancel", appointment })} onDelete={(a) => setPopup({ kind: "delete", appointment: a })} onEdit={(a) => setPopup({ kind: "edit", appointment: a })} />}
   </div>;
 }

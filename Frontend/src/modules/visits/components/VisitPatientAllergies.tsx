@@ -9,7 +9,7 @@ import { patientAllergyErrorKey } from "../../patients/sdk/patientAllergiesApi";
 export default function VisitPatientAllergies({ selected, allergies, onAdd }: {
   selected: boolean;
   allergies: ReturnType<typeof usePatientAllergies>;
-  onAdd: () => void;
+  onAdd?: () => void;
 }) {
   const { t } = useTranslation("visits");
   const headingId = useId();
@@ -18,9 +18,9 @@ export default function VisitPatientAllergies({ selected, allergies, onAdd }: {
     <section aria-labelledby={headingId} className="min-w-0 self-start rounded-lg border border-slate-200 bg-slate-50/70 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={headingId} className="text-sm font-medium text-slate-700">{t("patientAllergies.title")}</h3>
-        <Button type="button" variant="outline" size="sm" disabled={!selected} onClick={onAdd}>
+        {onAdd && <Button type="button" variant="outline" size="sm" disabled={!selected} onClick={onAdd}>
           <Plus aria-hidden="true" />{t("patients:allergies.add")}
-        </Button>
+        </Button>}
       </div>
       {!selected ? <p className="mt-2 text-xs text-slate-500">{t("patientAllergies.selectPatient")}</p>
         : allergies.isPending ? <p role="status" className="mt-2 text-xs text-slate-500">{t("patients:allergies.loading")}</p>

@@ -99,5 +99,9 @@
     "unsupportedRequest": "The server does not accept this request format.",
     "request": "The request could not be completed."
   },
-  "feedback": { "uploaded": "Document uploaded.", "updated": "Document updated.", "deleted": "Document deleted." }
+  "feedback": { "uploaded": "Document uploaded.", "updated": "Document updated.", "deleted": "Document deleted." },
+  "uploadOnly": {
+    "description": "Select an existing patient and upload a document.",
+    "receipt": "Upload confirmed. Reference {{id}} \u00b7 {{date}}"
+  }
 }

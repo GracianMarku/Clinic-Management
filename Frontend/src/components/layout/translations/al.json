@@ -11,6 +11,7 @@
     "prescriptions": "Recetat",
     "documents": "Dokumentet",
     "users": "Përdoruesit",
+    "uploadDocument": "Ngarko dokument",
     "settings": "Cilësimet"
   },
   "sidebar": {
@@ -28,5 +29,35 @@
     "role": "Administrator",
     "initials": "AK"
   },
-  "skipToContent": "Kalo te përmbajtja"
+  "skipToContent": "Kalo te përmbajtja",
+  "roles": {
+    "Admin": "Administrator",
+    "Doctor": "Mjek",
+    "Receptionist": "Recepsionist",
+    "Patient": "Pacient"
+  },
+  "portal": {
+    "title": "Portali i pacientit",
+    "visits": "Vizitat e p\u00ebrfunduara",
+    "prescriptions": "Recetat e publikuara",
+    "back": "Kthehu te lista",
+    "loading": "Po ngarkohen t\u00eb dh\u00ebnat\u2026",
+    "details": "Shiko detajet",
+    "completed": "Vizit\u00eb e p\u00ebrfunduar",
+    "released": "Publikuar m\u00eb {{date}}",
+    "notFound": "Ky regjistrim nuk \u00ebsht\u00eb i disponuesh\u00ebm.",
+    "forbidden": "Nuk keni qasje n\u00eb k\u00ebto t\u00eb dh\u00ebna.",
+    "error": "T\u00eb dh\u00ebnat nuk u ngarkuan.",
+    "retry": "Provo p\u00ebrs\u00ebri",
+    "unavailable": "Data nuk \u00ebsht\u00eb e disponueshme",
+    "noItems": "Nuk ka barna t\u00eb listuara.",
+    "dose": "Doza",
+    "frequency": "Shpesht\u00ebsia",
+    "duration": "Koh\u00ebzgjatja",
+    "instructions": "Udh\u00ebzimet",
+    "empty": {
+      "visits": "Nuk ka vizita t\u00eb p\u00ebrfunduara.",
+      "prescriptions": "Nuk ka receta t\u00eb publikuara."
+    }
+  }
 }

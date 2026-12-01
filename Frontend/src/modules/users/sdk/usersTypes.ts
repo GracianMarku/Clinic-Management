@@ -1,18 +1,13 @@
-export const UserRole = {
-  Admin: "Admin",
-  Doctor: "Doctor",
-  Receptionist: "Receptionist",
-} as const;
-
-export type UserRole = (typeof UserRole)[keyof typeof UserRole];
+import type { Role, StaffRole } from "@/modules/auth/permissions";
 
 export interface UpdateUserRequest {
   fullName: string;
   email: string;
-  role: UserRole;
+  role: Role;
 }
 
-export interface CreateUserRequest extends UpdateUserRequest {
+export interface CreateUserRequest extends Omit<UpdateUserRequest, "role"> {
+  role: StaffRole;
   password: string;
 }
 

@@ -99,5 +99,9 @@
     "unsupportedRequest": "Serveri nuk e pranon këtë format kërkese.",
     "request": "Kërkesa nuk mund të përfundonte."
   },
-  "feedback": { "uploaded": "Dokumenti u ngarkua.", "updated": "Dokumenti u përditësua.", "deleted": "Dokumenti u fshi." }
+  "feedback": { "uploaded": "Dokumenti u ngarkua.", "updated": "Dokumenti u përditësua.", "deleted": "Dokumenti u fshi." },
+  "uploadOnly": {
+    "description": "Zgjidhni nj\u00eb pacient t\u00eb regjistruar dhe ngarkoni nj\u00eb dokument.",
+    "receipt": "Ngarkimi u konfirmua. Referenca {{id}} \u00b7 {{date}}"
+  }
 }

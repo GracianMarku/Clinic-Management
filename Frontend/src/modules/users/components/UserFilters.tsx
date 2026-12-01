@@ -1,13 +1,13 @@
 import { Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { UserRole } from "../sdk/usersTypes";
+import { roles, type Role } from "@/modules/auth/permissions";
 
 interface Props {
   search: string;
-  role: UserRole | "";
+  role: Role | "";
   onSearch: (value: string) => void;
-  onRole: (value: UserRole | "") => void;
+  onRole: (value: Role | "") => void;
   onClear: () => void;
 }
 
@@ -40,11 +40,11 @@ export default function UserFilters({ search, role, onSearch, onRole, onClear }:
         <select
           id="user-role-filter"
           value={role}
-          onChange={(event) => onRole(event.target.value as UserRole | "")}
+          onChange={(event) => onRole(event.target.value as Role | "")}
           className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         >
           <option value="">{t("filters.allRoles")}</option>
-          {Object.values(UserRole).map((value) => (
+          {roles.map((value) => (
             <option key={value} value={value}>{t(`roles.${value}`)}</option>
           ))}
         </select>

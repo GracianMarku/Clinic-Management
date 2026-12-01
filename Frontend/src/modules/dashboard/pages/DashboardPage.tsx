@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, Info } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import UpcomingAppointments from "../components/UpcomingAppointments";
 import { useDashboard } from "../hooks/useDashboard";
 
 function DashboardContent() {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("dashboard");
   const { patients, patientNames, recentPatients, appointments, visits, now, schedule, completed } = useDashboard();
   const patientStatus = patients.data ? "ready" : patients.isError ? "error" : "loading";
@@ -36,7 +38,7 @@ function DashboardContent() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon="patients" value={patients.data?.length} status={patientStatus} href="/patients" retry={retryPatients} />
         <StatCard icon="appointments" value={schedule?.today} status={appointments.status} href="/appointments" retry={appointments.refresh} />
-        <StatCard icon="visits" value={completed} status={visits.status} href="/visits" retry={visits.refresh} />
+        {can("visits.read") && <StatCard icon="visits" value={completed} status={visits.status} href="/visits" retry={visits.refresh} />}
         <StatCard icon="upcoming" value={schedule?.upcoming.length} status={appointments.status} href="/appointments" retry={appointments.refresh} />
       </div>
       <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">

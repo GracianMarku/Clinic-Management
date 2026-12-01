@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import AppointmentPopupFrame from "../../appointments/popups/AppointmentPopupFrame";
 import { useUpdateUser } from "../hooks/useUsers";
 import { userMutationError } from "../sdk/userErrors";
-import { UserRole, type User } from "../sdk/usersTypes";
+import { staffRoles } from "@/modules/auth/permissions";
+import type { User } from "../sdk/usersTypes";
 
-const roles = Object.values(UserRole);
 const fieldClass = "w-full rounded-lg border border-input px-3 py-2 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-destructive";
 
 export default function EditUserPopup({ user, onClose, onSaved }: {
@@ -15,6 +15,8 @@ export default function EditUserPopup({ user, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const { t } = useTranslation("users");
+  const patientAccount = user.roles.includes("Patient");
+  const roleOptions = patientAccount ? ["Patient"] as const : staffRoles;
   const id = useId();
   const [fullName, setFullName] = useState(user.fullName);
   const [email, setEmail] = useState(user.email);
@@ -30,7 +32,7 @@ export default function EditUserPopup({ user, onClose, onSaved }: {
     update.reset();
     const name = fullName.trim();
     setNameError(!name);
-    const selectedRole = roles.find((value) => value === role);
+    const selectedRole = roleOptions.find((value) => value === role);
     if (!name || !selectedRole) return;
 
     submitting.current = true;
@@ -66,14 +68,15 @@ export default function EditUserPopup({ user, onClose, onSaved }: {
             <label htmlFor={`${id}-role`} className="text-sm font-medium">{t("fields.role")}</label>
             <select
               id={`${id}-role`}
+              disabled={patientAccount}
               required
-              value={roles.some((value) => value === role) ? role : ""}
+              value={roleOptions.some((value) => value === role) ? role : ""}
               onChange={(event) => setRole(event.target.value)}
               aria-describedby={user.roles.length > 1 ? `${id}-role-hint` : undefined}
               className={fieldClass}
             >
               <option value="">{t("edit.selectRole")}</option>
-              {roles.map((value) => <option key={value} value={value}>{t(`roles.${value}`)}</option>)}
+              {roleOptions.map((value) => <option key={value} value={value}>{t(`roles.${value}`)}</option>)}
             </select>
             {user.roles.length > 1 && <p id={`${id}-role-hint`} className="text-sm text-slate-500">{t("edit.multipleRoles")}</p>}
           </div>

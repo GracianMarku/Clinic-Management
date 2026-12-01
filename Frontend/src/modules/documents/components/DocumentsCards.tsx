@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { ArrowLeft, ArrowRight, Eye, File, FileImage, FileText, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function DocumentsCards({ records, page, size, total, filtered, onPage, onClear, onAction }: Props) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("documents");
   if (!records.length) return <div className="grid justify-items-center gap-3 p-10 text-center">
     <FileText aria-hidden="true" className="size-8 text-slate-400" />
@@ -52,10 +54,10 @@ export default function DocumentsCards({ records, page, size, total, filtered, o
           {record.description?.trim() && <p className="mt-3 text-sm wrap-anywhere whitespace-pre-wrap text-slate-700">{record.description}</p>}
           <div className="mt-auto pt-4">
             <div className="flex flex-wrap items-start gap-2 border-t border-slate-100 pt-3">
-              <Button type="button" variant="outline" onClick={() => onAction("preview", record)}><Eye aria-hidden="true" />{t("actions.preview")}</Button>
-              <DocumentDownloadButton record={record} />
-              <Button type="button" variant="ghost" onClick={() => onAction("edit", record)}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>
-              <Button type="button" variant="destructive" onClick={() => onAction("delete", record)}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>
+              {can("documents.preview") && <Button type="button" variant="outline" onClick={() => onAction("preview", record)}><Eye aria-hidden="true" />{t("actions.preview")}</Button>}
+              {can("documents.download") && <DocumentDownloadButton record={record} />}
+              {can("documents.update") && <Button type="button" variant="ghost" onClick={() => onAction("edit", record)}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
+              {can("documents.delete") && <Button type="button" variant="destructive" onClick={() => onAction("delete", record)}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
             </div>
           </div>
         </li>;

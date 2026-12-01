@@ -25,6 +25,7 @@
     "actions": "Actions"
   },
   "roles": {
+    "Patient": "Patient",
     "Admin": "Admin",
     "Doctor": "Doctor",
     "Receptionist": "Receptionist"
