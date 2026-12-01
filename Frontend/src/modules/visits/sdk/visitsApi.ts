@@ -51,10 +51,17 @@ export function visitErrorKey(error: unknown): string {
     case 404: return "errors.notFound";
     case 409:
       switch (message) {
+        case "Reopen the linked visit before deleting it.": return "errors.reopenBeforeDelete";
+        case "The appointment must be checked in before creating a visit.":
+        case "The appointment status is incompatible with this visit transition.": return "errors.appointmentStatus";
+        case "The appointment link cannot be changed after visit creation.": return "errors.appointmentLocked";
+        case "The patient and doctor must match the appointment.": return "errors.appointmentPatient";
+        case "A visit with clinical records cannot be reassigned.": return "errors.reassignment";
         case "You cannot delete this visit, because it has documents": return "errors.hasDocuments";
         case "You cannot delete this visit, because it has prescriptions": return "errors.hasPrescriptions";
         case "Appointment does not belong  to the select patient": return "errors.appointmentPatient";
         case "Appointment already has a visit":
+        case "Appointment already has a visit.":
         case "This appointment already has another visit": return "errors.appointmentTaken";
         default: return "errors.conflict";
       }

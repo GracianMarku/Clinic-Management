@@ -8,10 +8,14 @@ namespace Clinic_Management.Validators.Visit
         public CreateVisitDtoValidator()
         {
             RuleFor(x => x.PatientId)
-                .GreaterThan(0).WithMessage("PatientId must be greater than 0.");
+                .NotNull().WithMessage("PatientId is required without an appointment.")
+                .When(x => !x.AppointmentId.HasValue);
+
+            RuleFor(x => x.PatientId)
+                .GreaterThan(0).WithMessage("PatientId must be greater than 0.")
+                .When(x => x.PatientId.HasValue);
 
             RuleFor(x => x.DoctorId)
-                .NotEmpty().WithMessage("DoctorId is required.")
                 .MaximumLength(100).WithMessage("DoctorId must not exceed 100 characters.");
 
             RuleFor(x => x.AppointmentId)

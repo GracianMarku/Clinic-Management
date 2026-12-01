@@ -82,17 +82,22 @@ try
     using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
     var assertions = 0;
 
-    async Task<string> Send(string path, int code, string? token = null, string method = "GET", object? body = null)
+    async Task<(int Code, string Content)> SendRequest(string path, string? token, string method, object? body)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (body != null) request.Content = body as HttpContent ?? JsonContent.Create(body);
         using var response = await http.SendAsync(request);
         var content = await response.Content.ReadAsStringAsync();
-        Expect((int)response.StatusCode == code,
-            $"{method} {path}: expected {code}, got {(int)response.StatusCode}. {string.Join(", ", response.Headers.WwwAuthenticate)} {content}");
+        return ((int)response.StatusCode, content);
+    }
+
+    async Task<string> Send(string path, int code, string? token = null, string method = "GET", object? body = null)
+    {
+        var response = await SendRequest(path, token, method, body);
+        Expect(response.Code == code, $"{method} {path}: expected {code}, got {response.Code}. {response.Content}");
         assertions++;
-        return content;
+        return response.Content;
     }
 
     async Task<string> Login(string email)
@@ -163,6 +168,10 @@ try
     await Send(portalRx, 404, patientA);
     await Send(rx + "/release", 404, b, "POST");
     await Send($"/api/Prescription/{draftPrescription.PrescriptionId}/release", 409, b, "POST");
+    await Send(rx + "/release", 409, a, "POST");
+    await Send("/api/PrescriptionItem", 201, a, "POST",
+        new { prescriptionId = prescription.PrescriptionId, medicationName = "Baseline", dose = "1 mg",
+            frequency = "daily", duration = "1 day" });
     await Send(rx + "/release", 200, a, "POST");
     await Send(portalRx, 404, patientB);
     Expect(!(await Send(portalRx, 200, patientA)).Contains("Internal prescription note"), "Portal must omit prescription notes.");
@@ -214,6 +223,157 @@ try
     await Send("/api/ai/test", 403, reception, "POST");
     await Send("/api/ai/test", 200, admin, "POST");
 
+    // Appointment status actions and availability.
+    var slot = DateTime.UtcNow.AddDays(8);
+    var appointmentBody = AppointmentBody(first, doctorB, slot);
+    var booked = await Send("/api/Appointment", 201, reception, "POST", appointmentBody);
+    Expect(StringProperty(booked, "status") == "Scheduled", "New appointments must be scheduled.");
+    var appointmentId = NumberProperty(booked, "appointmentId");
+    var booking = $"/api/Appointment/{appointmentId}";
+    await Send(booking + "/check-in", 403, b, "POST");
+    await Send(booking + "/no-show", 403, patientA, "POST");
+    var edited = await Send(booking, 200, admin, "PUT", appointmentBody);
+    Expect(StringProperty(edited, "status") == "Scheduled", "Generic edits must ignore the supplied status.");
+    await Send("/api/Appointment", 409, reception, "POST", AppointmentBody(second, doctorB, slot));
+    await Send("/api/Appointment", 409, reception, "POST", AppointmentBody(first, doctorA, slot));
+    await Send($"/api/users/{doctorB.Id}?confirm=true", 409, admin, "DELETE");
+    await Send($"/api/users/{doctorB.Id}", 409, admin, "PUT", UserBody(doctorB, UserRole.Receptionist));
+    var cancelled = await Send(booking + "/cancel", 200, reception, "POST");
+    Expect(StringProperty(cancelled, "status") == "Cancelled", "Cancellation status.");
+    await Send(booking + "/cancel", 200, reception, "POST");
+    await Send(booking + "/check-in", 409, reception, "POST");
+    await Send(booking, 409, admin, "PUT", AppointmentBody(first, doctorB, slot.AddDays(1)));
+    await Send("/api/Visit", 409, admin, "POST", new { appointmentId, visitDate = slot, status = "Draft" });
+
+    var rebooked = await Send("/api/Appointment", 201, reception, "POST", appointmentBody);
+    var rebookedId = NumberProperty(rebooked, "appointmentId");
+    var noShowPath = $"/api/Appointment/{rebookedId}";
+    var noShow = await Send(noShowPath + "/no-show", 200, reception, "POST");
+    Expect(StringProperty(noShow, "status") == "NoShow", "No-show status.");
+    await Send(noShowPath + "/cancel", 409, reception, "POST");
+    await Send("/api/Visit", 409, admin, "POST", new { appointmentId = rebookedId, visitDate = slot, status = "Draft" });
+    var moveFrom = slot.AddHours(2);
+    var moved = await Send("/api/Appointment", 201, admin, "POST", AppointmentBody(first, doctorB, moveFrom));
+    var movedId = NumberProperty(moved, "appointmentId");
+    var linkedPath = $"/api/Appointment/{movedId}";
+    await Send(linkedPath, 200, admin, "PUT", appointmentBody);
+
+    // Linked creation, duplicate requests and lifecycle.
+    var visitDate = slot.AddMinutes(15);
+    var linkedDraft = new { appointmentId = movedId, visitDate, status = "Draft" };
+    await Send("/api/Visit", 409, b, "POST", linkedDraft);
+    var checkedIn = await Send(linkedPath + "/check-in", 200, reception, "POST");
+    Expect(StringProperty(checkedIn, "status") == "CheckedIn", "Patient check-in status.");
+    await Send(linkedPath + "/check-in", 200, admin, "POST");
+    await Send(linkedPath + "/no-show", 409, reception, "POST");
+    await Send("/api/Visit", 404, a, "POST", linkedDraft);
+    await Send("/api/Visit", 403, reception, "POST", linkedDraft);
+    await Send("/api/Visit", 409, admin, "POST",
+        new { appointmentId = movedId, patientId = second.PatientId, visitDate, status = "Draft" });
+    await Send("/api/Visit", 409, b, "POST",
+        new { appointmentId = movedId, doctorId = doctorA.Id, visitDate, status = "Draft" });
+
+    var concurrent = await Task.WhenAll(
+        SendRequest("/api/Visit", b, "POST", linkedDraft),
+        SendRequest("/api/Visit", admin, "POST", linkedDraft));
+    Expect(concurrent.Select(result => result.Code).Order().SequenceEqual([201, 409]),
+        "Concurrent visit creation must yield one visit and one conflict. " +
+        string.Join(" | ", concurrent.Select(result => $"{result.Code}: {result.Content}")));
+    assertions += concurrent.Length;
+    var linked = concurrent.Single(result => result.Code == 201).Content;
+    var linkedId = NumberProperty(linked, "visitId");
+    Expect(NumberProperty(linked, "patientId") == first.PatientId && StringProperty(linked, "doctorId") == doctorB.Id,
+        "Linked visit must derive patient and doctor from its appointment.");
+    Expect(DateTimeOffset.Parse(StringProperty(linked, "visitDate")).UtcDateTime == visitDate, "Adjusted visit date is preserved.");
+    var linkedAppointment = await Send(linkedPath, 200, reception);
+    Expect(StringProperty(linkedAppointment, "status") == "CheckedIn" && NumberProperty(linkedAppointment, "visitId") == linkedId,
+        "A linked draft must leave the appointment checked in and expose its visit ID.");
+    await Send("/api/Visit", 409, b, "POST", linkedDraft);
+    await Send(linkedPath + "/cancel", 409, reception, "POST");
+    await Send(linkedPath + "/no-show", 409, reception, "POST");
+    await Send(linkedPath, 409, admin, "PUT", AppointmentBody(first, doctorB, moveFrom));
+    await Send($"/api/Visit/{linkedId}", 404, a);
+    await Send($"/api/Visit/{linkedId}", 409, b, "PUT", VisitBody(first, doctorB, "Draft"));
+    await Send($"/api/Visit/{linkedId}", 200, b, "PUT", VisitBody(first, doctorB, "Completed", movedId));
+    Expect(StringProperty(await Send(linkedPath, 200, reception), "status") == "Completed", "Visit completion synchronizes appointment.");
+    await Send($"/api/Visit?id={linkedId}", 409, b, "DELETE");
+    await Send("/api/Visit", 409, admin, "POST", linkedDraft);
+
+    // Batch medication validation, persistence, ownership and release.
+    var prescriptionIds = Ids(await Send("/api/Prescription", 200, admin), "prescriptionId");
+    var itemIds = Ids(await Send("/api/PrescriptionItem", 200, admin), "prescriptionItemId");
+    var invalidBatch = new { visitId = linkedId, date = DateTime.UtcNow.Date,
+        items = new[] { MedicationBody("Batch A"), MedicationBody("Batch B", "") } };
+    await Send("/api/Prescription", 400, b, "POST", invalidBatch);
+    var duplicateBatch = new { visitId = linkedId, date = DateTime.UtcNow.Date,
+        items = new[] { MedicationBody("Batch A"), MedicationBody(" batch A ") } };
+    await Send("/api/Prescription", 409, b, "POST", duplicateBatch);
+    Expect(Ids(await Send("/api/Prescription", 200, admin), "prescriptionId").SetEquals(prescriptionIds) &&
+        Ids(await Send("/api/PrescriptionItem", 200, admin), "prescriptionItemId").SetEquals(itemIds),
+        "Invalid batches must persist neither a prescription nor any items.");
+
+    var batch = new { visitId = linkedId, date = DateTime.UtcNow.Date,
+        items = new[] { MedicationBody(" Batch A "), MedicationBody("Batch B") } };
+    await Send("/api/Prescription", 403, a, "POST", batch);
+    var batchId = NumberProperty(await Send("/api/Prescription", 201, b, "POST", batch), "prescriptionId");
+    var batchRx = $"/api/Prescription/{batchId}";
+    var portalBatch = $"/api/me/prescriptions/{batchId}";
+    await Send(batchRx + "/release", 200, b, "POST");
+    await Send(portalBatch, 404, patientB);
+    using (var portalDetails = JsonDocument.Parse(await Send(portalBatch, 200, patientA)))
+    {
+        var medications = portalDetails.RootElement.GetProperty("items").EnumerateArray().ToArray();
+        Expect(medications.Select(row => row.GetProperty("medicationName").GetString()).SequenceEqual(["batch a", "batch b"]),
+            "The released prescription must include both normalized medications.");
+        var batchItemId = medications[0].GetProperty("prescriptionItemId").GetInt32();
+        await Send($"/api/PrescriptionItem/{batchItemId}", 409, admin, "PUT",
+            new { prescriptionId = secondPrescription.PrescriptionId, medicationName = "Batch A", dose = "1 mg",
+                frequency = "daily", duration = "1 day" });
+    }
+    await Send($"/api/Prescription?id={batchId}", 409, admin, "PUT", new { visitId = secondVisit.VisitId, date = batch.date });
+    await Send($"/api/Visit/{linkedId}", 200, b, "PUT", VisitBody(first, doctorB, "Draft", movedId));
+    Expect(StringProperty(await Send(linkedPath, 200, reception), "status") == "CheckedIn", "Reopening restores check-in.");
+    await Send(portalBatch, 404, patientA);
+    await Send(batchRx + "/release", 409, b, "POST");
+    await Send($"/api/Visit?id={linkedId}", 409, b, "DELETE");
+    await Send($"/api/Visit/{linkedId}", 200, b, "PUT", VisitBody(first, doctorB, "Completed", movedId));
+    await Send(portalBatch, 404, patientA);
+
+    var directBooking = await Send("/api/Appointment", 201, admin, "POST", AppointmentBody(first, doctorA, slot.AddDays(2)));
+    var directAppointmentId = NumberProperty(directBooking, "appointmentId");
+    var directPath = $"/api/Appointment/{directAppointmentId}";
+    await Send(directPath + "/check-in", 200, admin, "POST");
+    var direct = await Send("/api/Visit", 201, admin, "POST",
+        new { appointmentId = directAppointmentId, visitDate, status = "Completed" });
+    var directId = NumberProperty(direct, "visitId");
+    Expect(StringProperty(await Send(directPath, 200, a), "status") == "Completed", "Creating a completed visit synchronizes the appointment.");
+    await Send($"/api/Visit/{directId}", 200, a, "PUT", VisitBody(first, doctorA, "Draft", directAppointmentId));
+    await Send($"/api/Visit?id={directId}", 204, a, "DELETE");
+    using (var record = JsonDocument.Parse(await Send(directPath, 200, a)))
+    {
+        Expect(record.RootElement.GetProperty("status").GetString() == "CheckedIn" &&
+            record.RootElement.GetProperty("visitId").ValueKind == JsonValueKind.Null, "Deleting a linked draft frees the visit link.");
+    }
+    await Send(directPath + "/cancel", 200, reception, "POST");
+
+    // A doctor may work on an Admin-assigned walk-in draft without inheriting patient history.
+    var walkInId = NumberProperty(await Send("/api/Visit", 201, admin, "POST", VisitBody(outside, doctorB, "Draft")), "visitId");
+    await Send($"/api/Visit/{walkInId}", 200, b);
+    await Send($"/api/Visit/{walkInId}", 404, a);
+    var historyId = NumberProperty(await Send("/api/Visit", 201, admin, "POST", VisitBody(outside, doctorA, "Completed")), "visitId");
+    await Send($"/api/Visit/{historyId}", 404, b);
+    await Send($"/api/Patient/{outside.PatientId}", 404, b);
+    await Send("/api/Visit", 404, b, "POST", new { patientId = outside.PatientId, visitDate, status = "Draft" });
+    await Send($"/api/Visit/{walkInId}", 409, admin, "PUT", VisitBody(outside, doctorB, "Draft", movedId));
+    await Send($"/api/Visit/{walkInId}", 200, b, "PUT", VisitBody(outside, doctorB, "Draft"));
+    await Send($"/api/users/{doctorB.Id}", 409, admin, "PUT", UserBody(doctorB, UserRole.Receptionist));
+    await Send($"/api/users/{doctorB.Id}?confirm=true", 409, admin, "DELETE");
+    await Send($"/api/Visit/{walkInId}", 200, b, "PUT", VisitBody(outside, doctorB, "Completed"));
+    var unlinked = await Send("/api/Visit", 201, b, "POST", new { patientId = outside.PatientId, visitDate, status = "Draft" });
+    Expect(StringProperty(unlinked, "doctorId") == doctorB.Id, "An unlinked doctor visit defaults to the authenticated doctor.");
+    await Send($"/api/Visit?id={NumberProperty(unlinked, "visitId")}", 204, b, "DELETE");
+    await Send($"/api/Visit/{draft.VisitId}", 200, b, "PUT", VisitBody(shared, doctorB, "Completed"));
+
     await Send($"/api/users/{doctorB.Id}", 200, admin, "PUT", UserBody(doctorB, UserRole.Receptionist));
     await Send("/api/users/doctors", 401, b);
     await Send($"/api/users/{doctorB.Id}", 200, admin, "PUT", UserBody(doctorB, UserRole.Doctor));
@@ -221,6 +381,8 @@ try
     var freshB = await Login(doctorB.Email!);
     await Send($"/api/users/{doctorB.Id}?confirm=true", 204, admin, "DELETE");
     await Send("/api/users/doctors", 401, freshB);
+    await Send($"/api/Visit/{walkInId}", 200, admin);
+    await Send(linkedPath, 200, admin);
     await Send($"/api/users/{administrator.Id}", 409, admin, "DELETE");
     Console.WriteLine($"Authorization integration checks passed ({assertions} HTTP responses and payload checks).");
 
@@ -265,8 +427,15 @@ static Appointment AddAppointment(Patient patient, AppUser doctor, AppointmentSt
     new() { Patient = patient, DoctorId = doctor.Id, Status = status, StartTime = start, EndTime = start.AddHours(1),
         Notes = "Confidential", Reason = "Confidential" };
 
-static object VisitBody(Patient patient, AppUser doctor, string status) =>
-    new { patientId = patient.PatientId, doctorId = doctor.Id, visitDate = DateTime.UtcNow, status };
+static object VisitBody(Patient patient, AppUser doctor, string status, int? appointmentId = null) =>
+    new { patientId = patient.PatientId, doctorId = doctor.Id, appointmentId, visitDate = DateTime.UtcNow, status };
+
+static object AppointmentBody(Patient patient, AppUser doctor, DateTime startTime) =>
+    new { patientId = patient.PatientId, doctorId = doctor.Id, startTime, endTime = startTime.AddHours(1),
+        status = "Completed", reason = "Test appointment", notes = "" };
+
+static object MedicationBody(string medicationName, string dose = "1 mg") =>
+    new { medicationName, dose, frequency = "daily", duration = "1 day" };
 
 static object UserBody(AppUser user, UserRole role) => new { email = user.Email, fullName = user.FullName, role = role.ToString() };
 

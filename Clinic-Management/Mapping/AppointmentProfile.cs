@@ -8,9 +8,13 @@ namespace Clinic_Management.Mapping
     {
         public AppointmentProfile() 
         {
-            CreateMap<CreateAppointmentDto, Appointment>().ReverseMap();
-            CreateMap<UpdateAppointmentDto, Appointment>();
-            CreateMap<Appointment, ReadAppointmentDto>();
+            CreateMap<CreateAppointmentDto, Appointment>()
+                .ForMember(appointment => appointment.Status, options => options.Ignore());
+            CreateMap<UpdateAppointmentDto, Appointment>()
+                .ForMember(appointment => appointment.Status, options => options.Ignore());
+            CreateMap<Appointment, ReadAppointmentDto>()
+                .ForMember(dto => dto.VisitId,
+                    options => options.MapFrom(appointment => appointment.Visit == null ? (int?)null : appointment.Visit.VisitId));
         }
     }
 }

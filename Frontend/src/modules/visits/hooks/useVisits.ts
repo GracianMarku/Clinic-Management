@@ -7,7 +7,7 @@ import type { CreateVisitDto, UpdateVisitDto, Visit } from "../sdk/visitsTypes";
 type ResourceState<Data> = { data?: Data; error?: string; isLoading: boolean };
 type Resource<Data> = ResourceState<Data> & { refresh: () => void };
 
-export function useVisitResource<Data>(load: (signal: AbortSignal) => Promise<Data>): Resource<Data> {
+export function useVisitResource<Data>(load?: (signal: AbortSignal) => Promise<Data>): Resource<Data> {
   const [state, setState] = useState<ResourceState<Data>>({ isLoading: true });
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => {
@@ -16,6 +16,7 @@ export function useVisitResource<Data>(load: (signal: AbortSignal) => Promise<Da
   }, []);
 
   useEffect(() => {
+    if (!load) return;
     const request = new AbortController();
     void load(request.signal).then((data) => {
       if (!request.signal.aborted) setState({ data, isLoading: false });

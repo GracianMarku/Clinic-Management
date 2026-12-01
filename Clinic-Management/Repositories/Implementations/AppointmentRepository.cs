@@ -22,6 +22,7 @@ namespace Clinic_Management.Repositories.Implementations
         public async Task<List<Appointment>> GetAllAsync(CancellationToken ct = default)
         {
             return await _access.Appointments()
+                .Include(a => a.Visit)
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
@@ -29,6 +30,7 @@ namespace Clinic_Management.Repositories.Implementations
         public async Task<Appointment?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _access.Appointments()
+                .Include(a => a.Visit)
                 .FirstOrDefaultAsync(a => a.AppointmentId == id, ct);
         }
 
@@ -51,6 +53,7 @@ namespace Clinic_Management.Repositories.Implementations
         {
             return await _db.Appointments.AnyAsync(a =>
             a.DoctorId == doctorId &&
+            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
             startTime < a.EndTime &&
             endTime > a.StartTime, ct
             );
@@ -64,6 +67,7 @@ namespace Clinic_Management.Repositories.Implementations
         {
             return await _db.Appointments.AnyAsync(a =>
             a.PatientId == patientId &&
+            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
             startTime < a.EndTime &&
             endTime > a.StartTime, ct
             );
@@ -78,7 +82,8 @@ namespace Clinic_Management.Repositories.Implementations
             )
         {
             return await _db.Appointments.AnyAsync(a =>
-            a.DoctorId == doctorId && 
+            a.DoctorId == doctorId &&
+            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
             startTime < a.EndTime &&
             endTime > a.StartTime &&
             a.AppointmentId != excludeAppointmentId, ct
@@ -95,6 +100,7 @@ namespace Clinic_Management.Repositories.Implementations
         {
             return await _db.Appointments.AnyAsync(a =>
             a.PatientId == patientId &&
+            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
             startTime < a.EndTime &&
             endTime > a.StartTime &&
             a.AppointmentId != excludeAppointmentId, ct
@@ -126,6 +132,13 @@ namespace Clinic_Management.Repositories.Implementations
                 .OrderByDescending(a => a.StartTime)
                 .ToListAsync(ct);
         }
+
+        public Task<bool> HasActiveAppointmentsForDoctorAsync(string doctorId, CancellationToken ct)
+        {
+            return _db.Appointments.AnyAsync(a => a.DoctorId == doctorId &&
+                (a.Status == AppointmentStatus.Scheduled || a.Status == AppointmentStatus.CheckedIn), ct);
+        }
+
         public async Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(
     string doctorId,
     CancellationToken ct = default)

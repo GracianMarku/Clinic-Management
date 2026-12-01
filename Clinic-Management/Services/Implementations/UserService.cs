@@ -8,7 +8,6 @@ using Clinic_Management.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-using System.Data;
 using Clinic_Management.Auth;
 
 namespace Clinic_Management.Services.Implementations
@@ -17,14 +16,12 @@ namespace Clinic_Management.Services.Implementations
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
-        private readonly ClinicDbContext _db;
         private readonly IUnitOfWork _uow;
 
-        public UserService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, ClinicDbContext db, IUnitOfWork uow)
+        public UserService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IUnitOfWork uow)
         {
             _userManager = userManager;
             _roleManager = roleManager;
-            _db = db;
             _uow = uow;
         }
 
@@ -68,7 +65,7 @@ namespace Clinic_Management.Services.Implementations
 
         public async Task UpdateUserAsync(string id, UpdateUserDto dto, CancellationToken ct = default)
         {
-            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            await using var transaction = await _uow.BeginSerializableAsync(ct);
             var user = await _userManager.FindByIdAsync(id);
 
             if (user == null)
@@ -114,6 +111,9 @@ namespace Clinic_Management.Services.Implementations
 
             var currentRoles = await _userManager.GetRolesAsync(user);
 
+            if (role != nameof(UserRole.Doctor) && currentRoles.Contains(nameof(UserRole.Doctor)))
+                await RequireNoActiveDoctorAssignmentsAsync(id, ct);
+
             if (currentRoles.Contains(UserRole.Admin.ToString()) &&
                 role != UserRole.Admin.ToString())
             {
@@ -156,7 +156,7 @@ namespace Clinic_Management.Services.Implementations
     bool confirm = false,
     CancellationToken ct = default)
         {
-            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            await using var transaction = await _uow.BeginSerializableAsync(ct);
             var user = await _userManager.FindByIdAsync(id);
 
             if (user == null)
@@ -177,18 +177,18 @@ namespace Clinic_Management.Services.Implementations
                 }
             }
 
-            var appointments = await _uow.Appointments
-                .GetUpcomingAppointmentsByDoctorIdAsync(id, ct);
-
-            if (appointments.Any() && !confirm)
-            {
-                throw new RequestConflictException(
-                    $"This user has {appointments.Count} upcoming appointments. Confirmation is required.");
-            }
+            await RequireNoActiveDoctorAssignmentsAsync(id, ct);
 
             var result = await _userManager.DeleteAsync(user);
             EnsureIdentitySuccess(result);
             await transaction.CommitAsync(ct);
+        }
+
+        private async Task RequireNoActiveDoctorAssignmentsAsync(string doctorId, CancellationToken ct)
+        {
+            if (await _uow.Appointments.HasActiveAppointmentsForDoctorAsync(doctorId, ct) ||
+                await _uow.Visits.HasDraftsForDoctorAsync(doctorId, ct))
+                throw new RequestConflictException("Resolve this doctor's active appointments and draft visits first.");
         }
 
         public async Task<List<UpcomingAppointmentDto>> GetUpcomingAppointmentsAsync(

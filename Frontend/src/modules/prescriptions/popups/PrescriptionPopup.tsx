@@ -11,13 +11,14 @@ interface Props {
   onClose: () => void;
   onSuccess?: () => void;
   submit?: (fields: FormData) => Promise<void>;
+  validate?: (fields: FormData) => string | undefined;
   deleting?: boolean;
   submitLabel?: string;
   disabled?: boolean;
   children?: ReactNode;
 }
 
-export default function PrescriptionPopup({ title, description, onClose, onSuccess, submit, submitLabel, deleting, disabled, children }: Props) {
+export default function PrescriptionPopup({ title, description, onClose, onSuccess, submit, validate, submitLabel, deleting, disabled, children }: Props) {
   const { t } = useTranslation("prescriptions");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -34,6 +35,11 @@ export default function PrescriptionPopup({ title, description, onClose, onSucce
       return;
     }
     const fields = new FormData(form);
+    const validationError = validate?.(fields);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     pending.current = true;
     setBusy(true);
     setError(undefined);

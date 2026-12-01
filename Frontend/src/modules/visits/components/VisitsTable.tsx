@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useVisits } from "../hooks/useVisits";
 import type { Visit } from "../sdk/visitsTypes";
-import { formatVisitDate } from "../visitUtils";
+import { canDeleteVisit, formatVisitDate } from "../visitUtils";
 
 interface Props {
   rows: Visit[];
@@ -49,7 +49,7 @@ export default function VisitsTable({ rows, names, total, page, pageSize, filter
             <td className="px-5 py-4"><div className="flex items-center gap-1">
               <Button variant="ghost" size="icon-lg" nativeButton={false} render={<Link to={`/visits/${visit.visitId}`} />} aria-label={t("actions.viewFor", { id: visit.visitId })} title={t("actions.view")}><Eye aria-hidden="true" /></Button>
               {canManage("visits.update", visit.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onEdit(visit)} aria-label={t("actions.editFor", { id: visit.visitId })} title={t("actions.edit")}><Pencil aria-hidden="true" /></Button>}
-              {canManage("visits.delete", visit.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onDelete(visit)} aria-label={t("actions.deleteFor", { id: visit.visitId })} title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>}
+              {canDeleteVisit(visit) && canManage("visits.delete", visit.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onDelete(visit)} aria-label={t("actions.deleteFor", { id: visit.visitId })} title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>}
             </div></td>
           </tr>)}
         </tbody>

@@ -5,8 +5,8 @@ namespace Clinic_Management.DTOs.Visit
 {
     public class CreateVisitDto
     {
-        public int PatientId { get; set; }  // FK 
-        public string DoctorId { get; set; }
+        public int? PatientId { get; set; }
+        public string? DoctorId { get; set; }
         public int? AppointmentId { get; set; } // FK
         public DateTime VisitDate { get; set; }
         public VisitStatus Status { get; set; }

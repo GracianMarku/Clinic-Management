@@ -1,12 +1,16 @@
-export interface CreatePrescriptionDto {
+import type { PrescriptionMedicationInput } from "./prescriptionItemsTypes";
+
+export interface UpdatePrescriptionDto {
   visitId: number;
   date: string;
   notes: string | null;
 }
 
-export type UpdatePrescriptionDto = CreatePrescriptionDto;
+export interface CreatePrescriptionDto extends UpdatePrescriptionDto {
+  items?: PrescriptionMedicationInput[];
+}
 
-export interface Prescription extends CreatePrescriptionDto {
+export interface Prescription extends UpdatePrescriptionDto {
   prescriptionId: number;
   releasedAt: string | null;
   releasedByUserId: string | null;

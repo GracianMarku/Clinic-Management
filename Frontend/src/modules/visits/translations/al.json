@@ -6,6 +6,9 @@
   "patientId": "Pacienti #{{id}}",
   "appointmentId": "Termini #{{id}}",
   "actions": {
+    "saveDraft": "Ruaj si draft",
+    "complete": "Përfundo vizitën",
+    "reopen": "Rihap vizitën",
     "add": "Shto vizitë", "edit": "Ndrysho vizitën", "delete": "Fshi vizitën", "view": "Shiko vizitën",
     "refresh": "Rifresko", "retry": "Provo përsëri", "clear": "Pastro filtrat", "back": "Kthehu te vizitat",
     "close": "Mbyll", "cancel": "Anulo", "save": "Ruaj vizitën", "saving": "Po ruhet…", "deleting": "Po fshihet…",
@@ -22,16 +25,24 @@
   "table": { "label": "Regjistri i vizitave", "empty": "Ende nuk ka vizita", "emptyHint": "Shtoni një vizitë për të filluar regjistrimin e vizitave të pacientëve.", "noMatches": "Asnjë vizitë nuk përputhet me këta filtra" },
   "pagination": { "label": "Faqëzimi i vizitave", "summary": "Po shfaqen vizitat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{total}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
   "form": {
+    "mode": "Lloji i vizitës",
+    "withAppointment": "Me termin",
+    "withoutAppointment": "Pa termin",
+    "selectAppointment": "Zgjidh një termin",
     "description": "Zgjidhni pacientin dhe mjekun, pastaj plotësoni hollësitë e vizitës. Termini, shënimet klinike dhe shenjat jetësore janë fakultative.",
     "selectPatient": "Zgjidhni pacientin", "searchPatient": "Kërko pacientët sipas emrit", "selectDoctor": "Zgjidh mjekun", "searchDoctor": "Kërko mjekun",
     "noAppointment": "Pa termin të lidhur", "loadingPatients": "Po ngarkohen pacientët…", "noPatients": "Shtoni një pacient te faqja Pacientët para se të krijoni vizitën.",
-    "loadingAppointments": "Po ngarkohen terminet…", "noAvailableAppointments": "Ky pacient nuk ka termine të palidhura me një vizitë.",
+    "loadingAppointments": "Po ngarkohen terminet…",
+    "noAvailableAppointments": "Nuk ka termine të gatshme për vizitë. Regjistroni mbërritjen e pacientit te Terminet.",
+    "refreshAppointments": "Rifresko terminet",
     "patientError": "Emrat e pacientëve nuk u ngarkuan.", "appointmentError": "Terminet nuk u ngarkuan."
   },
   "patientAllergies": {
     "title": "Alergjitë e pacientit",
-    "selectPatient": "Zgjidhni një pacient për të parë alergjitë e regjistruara.",
     "empty": "Nuk ka alergji të regjistruara",
+    "restricted": "Të dhënat e alergjive nuk janë të disponueshme me lejet tuaja aktuale.",
+    "error": "Të dhënat e alergjive nuk u ngarkuan.",
+    "reaction": "Reagimi: {{reaction}}",
     "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
   },
   "references": {
@@ -41,16 +52,24 @@
   },
   "validation": {
     "required": "Kjo fushë është e detyrueshme.", "length": "Vlera është tepër e gjatë.", "date": "Shënoni një datë dhe orë lokale të vlefshme.",
-    "status": "Zgjidhni një status të vlefshëm.", "appointment": "Zgjidhni një termin të lirë për këtë pacient ose mos e lidhni vizitën me asnjë termin.",
+    "status": "Zgjidhni një status të vlefshëm.", "appointment": "Zgjidh një termin me mbërritje të regjistruar dhe pa vizitë të lidhur.",
     "range": "Shënoni një numër nga {{min}} deri në {{max}}.", "integerRange": "Shënoni një numër të plotë nga {{min}} deri në {{max}}.",
     "dateRange": "Data e fundit nuk mund të jetë para datës së fillimit."
   },
   "errors": {
+    "reopenBeforeDelete": "Rihape vizitën e lidhur përpara se ta fshish.",
+    "appointmentStatus": "Pacienti duhet të ketë mbërritur dhe termini duhet të jetë i disponueshëm për këtë vizitë. Rifresko të dhënat dhe provo përsëri.",
+    "appointmentLocked": "Termini i lidhur fillimisht nuk mund të ndryshohet.",
+    "reassignment": "Një vizitë me receta ose dokumente nuk mund të ricaktohet.",
     "request": "Kërkesa nuk mund të përfundonte. Provoni përsëri.", "network": "Nuk mund të lidhemi me serverin. Kontrolloni lidhjen dhe provoni përsëri.",
     "validation": "Serveri nuk i pranoi vlerat. Kontrolloni formularin dhe provoni përsëri.", "unauthorized": "Hyni përsëri për të vazhduar.", "forbidden": "Nuk keni leje për këtë veprim.",
     "notFound": "Regjistrimi i kërkuar nuk u gjet.", "conflict": "Ky veprim bie ndesh me regjistrimet ekzistuese.",
-    "appointmentPatient": "Termini i zgjedhur i përket një pacienti tjetër.", "appointmentTaken": "Termini i zgjedhur është tashmë i lidhur me një vizitë.",
+    "appointmentPatient": "Pacienti dhe mjeku duhet të përputhen me terminin e zgjedhur.", "appointmentTaken": "Termini i zgjedhur është tashmë i lidhur me një vizitë.",
     "hasDocuments": "Kjo vizitë nuk mund të fshihet sepse ka dokumente të lidhura.", "hasPrescriptions": "Kjo vizitë nuk mund të fshihet sepse ka receta të lidhura."
+  },
+  "lifecycle": {
+    "reopenConfirm": "Ta rihapësh këtë vizitë si draft? Recetat e publikuara të lidhura me të nuk do të jenë më të publikuara.",
+    "completeConfirm": "Ta përfundosh këtë vizitë? Edhe termini i lidhur do të shënohet si i përfunduar."
   },
   "feedback": { "created": "Vizita u krijua.", "updated": "Vizita u përditësua.", "deleted": "Vizita u fshi." },
   "delete": { "description": "Ta fshini vizitën #{{id}}? Ky veprim nuk mund të zhbëhet. Vizitat me receta ose dokumente të lidhura nuk mund të fshihen." },

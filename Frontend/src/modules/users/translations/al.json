@@ -61,7 +61,7 @@
     "confirm": "Ta fshini përgjithmonë {{name}}? Ky veprim nuk mund të zhbëhet.",
     "upcoming_one": "Ky përdorues ka {{count}} termin të ardhshëm.",
     "upcoming_other": "Ky përdorues ka {{count}} termine të ardhshme.",
-    "reassign": "Mund ta anuloni fshirjen dhe t'ia caktoni këto termine një mjeku tjetër përpara se ta fshini mjekun, ose të vazhdoni me fshirjen.",
+    "reassign": "Zgjidhni këto termine përpara se ta fshini mjekun. Duhet të zgjidhni edhe vizitat draft që i janë caktuar.",
     "timezone": "Orët shfaqen sipas zonës kohore {{timezone}}."
   },
   "success": {
@@ -70,6 +70,8 @@
     "deleted": "Përdoruesi u fshi me sukses."
   },
   "errors": {
+    "activeDoctorAssignments": "Zgjidhni terminet aktive dhe vizitat draft të mjekut përpara se të fshini llogarinë ose të ndryshoni rolin.",
+    "forbidden": "Nuk keni leje për ta kryer këtë veprim.",
     "load": "Përdoruesit nuk mund të ngarkohen.",
     "create": "Përdoruesi nuk mund të krijohej.",
     "unexpected": "Ndodhi një gabim i papritur.",

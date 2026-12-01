@@ -1,6 +1,6 @@
 import type { Patient } from "../patients/sdk/patientsTypes";
 import type { Doctor } from "../users/sdk/usersTypes";
-import { AppointmentStatus, appointmentStatuses, type Appointment } from "./sdk/appointmentsTypes";
+import { AppointmentStatus, type Appointment } from "./sdk/appointmentsTypes";
 import type { AppointmentFilters, AppointmentValues } from "./types";
 
 export function dateKey(date: Date): string {
@@ -38,9 +38,9 @@ function inputDate(value: string, original?: string): Date {
 export function toAppointmentDto(values: AppointmentValues, original?: Appointment): AppointmentValues {
   return {
     patientId: values.patientId, doctorId: values.doctorId.trim(),
-    startTime: inputDate(values.startTime, original?.startTime).toISOString(),
-    endTime: inputDate(values.endTime, original?.endTime).toISOString(),
-    status: values.status, reason: values.reason.trim(), notes: values.notes.trim(),
+    startTime: original && values.startTime === toLocalDateTime(original.startTime) ? original.startTime : new Date(values.startTime).toISOString(),
+    endTime: original && values.endTime === toLocalDateTime(original.endTime) ? original.endTime : new Date(values.endTime).toISOString(),
+    reason: values.reason.trim(), notes: values.notes.trim(),
   };
 }
 
@@ -48,8 +48,21 @@ export function appointmentFormValues(appointment: Appointment): AppointmentValu
   return {
     patientId: appointment.patientId, doctorId: appointment.doctorId,
     startTime: toLocalDateTime(appointment.startTime), endTime: toLocalDateTime(appointment.endTime),
-    status: appointment.status, reason: appointment.reason ?? "", notes: appointment.notes ?? "",
+    reason: appointment.reason ?? "", notes: appointment.notes ?? "",
   };
+}
+
+export function canReschedule(appointment: Appointment): boolean {
+  return appointment.visitId === null &&
+    (appointment.status === AppointmentStatus.Scheduled || appointment.status === AppointmentStatus.CheckedIn);
+}
+
+export function isAppointmentReadyForVisit(appointment: Appointment): boolean {
+  return appointment.visitId === null && appointment.status === AppointmentStatus.CheckedIn;
+}
+
+export function canMarkNoShow(appointment: Appointment): boolean {
+  return appointment.visitId === null && appointment.status === AppointmentStatus.Scheduled;
 }
 
 export function filterAppointments(appointments: Appointment[], filters: AppointmentFilters, patients: readonly Patient[], doctors: readonly Doctor[] | undefined): Appointment[] {
@@ -58,7 +71,7 @@ export function filterAppointments(appointments: Appointment[], filters: Appoint
     (!query || `${patientName(item.patientId, patients)} ${doctorName(item, doctors) ?? ""}`.toLocaleLowerCase().includes(query))
     && (filters.status === "" || item.status === filters.status)
     && (!filters.date || dateKey(appointmentDate(item.startTime)) === filters.date)
-  ).sort((a, b) => appointmentDate(a.startTime).getTime() - appointmentDate(b.startTime).getTime() || a.appointmentId - b.appointmentId);
+  ).sort((a, b) => appointmentDate(b.startTime).getTime() - appointmentDate(a.startTime).getTime() || b.appointmentId - a.appointmentId);
 }
 
 export function appointmentStats(appointments: Appointment[], now: Date) {
@@ -98,8 +111,9 @@ export function validateAppointment(values: AppointmentValues, patients: readonl
     if (!values[key]) errors[key] = "validation.required";
     else if (!validDateTime(values[key])) errors[key] = "validation.dateTime";
   }
-  if (!errors.startTime && inputDate(values.startTime, original?.startTime) < now) errors.startTime = "validation.future";
+  const scheduleChanged = !original || values.patientId !== original.patientId || values.doctorId !== original.doctorId ||
+    values.startTime !== toLocalDateTime(original.startTime) || values.endTime !== toLocalDateTime(original.endTime);
+  if (scheduleChanged && !errors.startTime && inputDate(values.startTime, original?.startTime) < now) errors.startTime = "validation.future";
   if (!errors.startTime && !errors.endTime && inputDate(values.endTime, original?.endTime) <= inputDate(values.startTime, original?.startTime)) errors.endTime = "validation.endAfterStart";
-  if (!appointmentStatuses.includes(values.status)) errors.status = "validation.status";
   return errors;
 }

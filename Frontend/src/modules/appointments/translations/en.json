@@ -31,6 +31,10 @@
     "id": "Appointment ID"
   },
   "actions": {
+    "startVisit": "Start visit",
+    "viewVisit": "View Visit",
+    "menu": "Appointment actions",
+    "menuFor": "Actions for appointment #{{id}} for {{name}}",
     "new": "New Appointment",
     "details": "View Details",
     "edit": "Edit Appointment",
@@ -101,7 +105,6 @@
     "doctorId": "Doctor",
     "startTime": "Start date and time",
     "endTime": "End date and time",
-    "status": "Status",
     "reason": "Reason",
     "notes": "Notes",
     "selectPatient": "Select a patient",
@@ -109,14 +112,14 @@
     "description": "Choose a patient and enter the appointment details.",
     "selectDoctor": "Select doctor",
     "searchDoctor": "Search doctor",
-    "editHint": "The server requires a future start time even when editing an existing appointment."
+    "editHint": "The start time must be in the future if you change the schedule.",
+    "scheduleLocked": "Only the reason and notes can be edited for this appointment."
   },
   "validation": {
     "summary": "Please check the highlighted fields.",
     "required": "This field is required.",
     "dateTime": "Enter a valid date and time.",
     "endAfterStart": "End time must be later than start time.",
-    "status": "Select a valid appointment status.",
     "patient": "Select an existing patient.",
     "doctor": "Select an available doctor.",
     "future": "Start time must be in the future."
@@ -143,9 +146,11 @@
     "confirm": "Delete appointment #{{id}} for {{name}}? This action cannot be undone. Linked records may prevent deletion."
   },
   "errors": {
+    "linkedVisit": "This appointment has a linked visit. Refresh the appointment to review it.",
+    "scheduleLocked": "This appointment can no longer be rescheduled.",
     "request": "The server could not complete the request. Linked records may prevent deletion. Please retry or contact the clinic administrator.",
     "network": "Cannot reach the server. Check your connection and retry.",
-    "validation": "The server rejected these values. Check the patient, doctor, status and appointment times.",
+    "validation": "The server rejected these values. Check the patient, doctor and appointment times.",
     "unauthorized": "Authentication is required. Please sign in again.",
     "forbidden": "You do not have permission to perform this action.",
     "notFound": "The appointment or selected patient was not found. Refresh the list and retry.",
@@ -154,10 +159,21 @@
     "patientOverlap": "The patient already has an appointment during this time. Choose another time.",
     "invalidId": "Invalid appointment ID."
   },
-  "cancellation": {
-    "action": "Cancel appointment",
-    "confirm": "Cancel the appointment for {{name}}?",
-    "pending": "Cancelling\u2026",
-    "done": "Appointment cancelled."
+  "transitions": {
+    "check-in": {
+      "action": "Check in patient",
+      "confirm": "Check in {{name}} for appointment #{{id}}?",
+      "done": "Patient checked in."
+    },
+    "cancel": {
+      "action": "Cancel appointment",
+      "confirm": "Cancel the appointment for {{name}}?",
+      "done": "Appointment cancelled."
+    },
+    "no-show": {
+      "action": "Mark as no-show",
+      "confirm": "Mark the appointment for {{name}} as a no-show?",
+      "done": "Appointment marked as no-show."
+    }
   }
 }

@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { Patient } from "../../patients/sdk/patientsTypes";
 import type { Doctor } from "../../users/sdk/usersTypes";
-import type { Appointment, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
+import type { Appointment, AppointmentStatusAction, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
 
 interface AppointmentsState {
   appointments: Appointment[];
@@ -18,7 +18,7 @@ interface AppointmentsState {
   getAppointment: (id: number, signal?: AbortSignal) => Promise<Appointment>;
   createAppointment: (dto: CreateAppointmentDto) => Promise<Appointment>;
   updateAppointment: (id: number, dto: UpdateAppointmentDto) => Promise<Appointment>;
-  cancelAppointment: (id: number) => Promise<void>;
+  changeAppointmentStatus: (id: number, action: AppointmentStatusAction) => Promise<void>;
   deleteAppointment: (id: number) => Promise<void>;
 }
 

@@ -9,16 +9,17 @@ import AppointmentsOverview from "../components/AppointmentsOverview";
 import AppointmentsTable from "../components/AppointmentsTable";
 import { dateKey, filterAppointments } from "../appointmentUtils";
 import { useAppointments } from "../hooks/useAppointments";
-import DeleteAppointmentPopup from "../popups/DeleteAppointmentPopup";
+import AppointmentActionPopup from "../popups/AppointmentActionPopup";
 import AppointmentDetailsPopup from "../popups/AppointmentDetailsPopup";
 import CreateAppointmentPopup from "../popups/CreateAppointmentPopup";
 import EditAppointmentPopup from "../popups/EditAppointmentPopup";
-import type { Appointment } from "../sdk/appointmentsTypes";
+import type { Appointment, AppointmentStatusAction } from "../sdk/appointmentsTypes";
 import type { AppointmentFilters } from "../types";
 
 const pageSize = 6;
 const blankFilters: AppointmentFilters = { search: "", status: "", date: "" };
-type Popup = { kind: "create" } | { kind: "edit" | "delete" | "cancel"; appointment: Appointment } | { kind: "details"; id: number } | null;
+type Popup = { kind: "create" } | { kind: "edit" | "delete"; appointment: Appointment } |
+  { kind: "details"; id: number } | { kind: "transition"; appointment: Appointment; action: AppointmentStatusAction; fromDetails?: boolean } | null;
 
 export default function AppointmentsPage() {
   const can = usePermissions();
@@ -35,7 +36,7 @@ export default function AppointmentsPage() {
   const now = new Date();
   const today = dateKey(now);
   const filtered = filterAppointments(appointments, filters, patients, doctorsQuery.data);
-  const calendarAppointments = filterAppointments(appointments, { ...filters, date: "" }, patients, doctorsQuery.data);
+  const calendarAppointments = filterAppointments(appointments, { ...filters, date: "" }, patients, doctorsQuery.data).reverse();
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
   function changeFilters(next: AppointmentFilters) { setFilters(next); setPage(1); }
   function closePopup() { setPopup(null); }
@@ -58,13 +59,21 @@ export default function AppointmentsPage() {
       </div>
       {isLoading ? <p role="status" className="p-6 text-sm text-slate-500">{t("loading")}</p> : error ?
         <div role="alert" className="space-y-3 p-6"><p className="text-sm text-destructive">{t(error)}</p><Button variant="outline" onClick={() => void refreshAppointments()}>{t("actions.retry")}</Button></div> :
-      view === "list" ? <AppointmentsTable appointments={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)} total={filtered.length} page={currentPage} pageSize={pageSize} onPage={setPage} onDetails={(a) => setPopup({ kind: "details", id: a.appointmentId })} onEdit={(a) => setPopup({ kind: "edit", appointment: a })} onDelete={(a) => setPopup({ kind: "delete", appointment: a })} onClear={() => changeFilters(blankFilters)} filtered={!!(filters.search || filters.status || filters.date)} />
+      view === "list" ? <AppointmentsTable
+        appointments={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
+        total={filtered.length} page={currentPage} pageSize={pageSize} onPage={setPage}
+        onDetails={(appointment) => setPopup({ kind: "details", id: appointment.appointmentId })}
+        onEdit={(appointment) => setPopup({ kind: "edit", appointment })}
+        onDelete={(appointment) => setPopup({ kind: "delete", appointment })}
+        onTransition={(appointment, action) => setPopup({ kind: "transition", appointment, action })}
+        onClear={() => changeFilters(blankFilters)} filtered={!!(filters.search || filters.status || filters.date)} />
         : <AppointmentsCalendar appointments={calendarAppointments} selectedDate={filters.date || today} today={today} onSelectDate={(date) => changeFilters({ ...filters, date })} onDetails={(a) => setPopup({ kind: "details", id: a.appointmentId })} />}
     </section>
     {popup?.kind === "create" && <CreateAppointmentPopup onClose={closePopup} />}
     {popup?.kind === "edit" && <EditAppointmentPopup key={popup.appointment.appointmentId} appointment={popup.appointment} onClose={closePopup} />}
-    {popup?.kind === "delete" && <DeleteAppointmentPopup appointment={popup.appointment} onClose={closePopup} />}
-    {popup?.kind === "cancel" && <DeleteAppointmentPopup cancellation appointment={popup.appointment} onClose={closePopup} />}
-    {popup?.kind === "details" && <AppointmentDetailsPopup key={popup.id} appointmentId={popup.id} onClose={closePopup} onCancel={(appointment) => setPopup({ kind: "cancel", appointment })} onDelete={(a) => setPopup({ kind: "delete", appointment: a })} onEdit={(a) => setPopup({ kind: "edit", appointment: a })} />}
+    {popup?.kind === "delete" && <AppointmentActionPopup appointment={popup.appointment} onClose={closePopup} />}
+    {popup?.kind === "transition" && <AppointmentActionPopup appointment={popup.appointment} action={popup.action} onClose={closePopup}
+      onSuccess={popup.action === "check-in" && popup.fromDetails ? () => setPopup({ kind: "details", id: popup.appointment.appointmentId }) : undefined} />}
+    {popup?.kind === "details" && <AppointmentDetailsPopup key={popup.id} appointmentId={popup.id} onClose={closePopup} onTransition={(appointment, action) => setPopup({ kind: "transition", appointment, action, fromDetails: true })} onDelete={(a) => setPopup({ kind: "delete", appointment: a })} onEdit={(a) => setPopup({ kind: "edit", appointment: a })} />}
   </div>;
 }

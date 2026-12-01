@@ -58,6 +58,12 @@ namespace Clinic_Management.Services.Implementations
             }
 
             var prescription = _mapper.Map<Prescription>(dto);
+            var medicationNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in prescription.PrescriptionItem)
+            {
+                if (!medicationNames.Add(item.MedicationName))
+                    throw new RequestConflictException("This medication already exists in prescription.");
+            }
 
             await _uow.Prescriptions.CreateAsync(prescription, ct);
             await _uow.SaveChangesAsync(ct);
@@ -88,6 +94,8 @@ namespace Clinic_Management.Services.Implementations
             }
 
             _access.RequireVisitOwner(visit);
+            if (prescription.Visit.PatientId != visit.PatientId)
+                throw new RequestConflictException("A prescription cannot be moved to a different patient.");
 
             if (dto.Date.Date > DateTime.UtcNow.Date)
             {
@@ -112,6 +120,8 @@ namespace Clinic_Management.Services.Implementations
             _access.RequireVisitOwner(prescription.Visit);
             if (prescription.Visit.Status != VisitStatus.Completed)
                 throw new RequestConflictException("The visit must be completed before releasing a prescription.");
+            if (!await _uow.PrescriptionItems.HasItemsAsync(id, ct))
+                throw new RequestConflictException("Add at least one medication before releasing a prescription.");
 
             prescription.ReleasedAt ??= DateTime.UtcNow;
             prescription.ReleasedByUserId ??= _access.UserId;

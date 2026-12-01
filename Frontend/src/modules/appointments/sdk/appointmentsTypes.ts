@@ -14,7 +14,6 @@ export interface CreateAppointmentDto {
   doctorId: string;
   startTime: string;
   endTime: string;
-  status: AppointmentStatus;
   reason: string;
   notes: string;
 }
@@ -23,5 +22,9 @@ export interface CreateAppointmentDto {
 export type UpdateAppointmentDto = CreateAppointmentDto;
 export interface Appointment extends CreateAppointmentDto {
   appointmentId: number;
+  status: AppointmentStatus;
+  visitId: number | null;
   doctorName?: string | null;
 }
+
+export type AppointmentStatusAction = "check-in" | "cancel" | "no-show";

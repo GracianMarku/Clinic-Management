@@ -33,17 +33,17 @@ namespace Clinic_Management.Middlewares
         {
             context.Response.ContentType = "application/json";
 
+            // EF's SQL Server execution strategy can wrap a deadlock in an InvalidOperationException.
+            var sqlConflict = ex.GetBaseException() is SqlException { Number: 1205 or 2601 or 2627 };
             var statusCode = ex switch
             { 
                 KeyNotFoundException => StatusCodes.Status404NotFound,
                 RequestValidationException => StatusCodes.Status400BadRequest,
                 DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
-                SqlException { Number: 1205 or 2601 or 2627 } => StatusCodes.Status409Conflict,
-                DbUpdateException { InnerException: SqlException { Number: 1205 or 2601 or 2627 } } => StatusCodes.Status409Conflict,
                 RequestConflictException => StatusCodes.Status409Conflict,
                 ForbiddenOperationException => StatusCodes.Status403Forbidden,
                 UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-                _ => StatusCodes.Status500InternalServerError
+                _ => sqlConflict ? StatusCodes.Status409Conflict : StatusCodes.Status500InternalServerError
             };
 
             context.Response.StatusCode = statusCode;
@@ -54,7 +54,7 @@ namespace Clinic_Management.Middlewares
                 message = statusCode switch
                 {
                     StatusCodes.Status500InternalServerError => "An unexpected error occurred.",
-                    StatusCodes.Status409Conflict when ex is SqlException or DbUpdateException => "The request conflicts with another change. Reload and try again.",
+                    StatusCodes.Status409Conflict when sqlConflict || ex is DbUpdateConcurrencyException => "The request conflicts with another change. Reload and try again.",
                     StatusCodes.Status403Forbidden => "You do not have permission to perform this operation.",
                     _ => ex.Message
                 }

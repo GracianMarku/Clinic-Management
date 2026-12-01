@@ -8,8 +8,11 @@ namespace Clinic_Management.Mapping
     {
         public PrescriptionItemProfile()
         {
-            CreateMap<CreatePrescriptionItemDto, PrescriptionItem>();
-            CreateMap<UpdatePrescriptionItemDto, PrescriptionItem>();
+            CreateMap<PrescriptionMedicationDto, PrescriptionItem>()
+                .ForMember(item => item.MedicationName,
+                    options => options.MapFrom(dto => PrescriptionItem.NormalizeMedicationName(dto.MedicationName)));
+            CreateMap<CreatePrescriptionItemDto, PrescriptionItem>().IncludeBase<PrescriptionMedicationDto, PrescriptionItem>();
+            CreateMap<UpdatePrescriptionItemDto, PrescriptionItem>().IncludeBase<PrescriptionMedicationDto, PrescriptionItem>();
             CreateMap<PrescriptionItem, ReadPrescriptionItemDto>();
         }
     }

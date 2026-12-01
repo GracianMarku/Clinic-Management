@@ -38,7 +38,12 @@ export function prescriptionErrorKey(error: unknown): string {
     case "Prescription cannot be in the future":
     case "Prescription date cannot be in the future": return "errors.future";
     case "This medication already exists in prescription":
+    case "This medication already exists in prescription.":
     case "This prescription has already this medication": return "errors.duplicate";
+    case "The visit must be completed before releasing a prescription.": return "release.requireCompleted";
+    case "Add at least one medication before releasing a prescription.": return "release.requireItems";
+    case "A prescription cannot be moved to a different patient.":
+    case "A medication cannot be moved to a different patient.": return "errors.crossPatient";
   }
   switch (status) {
     case 400: return "errors.validation";

@@ -31,6 +31,10 @@
     "id": "ID e terminit"
   },
   "actions": {
+    "startVisit": "Fillo vizitën",
+    "viewVisit": "Shiko vizitën",
+    "menu": "Veprimet e terminit",
+    "menuFor": "Veprimet për terminin #{{id}} të pacientit {{name}}",
     "new": "Termin i ri",
     "details": "Shiko detajet",
     "edit": "Ndrysho terminin",
@@ -101,7 +105,6 @@
     "doctorId": "Mjeku",
     "startTime": "Data dhe ora e fillimit",
     "endTime": "Data dhe ora e p\u00ebrfundimit",
-    "status": "Statusi",
     "reason": "Arsyeja",
     "notes": "Sh\u00ebnime",
     "selectPatient": "Zgjidh pacientin",
@@ -109,14 +112,14 @@
     "description": "Zgjidhni pacientin dhe vendosni detajet e terminit.",
     "selectDoctor": "Zgjidhni mjekun",
     "searchDoctor": "K\u00ebrko mjekun",
-    "editHint": "Serveri k\u00ebrkon orar fillimi n\u00eb t\u00eb ardhmen edhe kur ndryshoni nj\u00eb termin ekzistues."
+    "editHint": "Ora e fillimit duhet të jetë në të ardhmen kur ricakton terminin.",
+    "scheduleLocked": "Për këtë termin mund të ndryshohen vetëm arsyeja dhe shënimet."
   },
   "validation": {
     "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
     "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
     "dateTime": "Vendosni nj\u00eb dat\u00eb dhe or\u00eb t\u00eb vlefshme.",
     "endAfterStart": "Ora e p\u00ebrfundimit duhet t\u00eb jet\u00eb pas or\u00ebs s\u00eb fillimit.",
-    "status": "Zgjidhni nj\u00eb status t\u00eb vlefsh\u00ebm t\u00eb terminit.",
     "patient": "Zgjidhni nj\u00eb pacient ekzistues.",
     "doctor": "Zgjidhni nj\u00eb mjek t\u00eb disponuesh\u00ebm.",
     "future": "Ora e fillimit duhet t\u00eb jet\u00eb n\u00eb t\u00eb ardhmen."
@@ -143,9 +146,11 @@
     "confirm": "T\u00eb fshihet termini #{{id}} i pacientit {{name}}? Ky veprim nuk mund t\u00eb zhb\u00ebhet. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen."
   },
   "errors": {
+    "linkedVisit": "Ky termin ka një vizitë të lidhur. Rifresko të dhënat e terminit për ta parë.",
+    "scheduleLocked": "Ky termin nuk mund të ricaktohet.",
     "request": "Serveri nuk mund ta p\u00ebrfundoj\u00eb k\u00ebrkes\u00ebn. T\u00eb dh\u00ebnat e lidhura mund ta pengojn\u00eb fshirjen. Provoni p\u00ebrs\u00ebri ose kontaktoni administratorin e klinik\u00ebs.",
     "network": "Nuk mund t\u00eb lidhemi me serverin. Kontrolloni lidhjen dhe provoni p\u00ebrs\u00ebri.",
-    "validation": "Serveri i refuzoi k\u00ebto vlera. Kontrolloni pacientin, mjekun, statusin dhe oraret e terminit.",
+    "validation": "Serveri i refuzoi këto vlera. Kontrollo pacientin, mjekun dhe oraret e terminit.",
     "unauthorized": "K\u00ebrkohet autentikim. Ju lutemi hyni p\u00ebrs\u00ebri.",
     "forbidden": "Nuk keni leje p\u00ebr k\u00ebt\u00eb veprim.",
     "notFound": "Termini ose pacienti i zgjedhur nuk u gjet. Rifreskoni list\u00ebn dhe provoni p\u00ebrs\u00ebri.",
@@ -154,10 +159,21 @@
     "patientOverlap": "Pacienti ka nj\u00eb termin n\u00eb k\u00ebt\u00eb orar. Zgjidhni nj\u00eb orar tjet\u00ebr.",
     "invalidId": "ID e terminit \u00ebsht\u00eb e pavlefshme."
   },
-  "cancellation": {
-    "action": "Anulo terminin",
-    "confirm": "Ta anuloni terminin p\u00ebr {{name}}?",
-    "pending": "Po anulohet\u2026",
-    "done": "Termini u anulua."
+  "transitions": {
+    "check-in": {
+      "action": "Regjistro mbërritjen",
+      "confirm": "Ta regjistrosh mbërritjen e {{name}} për terminin #{{id}}?",
+      "done": "Mbërritja e pacientit u regjistrua."
+    },
+    "cancel": {
+      "action": "Anulo terminin",
+      "confirm": "Ta anulosh terminin për {{name}}?",
+      "done": "Termini u anulua."
+    },
+    "no-show": {
+      "action": "Shëno mungesën",
+      "confirm": "Ta shënosh mungesën e {{name}} në këtë termin?",
+      "done": "Mungesa në termin u shënua."
+    }
   }
 }

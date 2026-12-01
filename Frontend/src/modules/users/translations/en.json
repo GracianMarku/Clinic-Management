@@ -61,7 +61,7 @@
     "confirm": "Permanently delete {{name}}? This action cannot be undone.",
     "upcoming_one": "This user has {{count}} upcoming appointment.",
     "upcoming_other": "This user has {{count}} upcoming appointments.",
-    "reassign": "You can cancel this deletion to reassign the appointments to another doctor, or continue with permanent deletion.",
+    "reassign": "Resolve these appointments before deleting this doctor. Assigned draft visits must also be resolved.",
     "timezone": "Times shown in {{timezone}}."
   },
   "success": {
@@ -70,6 +70,8 @@
     "deleted": "User deleted successfully."
   },
   "errors": {
+    "activeDoctorAssignments": "Resolve the doctor’s active appointments and draft visits before deleting the account or changing the role.",
+    "forbidden": "You do not have permission to perform this action.",
     "load": "Could not load users.",
     "create": "Failed to create user.",
     "unexpected": "An unexpected error occurred.",

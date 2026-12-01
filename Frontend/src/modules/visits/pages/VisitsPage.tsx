@@ -1,7 +1,9 @@
 import { Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import VisitFilters from "../components/VisitFilters";
 import VisitsOverview from "../components/VisitsOverview";
 import VisitsTable from "../components/VisitsTable";
@@ -10,7 +12,7 @@ import CreateVisitPopup from "../popups/CreateVisitPopup";
 import DeleteVisitPopup from "../popups/DeleteVisitPopup";
 import EditVisitPopup from "../popups/EditVisitPopup";
 import type { Visit } from "../sdk/visitsTypes";
-import { blankFilters, filterVisits, type VisitFilters as Filters } from "../visitUtils";
+import { blankFilters, filterVisits, isVisitId, type VisitFilters as Filters } from "../visitUtils";
 
 type Popup = { kind: "create" } | { kind: "edit" | "delete"; visit: Visit };
 const pageSize = 10;
@@ -18,6 +20,11 @@ const emptyNames: ReadonlyMap<number, string> = new Map();
 
 export default function VisitsPage() {
   const { t } = useTranslation("visits");
+  const can = usePermissions();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawAppointmentId = searchParams.get("appointmentId");
+  const appointmentId = rawAppointmentId && /^\d+$/.test(rawAppointmentId) ? Number(rawAppointmentId) : 0;
+  const startingAppointment = can("visits.create") && isVisitId(appointmentId);
   const { visits, patients, notice } = useVisits();
   const [filters, setFilters] = useState(blankFilters);
   const [page, setPage] = useState(1);
@@ -32,13 +39,20 @@ export default function VisitsPage() {
     setPage(1);
   }
 
-  const closePopup = () => setPopup(undefined);
+  function closePopup() {
+    setPopup(undefined);
+    if (startingAppointment) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("appointmentId");
+      setSearchParams(next, { replace: true });
+    }
+  }
   return <div className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1><p className="mt-1 text-sm text-slate-500">{t("description")}</p></div>
       <div className="flex flex-wrap gap-2">
         <Button size="lg" variant="outline" disabled={visits.isLoading} onClick={visits.refresh}><RefreshCw aria-hidden="true" />{t("actions.refresh")}</Button>
-        <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.add")}</Button>
+        {can("visits.create") && <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.add")}</Button>}
       </div>
     </div>
     {notice && <p role="status" className="text-sm font-medium text-teal-800">{t(notice)}</p>}
@@ -52,7 +66,8 @@ export default function VisitsPage() {
         <p role="alert" className="p-6 text-sm text-destructive">{t("validation.dateRange")}</p> :
         <VisitsTable rows={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)} names={names} total={filtered.length} page={currentPage} pageSize={pageSize} filtered={Object.values(filters).some(Boolean)} onPage={setPage} onClear={() => changeFilters(blankFilters)} onEdit={(visit) => setPopup({ kind: "edit", visit })} onDelete={(visit) => setPopup({ kind: "delete", visit })} />}
     </section>
-    {popup?.kind === "create" && <CreateVisitPopup onClose={closePopup} />}
+    {can("visits.create") && (startingAppointment || popup?.kind === "create") &&
+      <CreateVisitPopup key={appointmentId} appointmentId={startingAppointment ? appointmentId : undefined} onClose={closePopup} />}
     {popup?.kind === "edit" && <EditVisitPopup visit={popup.visit} onClose={closePopup} />}
     {popup?.kind === "delete" && <DeleteVisitPopup id={popup.visit.visitId} onClose={closePopup} />}
   </div>;

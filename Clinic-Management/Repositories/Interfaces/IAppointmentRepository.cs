@@ -24,6 +24,7 @@ namespace Clinic_Management.Repositories.Interfaces
         Task<List<Appointment>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
        
         Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(string doctorId, CancellationToken ct = default);
+        Task<bool> HasActiveAppointmentsForDoctorAsync(string doctorId, CancellationToken ct);
 
     }
 }

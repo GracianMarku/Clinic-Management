@@ -45,21 +45,13 @@ namespace Clinic_Management.Services.Implementations
             await using var transaction = await _uow.BeginSerializableAsync(ct);
             var prescription = await GetOwnedPrescriptionAsync(dto.PrescriptionId, ct);
 
-            //Normalized
-            var normalizedMedication = dto.MedicationName.Trim().ToLower();
-            
-            //Dublicate check
-            var exists = await _uow.PrescriptionItems.ExistsMedicationAsync(dto.PrescriptionId, normalizedMedication, ct);
+            var prescriptionItem = _mapper.Map<PrescriptionItem>(dto);
+            var exists = await _uow.PrescriptionItems.ExistsMedicationAsync(dto.PrescriptionId, prescriptionItem.MedicationName, ct);
 
             if (exists)
             {
                 throw new RequestConflictException($"This medication already exists in prescription");
             }
-
-            var prescriptionItem = _mapper.Map<PrescriptionItem>(dto);
-
-            //Save the normalized value
-            prescriptionItem.MedicationName = normalizedMedication;
 
             prescription.RevokeRelease();
             await _uow.PrescriptionItems.CreateAsync(prescriptionItem, ct);
@@ -84,9 +76,10 @@ namespace Clinic_Management.Services.Implementations
                 throw new ForbiddenOperationException();
             var prescription = prescriptionItem.PrescriptionId == dto.PrescriptionId
                 ? originalPrescription : await GetOwnedPrescriptionAsync(dto.PrescriptionId, ct);
+            if (originalPrescription.Visit.PatientId != prescription.Visit.PatientId)
+                throw new RequestConflictException("A medication cannot be moved to a different patient.");
 
-            //Normalized
-            var normalizedMedication = dto.MedicationName.Trim().ToLower();
+            var normalizedMedication = PrescriptionItem.NormalizeMedicationName(dto.MedicationName);
 
             var exists = await _uow.PrescriptionItems.ExistsMedicationUpdateAsync(dto.PrescriptionId, id, normalizedMedication, ct);
 
@@ -96,9 +89,6 @@ namespace Clinic_Management.Services.Implementations
             }
 
             _mapper.Map(dto, prescriptionItem);
-            
-            //Save
-            prescriptionItem.MedicationName = normalizedMedication;
 
             originalPrescription.RevokeRelease();
             prescription.RevokeRelease();

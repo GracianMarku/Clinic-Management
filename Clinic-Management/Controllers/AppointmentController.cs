@@ -56,6 +56,20 @@ namespace Clinic_Management.Controllers
             return Ok(await _appointmentService.CancelAsync(id, ct));
         }
 
+        [HttpPost("{id:int}/check-in")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        public async Task<ActionResult<ReadAppointmentDto>> CheckIn(int id, CancellationToken ct)
+        {
+            return Ok(await _appointmentService.CheckInAsync(id, ct));
+        }
+
+        [HttpPost("{id:int}/no-show")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        public async Task<ActionResult<ReadAppointmentDto>> MarkNoShow(int id, CancellationToken ct)
+        {
+            return Ok(await _appointmentService.MarkNoShowAsync(id, ct));
+        }
+
         [HttpDelete]
         [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)

@@ -22,9 +22,9 @@ export default function DeleteUserPopup({ user, onClose, onDeleted }: {
   const dateTimes = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "long", timeStyle: "short", hour12: false });
 
   function remove() {
-    if (!appointments || submitting.current) return;
+    if (!appointments || appointments.length || submitting.current) return;
     submitting.current = true;
-    deletion.mutate(appointments.length > 0, {
+    deletion.mutate(false, {
       onSuccess: onDeleted,
       onSettled: () => { submitting.current = false; },
     });
@@ -64,7 +64,7 @@ export default function DeleteUserPopup({ user, onClose, onDeleted }: {
       <div className="mt-5 flex flex-wrap justify-end gap-2" aria-busy={deletion.isPending}>
         <Button variant="outline" disabled={deletion.isPending} onClick={onClose}>{t("actions.cancel")}</Button>
         {appointments && (
-          <Button variant="destructive" disabled={deletion.isPending} onClick={remove}>
+          <Button variant="destructive" disabled={deletion.isPending || appointments.length > 0} onClick={remove}>
             {t(deletion.isPending ? "actions.deleting" : "actions.delete")}
           </Button>
         )}
