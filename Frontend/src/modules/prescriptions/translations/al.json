@@ -8,6 +8,8 @@
   "visitId": "Vizita #{{id}}",
   "patientId": "Pacienti #{{id}}",
   "actions": {
+    "addMedication": "Shto medikament",
+    "removeMedication": "Hiq medikamentin {{number}}",
     "add": "Shto recetë", "edit": "Ndrysho recetën", "delete": "Fshi", "deletePrescription": "Fshi recetën",
     "addItem": "Shto bar", "editItem": "Ndrysho barin", "deleteItem": "Fshi barin",
     "refresh": "Rifresko", "retry": "Provo përsëri", "clear": "Pastro filtrat", "back": "Kthehu te recetat",
@@ -24,11 +26,14 @@
   "filters": { "search": "Kërko receta", "placeholder": "Emri i pacientit, ID-ja e vizitës ose e recetës", "from": "Nga data", "to": "Deri më", "invalidRange": "Data e fundit nuk mund të jetë para datës së fillimit." },
   "table": { "label": "Regjistri i recetave", "empty": "Ende nuk ka receta", "noMatches": "Asnjë recetë nuk përputhet me këta filtra" },
   "pagination": { "label": "Faqëzimi i recetave", "summary": "Po shfaqen recetat {{start}}–{{end}} nga {{total}}", "page": "Faqja {{page}} nga {{pages}}", "previous": "Faqja e mëparshme", "next": "Faqja tjetër" },
-  "form": { "description": "Zgjidhni një vizitë ekzistuese dhe shënoni datën e recetës. Shënimet janë fakultative.", "selectVisit": "Zgjidhni një vizitë", "noVisits": "Regjistroni një vizitë para se të shtoni një recetë.", "itemDescription": "Shënoni të dhënat e barit për recetën #{{id}}." },
+  "form": {
+    "medicationNumber": "Medikamenti {{number}}",
+    "description": "Zgjidhni një vizitë ekzistuese dhe shënoni datën e recetës. Shënimet janë fakultative.", "selectVisit": "Zgjidhni një vizitë", "noVisits": "Regjistroni një vizitë para se të shtoni një recetë.", "itemDescription": "Shënoni të dhënat e barit për recetën #{{id}}." },
   "references": { "visits": "Të dhënat e vizitave nuk u ngarkuan.", "patients": "Emrat e pacientëve nuk u ngarkuan." },
-  "details": { "description": "Shikoni vizitën e lidhur dhe menaxhoni barnat e recetës.", "summary": "Përmbledhja e recetës", "items": "Barnat e recetës", "noItems": "Kjo recetë nuk përmban barna." },
+  "details": { "description": "Shikoni vizitën e lidhur dhe menaxhoni barnat e recetës.", "summary": "Përmbledhja e recetës", "items": "Medikamentet", "noItems": "Kjo recetë nuk përmban barna." },
   "delete": { "prescription": "Ta fshini recetën #{{id}}? Ky veprim nuk mund të zhbëhet. Receta nuk mund të fshihet për sa kohë përmban barna.", "item": "Ta fshini barin #{{id}} nga receta? Ky veprim nuk mund të zhbëhet." },
   "errors": {
+    "crossPatient": "Recetat dhe medikamentet mund të zhvendosen vetëm brenda të dhënave të të njëjtit pacient.",
     "request": "Kërkesa nuk mund të përfundonte.", "network": "Nuk mund të lidhemi me serverin.", "required": "Plotësoni fushën e detyrueshme të përzgjedhur.",
     "validation": "Kontrolloni vlerat e shënuara dhe provoni përsëri.", "unauthorized": "Hyni përsëri për të vazhduar.",
     "forbidden": "Nuk keni leje për këtë veprim.", "notFound": "Regjistrimi i kërkuar nuk u gjet.",
@@ -37,6 +42,8 @@
   },
   "feedback": { "created": "Receta u krijua.", "updated": "Receta u përditësua.", "deleted": "Receta u fshi.", "itemCreated": "Bari u shtua.", "itemUpdated": "Bari u përditësua.", "itemDeleted": "Bari u fshi." },
   "release": {
+    "requireCompleted": "Përfundo vizitën përpara se ta publikosh recetën.",
+    "requireItems": "Shto të paktën një medikament përpara se ta publikosh recetën.",
     "action": "Publiko recet\u00ebn",
     "label": "Statusi i publikimit",
     "confirm": "B\u00ebjeni k\u00ebt\u00eb recet\u00eb dhe barnat e saj t\u00eb dukshme p\u00ebr pacientin.",

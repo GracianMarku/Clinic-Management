@@ -6,6 +6,7 @@ namespace Clinic_Management.DTOs.Appointment
     public class ReadAppointmentDto
     {
         public int AppointmentId { get; set; }
+        public int? VisitId { get; set; }
         public int PatientId { get; set; } // FK
         public string DoctorId { get; set; }
         public DateTime StartTime { get; set; }

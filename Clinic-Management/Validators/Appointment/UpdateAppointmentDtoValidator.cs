@@ -21,8 +21,6 @@ namespace Clinic_Management.Validators.Appointment
                 .NotEmpty().WithMessage("EndTime is required")
                 .GreaterThan(x => x.StartTime).WithMessage("EndTime must be greater than StartTime");
 
-            RuleFor(x => x.Status)
-                .IsInEnum().WithMessage("Invalid appointment status.");
         }
     }
 }

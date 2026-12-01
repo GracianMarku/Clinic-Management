@@ -10,5 +10,7 @@
         public string Frequency { get; set; }
         public string Duration { get; set; }
         public string? Instructions { get; set; }
+
+        public static string NormalizeMedicationName(string name) => name.Trim().ToLowerInvariant();
     }
 }

@@ -1,7 +1,7 @@
 export const visitStatuses = ["Draft", "Completed"] as const;
 export type VisitStatus = (typeof visitStatuses)[number];
 
-export interface CreateVisitDto {
+export interface UpdateVisitDto {
   patientId: number;
   doctorId: string;
   appointmentId: number | null;
@@ -18,8 +18,11 @@ export interface CreateVisitDto {
   spO2: number | null;
 }
 
-export type UpdateVisitDto = CreateVisitDto;
-export interface Visit extends CreateVisitDto { visitId: number }
+export type CreateVisitDto = Omit<UpdateVisitDto, "patientId" | "doctorId" | "appointmentId"> & (
+  { appointmentId: number; patientId?: never; doctorId?: never } |
+  { appointmentId?: null; patientId: number; doctorId?: string }
+);
+export interface Visit extends UpdateVisitDto { visitId: number }
 
 export interface VisitDocument {
   documentId: number;

@@ -5,7 +5,6 @@ using Clinic_Management.Enums;
 using Clinic_Management.Repositories.Interfaces;
 using Clinic_Management.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
-using System.Xml;
 
 using Clinic_Management.Auth;
 
@@ -93,6 +92,7 @@ namespace Clinic_Management.Services.Implementations
             }
             
             var appointment = _mapper.Map<Appointment>(dto);
+            appointment.Status = AppointmentStatus.Scheduled;
             if (_access.IsReceptionist)
             {
                 appointment.Notes = string.Empty;
@@ -116,52 +116,28 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException($"Appointment with id {id} not found");
             }
 
-            var patient = await _uow.Patients.GetByIdAsync(dto.PatientId, ct);
-            if(patient == null)
+            var scheduleChanged = appointment.PatientId != dto.PatientId || appointment.DoctorId != dto.DoctorId ||
+                appointment.StartTime != dto.StartTime || appointment.EndTime != dto.EndTime;
+            if (scheduleChanged)
             {
-                throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
+                if (appointment.Visit != null ||
+                    appointment.Status is not (AppointmentStatus.Scheduled or AppointmentStatus.CheckedIn))
+                    throw new RequestConflictException("A terminal appointment or an appointment linked to a visit cannot be rescheduled.");
+
+                if (await _uow.Patients.GetByIdAsync(dto.PatientId, ct) == null)
+                    throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
+
+                await ValidateDoctorAsync(dto.DoctorId);
+                if (dto.StartTime >= dto.EndTime)
+                    throw new RequestValidationException("Start time must be before end time.");
+                if (dto.StartTime < DateTime.UtcNow)
+                    throw new RequestValidationException("Appointment cannot be in the past.");
+
+                if (await _uow.Appointments.HasDoctorOverlapForUpdateAsync(dto.DoctorId, dto.StartTime, dto.EndTime, id, ct))
+                    throw new RequestConflictException("Doctor already has an appointment in this time range.");
+                if (await _uow.Appointments.HasPatientOverlapForUpdateAsync(dto.PatientId, dto.StartTime, dto.EndTime, id, ct))
+                    throw new RequestConflictException("Patient already has an appointment in this time range.");
             }
-
-            await ValidateDoctorAsync(dto.DoctorId);
-
-            if (dto.StartTime >= dto.EndTime)
-            {
-                throw new RequestValidationException("Start time must be before end time");
-            }
-
-            if (dto.StartTime < DateTime.UtcNow)
-            {
-                throw new RequestValidationException("Appointment cannot be in the past ");
-            }
-
-            var hasOverlapDoctor = await _uow.Appointments.HasDoctorOverlapForUpdateAsync(
-                dto.DoctorId,
-                dto.StartTime,
-                dto.EndTime,
-                excludeAppointmentId: id,
-                ct
-                );
-
-            if (hasOverlapDoctor)
-            {
-                throw new RequestConflictException("Doctor already has an appointment in this time range");
-            }
-
-            var hasOverlapPatient = await _uow.Appointments.HasPatientOverlapForUpdateAsync(
-                dto.PatientId, 
-                dto.StartTime, 
-                dto.EndTime, 
-                excludeAppointmentId: id, ct
-                );
-
-            if(hasOverlapPatient)
-            {
-                throw new RequestConflictException("Patient already has an appointment in this time range");
-            }
-
-            if ((appointment.PatientId != dto.PatientId || appointment.DoctorId != dto.DoctorId) &&
-                await _uow.Visits.HasVisitForAppointmentAsync(id, ct))
-                throw new RequestConflictException("An appointment linked to a visit cannot be reassigned.");
 
             var (originalReason, originalNotes) = (appointment.Reason, appointment.Notes);
             _mapper.Map(dto, appointment);
@@ -186,7 +162,7 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException($"Appointment with id {id} not found");
             }
 
-            if (await _uow.Visits.HasVisitForAppointmentAsync(id, ct))
+            if (appointment.Visit != null)
                 throw new RequestConflictException("An appointment linked to a visit cannot be deleted.");
 
             _uow.Appointments.Delete(appointment);
@@ -194,16 +170,39 @@ namespace Clinic_Management.Services.Implementations
             await transaction.CommitAsync(ct);
         }
 
-        public async Task<ReadAppointmentDto> CancelAsync(int id, CancellationToken ct)
+        public Task<ReadAppointmentDto> CancelAsync(int id, CancellationToken ct) =>
+            ChangeStatusAsync(id, AppointmentStatus.Cancelled, ct);
+
+        public Task<ReadAppointmentDto> CheckInAsync(int id, CancellationToken ct) =>
+            ChangeStatusAsync(id, AppointmentStatus.CheckedIn, ct);
+
+        public Task<ReadAppointmentDto> MarkNoShowAsync(int id, CancellationToken ct) =>
+            ChangeStatusAsync(id, AppointmentStatus.NoShow, ct);
+
+        private async Task<ReadAppointmentDto> ChangeStatusAsync(int id, AppointmentStatus status, CancellationToken ct)
         {
             await using var transaction = await _uow.BeginSerializableAsync(ct);
             var appointment = await _uow.Appointments.GetByIdAsync(id, ct)
                 ?? throw new KeyNotFoundException("Appointment not found.");
-            if (appointment.Status == AppointmentStatus.Cancelled) return ReadAppointment(appointment);
-            if (appointment.Status is not (AppointmentStatus.Scheduled or AppointmentStatus.CheckedIn))
-                throw new RequestConflictException("Only scheduled or checked-in appointments can be cancelled.");
+            if (appointment.Visit != null && status is (AppointmentStatus.Cancelled or AppointmentStatus.NoShow))
+                throw new RequestConflictException("An appointment linked to a visit cannot be cancelled or marked as no-show.");
 
-            appointment.Status = AppointmentStatus.Cancelled;
+            if (appointment.Status == status)
+                return ReadAppointment(appointment);
+
+            var validTransition = status switch
+            {
+                AppointmentStatus.CheckedIn or AppointmentStatus.NoShow => appointment.Status == AppointmentStatus.Scheduled,
+                AppointmentStatus.Cancelled => appointment.Status is AppointmentStatus.Scheduled or AppointmentStatus.CheckedIn,
+                _ => false
+            };
+            if (!validTransition)
+                throw new RequestConflictException($"An appointment cannot change from {appointment.Status} to {status}.");
+
+            if (status == AppointmentStatus.CheckedIn)
+                await ValidateDoctorAsync(appointment.DoctorId);
+
+            appointment.Status = status;
             await _uow.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return ReadAppointment(appointment);

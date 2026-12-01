@@ -5,7 +5,7 @@ import type { Patient } from "../../patients/sdk/patientsTypes";
 import { useDoctors } from "../../users/hooks/useUsers";
 import { AppointmentsContext } from "../hooks/useAppointments";
 import * as api from "../sdk/appointmentsApi";
-import type { Appointment, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
+import type { Appointment, AppointmentStatusAction, CreateAppointmentDto, UpdateAppointmentDto } from "../sdk/appointmentsTypes";
 
 export default function AppointmentsProvider() {
   const doctorsQuery = useDoctors();
@@ -67,9 +67,9 @@ export default function AppointmentsProvider() {
     return updated;
   }, [refreshAppointments]);
 
-  const cancelAppointment = useCallback(async (id: number) => {
-    await api.cancelAppointment(id);
-    setNotice("cancellation.done");
+  const changeAppointmentStatus = useCallback(async (id: number, action: AppointmentStatusAction) => {
+    await api.changeAppointmentStatus(id, action);
+    setNotice(`transitions.${action}.done`);
     await refreshAppointments();
   }, [refreshAppointments]);
 
@@ -81,9 +81,9 @@ export default function AppointmentsProvider() {
 
   const value = useMemo(() => ({ appointments, isLoading, error, notice, patients, patientsLoading,
     patientsError, doctorsQuery, refreshAppointments, refreshPatients, getAppointment: api.getAppointment,
-    createAppointment, updateAppointment, deleteAppointment, cancelAppointment }),
+    createAppointment, updateAppointment, deleteAppointment, changeAppointmentStatus }),
   [appointments, isLoading, error, notice, patients, patientsLoading, patientsError, doctorsQuery,
-    refreshAppointments, refreshPatients, createAppointment, updateAppointment, deleteAppointment, cancelAppointment]);
+    refreshAppointments, refreshPatients, createAppointment, updateAppointment, deleteAppointment, changeAppointmentStatus]);
 
   return <AppointmentsContext.Provider value={value}><Outlet /></AppointmentsContext.Provider>;
 }

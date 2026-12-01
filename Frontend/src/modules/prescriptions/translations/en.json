@@ -8,6 +8,8 @@
   "visitId": "Visit #{{id}}",
   "patientId": "Patient #{{id}}",
   "actions": {
+    "addMedication": "Add Medication",
+    "removeMedication": "Remove medication {{number}}",
     "add": "Add prescription", "edit": "Edit prescription", "delete": "Delete", "deletePrescription": "Delete prescription",
     "addItem": "Add item", "editItem": "Edit item", "deleteItem": "Delete item",
     "refresh": "Refresh", "retry": "Try again", "clear": "Clear filters", "back": "Back to prescriptions",
@@ -24,11 +26,14 @@
   "filters": { "search": "Search prescriptions", "placeholder": "Patient name, visit ID or prescription ID", "from": "From date", "to": "Through date", "invalidRange": "The end date must be on or after the start date." },
   "table": { "label": "Prescription records", "empty": "No prescriptions yet", "noMatches": "No prescriptions match these filters" },
   "pagination": { "label": "Prescriptions pagination", "summary": "Showing {{start}}–{{end}} of {{total}} prescriptions", "page": "Page {{page}} of {{pages}}", "previous": "Previous page", "next": "Next page" },
-  "form": { "description": "Select an existing visit and enter the prescription date. Notes are optional.", "selectVisit": "Select a visit", "noVisits": "Record a visit before adding a prescription.", "itemDescription": "Enter the prescribed details for prescription #{{id}}. Instructions are optional." },
+  "form": {
+    "medicationNumber": "Medication {{number}}",
+    "description": "Select an existing visit and enter the prescription date. Notes are optional.", "selectVisit": "Select a visit", "noVisits": "Record a visit before adding a prescription.", "itemDescription": "Enter the prescribed details for prescription #{{id}}. Instructions are optional." },
   "references": { "visits": "Visit references could not be loaded.", "patients": "Patient names could not be loaded." },
-  "details": { "description": "Review the linked visit and manage prescription items.", "summary": "Prescription summary", "items": "Prescription items", "noItems": "This prescription has no items." },
+  "details": { "description": "Review the linked visit and manage prescription items.", "summary": "Prescription summary", "items": "Medications", "noItems": "This prescription has no items." },
   "delete": { "prescription": "Delete prescription #{{id}}? This cannot be undone. A prescription cannot be deleted while it contains items.", "item": "Delete prescription item #{{id}}? This cannot be undone." },
   "errors": {
+    "crossPatient": "Prescriptions and medications can only be moved within the same patient’s records.",
     "request": "The request could not be completed.", "network": "Cannot reach the server.", "required": "Complete the highlighted required field.",
     "validation": "Review the entered values and try again.", "unauthorized": "Please sign in again to continue.",
     "forbidden": "You do not have permission for this action.", "notFound": "The requested record could not be found.",
@@ -37,6 +42,8 @@
   },
   "feedback": { "created": "Prescription created.", "updated": "Prescription updated.", "deleted": "Prescription deleted.", "itemCreated": "Item added.", "itemUpdated": "Item updated.", "itemDeleted": "Item deleted." },
   "release": {
+    "requireCompleted": "Complete the visit before publishing this prescription.",
+    "requireItems": "Add at least one medication before publishing this prescription.",
     "action": "Release prescription",
     "label": "Release status",
     "confirm": "Make this prescription and its medication items visible to the patient.",

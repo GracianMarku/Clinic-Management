@@ -6,6 +6,9 @@
   "patientId": "Patient #{{id}}",
   "appointmentId": "Appointment #{{id}}",
   "actions": {
+    "saveDraft": "Save as Draft",
+    "complete": "Complete Visit",
+    "reopen": "Reopen Visit",
     "add": "Add visit", "edit": "Edit visit", "delete": "Delete visit", "view": "View visit",
     "refresh": "Refresh", "retry": "Try again", "clear": "Clear filters", "back": "Back to visits",
     "close": "Close", "cancel": "Cancel", "save": "Save visit", "saving": "Saving…", "deleting": "Deleting…",
@@ -22,16 +25,24 @@
   "table": { "label": "Visit records", "empty": "No visits yet", "emptyHint": "Add a visit to start recording patient encounters.", "noMatches": "No visits match these filters" },
   "pagination": { "label": "Visits pagination", "summary": "Showing {{start}}–{{end}} of {{total}} visits", "page": "Page {{page}} of {{total}}", "previous": "Previous page", "next": "Next page" },
   "form": {
+    "mode": "Visit type",
+    "withAppointment": "With appointment",
+    "withoutAppointment": "Without appointment",
+    "selectAppointment": "Select an appointment",
     "description": "Choose a patient and a doctor, then enter the visit details. The appointment, clinical notes, and vital signs are optional.",
     "selectPatient": "Select a patient", "searchPatient": "Search patients by name", "selectDoctor": "Select doctor", "searchDoctor": "Search doctor",
     "noAppointment": "No linked appointment", "loadingPatients": "Loading patients…", "noPatients": "Add a patient in Patients before creating a visit.",
-    "loadingAppointments": "Loading appointments…", "noAvailableAppointments": "No unlinked appointments are available for this patient.",
+    "loadingAppointments": "Loading appointments…",
+    "noAvailableAppointments": "No appointments ready for a visit. Check in the patient from Appointments.",
+    "refreshAppointments": "Refresh appointments",
     "patientError": "Patient names could not be loaded.", "appointmentError": "Appointments could not be loaded."
   },
   "patientAllergies": {
     "title": "Patient Allergies",
-    "selectPatient": "Select a patient to see their allergy records.",
     "empty": "No recorded allergies",
+    "restricted": "Allergy records are unavailable with your current access.",
+    "error": "Allergy records could not be loaded.",
+    "reaction": "Reaction: {{reaction}}",
     "severeWarning": "Severe allergies are recorded for this patient."
   },
   "references": {
@@ -41,16 +52,24 @@
   },
   "validation": {
     "required": "This field is required.", "length": "This value is too long.", "date": "Enter a valid local date and time.",
-    "status": "Choose a valid visit status.", "appointment": "Choose an available appointment for this patient or leave it unlinked.",
+    "status": "Choose a valid visit status.", "appointment": "Choose a checked-in appointment without a linked visit.",
     "range": "Enter a number from {{min}} to {{max}}.", "integerRange": "Enter a whole number from {{min}} to {{max}}.",
     "dateRange": "The end date must be on or after the start date."
   },
   "errors": {
+    "reopenBeforeDelete": "Reopen the linked visit before deleting it.",
+    "appointmentStatus": "The appointment must be checked in and available for this visit. Refresh and try again.",
+    "appointmentLocked": "The original appointment link cannot be changed.",
+    "reassignment": "A visit with prescriptions or documents cannot be reassigned.",
     "request": "The request could not be completed. Try again.", "network": "Cannot reach the server. Check your connection and try again.",
     "validation": "The server rejected these values. Review the form and try again.", "unauthorized": "Please sign in again to continue.", "forbidden": "You do not have permission to do this.",
     "notFound": "The requested record could not be found.", "conflict": "This action conflicts with existing records.",
-    "appointmentPatient": "The selected appointment belongs to another patient.", "appointmentTaken": "The selected appointment already has a visit.",
+    "appointmentPatient": "The patient and doctor must match the selected appointment.", "appointmentTaken": "The selected appointment already has a visit.",
     "hasDocuments": "This visit cannot be deleted because it has linked documents.", "hasPrescriptions": "This visit cannot be deleted because it has linked prescriptions."
+  },
+  "lifecycle": {
+    "reopenConfirm": "Reopen this visit as a draft? Published prescriptions linked to it will become unpublished.",
+    "completeConfirm": "Complete this visit? A linked appointment will also be marked completed."
   },
   "feedback": { "created": "Visit created.", "updated": "Visit updated.", "deleted": "Visit deleted." },
   "delete": { "description": "Delete visit #{{id}}? This cannot be undone. Visits with linked prescriptions or documents cannot be deleted." },

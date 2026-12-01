@@ -1,5 +1,6 @@
 ﻿using Clinic_Management.Data;
 using Clinic_Management.Entities;
+using Clinic_Management.Enums;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -61,17 +62,9 @@ namespace Clinic_Management.Repositories.Implementations
             return await _db.Visits.AnyAsync(p => p.PatientId == patientId, ct);
         }
 
-       public async Task<bool> HasVisitForAppointmentAsync(int appointmentId, CancellationToken ct = default)
+        public Task<bool> HasDraftsForDoctorAsync(string doctorId, CancellationToken ct)
         {
-            return await _db.Visits.AnyAsync(v => v.AppointmentId == appointmentId, ct);    
-        }
-
-        public async Task<bool> HasVisitForAppointmentUpdateAsync(int appointmentId, int excludeVisitId,  CancellationToken ct = default)
-        {
-            return await _db.Visits.AnyAsync(v =>
-            v.AppointmentId == appointmentId &&
-            v.VisitId != excludeVisitId, ct
-            );
+            return _db.Visits.AnyAsync(v => v.DoctorId == doctorId && v.Status == VisitStatus.Draft, ct);
         }
 
         public async Task<List<Visit>> GetByPatientIdAsync(

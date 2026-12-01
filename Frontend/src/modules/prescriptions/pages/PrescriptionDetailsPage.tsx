@@ -31,14 +31,16 @@ function PrescriptionDetails({ id }: { id: number }) {
   const record = resource.data;
   const visit = record && visits.data?.get(record.visitId);
   const patientId = visit?.patientId;
-  const canRelease = visit?.status === "Completed" && canManage("prescriptions.release", visit.doctorId);
+  const canManageRelease = canManage("prescriptions.release", visit?.doctorId);
+  const canRelease = canManageRelease && visit?.status === "Completed" && !items.loading && !items.error &&
+    !!items.data?.length && !record?.releasedAt;
   const refreshItems = () => { items.refresh(); resource.refresh(); };
 
   return <>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("prescriptionId", { id })}</h1><p className="mt-1 text-sm text-slate-500">{t("details.description")}</p></div>
       {record && !resource.loading && <div className="flex flex-wrap gap-2">
-        {canRelease && !record.releasedAt && <Button size="lg" onClick={() => setPopup({ kind: "release" })}>{t("release.action")}</Button>}
+        {canRelease && <Button size="lg" onClick={() => setPopup({ kind: "release" })}>{t("release.action")}</Button>}
         {canManage("prescriptions.update", visit?.doctorId) && <Button variant="outline" size="lg" onClick={() => setPopup({ kind: "edit" })}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
         {canManage("prescriptions.delete", visit?.doctorId) && <Button variant="destructive" size="lg" onClick={() => setPopup({ kind: "delete" })}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
       </div>}
@@ -56,6 +58,8 @@ function PrescriptionDetails({ id }: { id: number }) {
           <div><dt className="text-xs text-slate-500">{t("release.label")}</dt><dd className="mt-1 text-sm">{t(record.releasedAt ? "release.released" : "release.unreleased")}</dd></div>
           <div className="sm:col-span-3"><dt className="text-xs text-slate-500">{t("fields.notes")}</dt><dd className="mt-1 text-sm wrap-anywhere whitespace-pre-wrap">{record.notes || t("notProvided")}</dd></div>
         </dl>
+        {canManageRelease && !record.releasedAt && visit && !canRelease && !items.loading && !items.error &&
+          <p className="text-sm text-slate-500">{t(visit.status === "Completed" ? "release.requireItems" : "release.requireCompleted")}</p>}
         {[visits, patients].map((reference, index) => reference.error && <PrescriptionFeedback key={index} {...reference} />)}
       </section>
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">

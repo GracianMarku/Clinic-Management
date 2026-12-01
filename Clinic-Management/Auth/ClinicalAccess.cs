@@ -41,8 +41,9 @@ public sealed class ClinicalAccess(ClinicDbContext db, IHttpContextAccessor http
         if (!IsDoctor) return db.Visits.Where(_ => false);
         var doctorId = UserId;
         var patients = Patients();
-        return db.Visits.Where(v => patients.Any(p => p.PatientId == v.PatientId) &&
-            (v.Status == VisitStatus.Completed || (!completedHistory && v.DoctorId == doctorId)));
+        return db.Visits.Where(v =>
+            (v.Status == VisitStatus.Completed && patients.Any(p => p.PatientId == v.PatientId)) ||
+            (!completedHistory && v.Status == VisitStatus.Draft && v.DoctorId == doctorId));
     }
 
     public IQueryable<Prescription> Prescriptions(bool completedHistory = false)

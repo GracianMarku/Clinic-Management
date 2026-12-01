@@ -1,5 +1,6 @@
 ﻿using Clinic_Management.DTOs.Prescription;
 using FluentValidation;
+using Clinic_Management.Validators.PrescriptionItem;
 
 namespace Clinic_Management.Validators.Prescription
 {
@@ -12,6 +13,10 @@ namespace Clinic_Management.Validators.Prescription
 
             RuleFor(x => x.Date)
                 .NotEmpty().WithMessage("Date is required.");
+
+            RuleForEach(x => x.Items)
+                .NotNull().WithMessage("A medication is required.")
+                .SetValidator(new PrescriptionMedicationDtoValidator());
         }
     }
 }

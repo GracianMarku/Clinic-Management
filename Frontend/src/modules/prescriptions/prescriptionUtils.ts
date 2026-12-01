@@ -1,6 +1,7 @@
 import { isVisitId } from "../visits/visitUtils";
 import type { VisitReference } from "./hooks/usePrescriptions";
 import type { Prescription } from "./sdk/prescriptionsTypes";
+import type { PrescriptionMedicationInput } from "./sdk/prescriptionItemsTypes";
 
 export interface Filters { search: string; from: string; to: string }
 export const blankFilters: Filters = { search: "", from: "", to: "" };
@@ -8,6 +9,32 @@ export const itemFields = [
   { key: "medicationName", max: 200 }, { key: "dose", max: 100 },
   { key: "frequency", max: 100 }, { key: "duration", max: 100 },
 ] as const;
+
+export function readMedication(fields: FormData, prefix = ""): PrescriptionMedicationInput {
+  const value = (key: string) => String(fields.get(prefix + key) ?? "").trim();
+  return {
+    medicationName: value("medicationName"),
+    dose: value("dose"),
+    frequency: value("frequency"),
+    duration: value("duration"),
+    instructions: value("instructions") || null,
+  };
+}
+
+export function validateMedicationBatch(fields: FormData, rowIds: number[]): string | undefined {
+  const names = new Set<string>();
+  for (const id of rowIds) {
+    const prefix = `medication-${id}-`;
+    for (const { key, max } of itemFields) {
+      const value = String(fields.get(prefix + key) ?? "");
+      if (!value.trim()) return "errors.required";
+      if (value.length > max) return "errors.validation";
+    }
+    const name = readMedication(fields, prefix).medicationName.toLowerCase();
+    if (names.has(name)) return "errors.duplicate";
+    names.add(name);
+  }
+}
 
 export function parsePrescriptionId(value?: string): number | null {
   const id = value && /^\d+$/.test(value) ? Number(value) : 0;

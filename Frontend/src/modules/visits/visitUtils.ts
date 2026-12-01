@@ -1,5 +1,5 @@
 import { appointmentDate, dateKey, toLocalDateTime, validDateTime } from "../appointments/appointmentUtils";
-import { visitStatuses, type CreateVisitDto, type Visit, type VisitStatus } from "./sdk/visitsTypes";
+import { visitStatuses, type UpdateVisitDto, type Visit, type VisitStatus } from "./sdk/visitsTypes";
 
 export interface VisitFilters {
   search: string;
@@ -44,7 +44,7 @@ export function formatVisitDate(value: string, language: string, fallback: strin
     : fallback;
 }
 
-export function initialVisit(visit?: Visit): CreateVisitDto {
+export function initialVisit(visit?: Visit): UpdateVisitDto {
   if (visit) {
     return {
       patientId: visit.patientId,
@@ -70,8 +70,8 @@ export function initialVisit(visit?: Visit): CreateVisitDto {
   };
 }
 
-export function validateVisit(values: CreateVisitDto): Partial<Record<keyof CreateVisitDto, string>> {
-  const errors: Partial<Record<keyof CreateVisitDto, string>> = {};
+export function validateVisit(values: UpdateVisitDto): Partial<Record<keyof UpdateVisitDto, string>> {
+  const errors: Partial<Record<keyof UpdateVisitDto, string>> = {};
   if (!isVisitId(values.patientId)) errors.patientId = "validation.required";
   if (!values.doctorId.trim()) errors.doctorId = "validation.required";
   else if (values.doctorId.length > 100) errors.doctorId = "validation.length";
@@ -93,10 +93,10 @@ export function validateVisit(values: CreateVisitDto): Partial<Record<keyof Crea
   return errors;
 }
 
-export function toVisitDto(values: CreateVisitDto, original?: Visit): CreateVisitDto {
+export function toVisitDto(values: UpdateVisitDto, originalDate?: string): UpdateVisitDto {
   return {
     ...values,
-    visitDate: original && values.visitDate === toLocalDateTime(original.visitDate) ? original.visitDate : new Date(values.visitDate).toISOString(),
+    visitDate: originalDate && values.visitDate === toLocalDateTime(originalDate) ? originalDate : new Date(values.visitDate).toISOString(),
     bloodPressure: values.bloodPressure?.trim() || null,
     complaint: values.complaint?.trim() || null,
     anamnesis: values.anamnesis?.trim() || null,
@@ -104,4 +104,8 @@ export function toVisitDto(values: CreateVisitDto, original?: Visit): CreateVisi
     diagnosis: values.diagnosis?.trim() || null,
     treatmentPlan: values.treatmentPlan?.trim() || null,
   };
+}
+
+export function canDeleteVisit(visit: Visit): boolean {
+  return visit.status !== "Completed" || visit.appointmentId === null;
 }

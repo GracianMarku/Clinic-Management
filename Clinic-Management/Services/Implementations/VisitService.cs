@@ -46,43 +46,31 @@ namespace Clinic_Management.Services.Implementations
         public async Task<ReadVisitDto> CreateAsync(CreateVisitDto dto, CancellationToken ct = default)
         {
             await using var transaction = await _uow.BeginSerializableAsync(ct);
-            var patient = await _uow.Patients.GetByIdAsync(dto.PatientId, ct);
-
-            if(patient == null)
-            {
-                throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
-            }
-
-            var doctorId = await ResolveDoctorAsync(dto.DoctorId);
-            if(dto.AppointmentId.HasValue)
-            {
-                var appoitment = await _uow.Appointments.GetByIdAsync(dto.AppointmentId.Value, ct);
-
-                if(appoitment == null)
-                {
-                    throw new KeyNotFoundException($"Appointment with id {dto.AppointmentId} not found");
-                }
-
-                if(appoitment.PatientId != dto.PatientId)
-                {
-                    throw new RequestConflictException("Appointment does not belong  to the select patient");
-                }
-
-                if (appoitment.DoctorId != doctorId ||
-                    (_access.IsDoctor && appoitment.Status is AppointmentStatus.Cancelled or AppointmentStatus.NoShow))
-                    throw new RequestConflictException("The appointment is incompatible with this visit.");
-
-                var hasVisit = await _uow.Visits.HasVisitForAppointmentAsync(dto.AppointmentId.Value, ct);
-
-                if (hasVisit)
-                {
-                    throw new RequestConflictException("Appointment already has a visit");
-                }
-            }
-
-
             var visit = _mapper.Map<Visit>(dto);
-            visit.DoctorId = doctorId;
+            if (dto.AppointmentId is int appointmentId)
+            {
+                var appointment = await GetAppointmentAsync(appointmentId, ct);
+                if (appointment.Status != AppointmentStatus.CheckedIn)
+                    throw new RequestConflictException("The appointment must be checked in before creating a visit.");
+                if (appointment.Visit != null)
+                    throw new RequestConflictException("Appointment already has a visit.");
+                if ((dto.PatientId.HasValue && dto.PatientId != appointment.PatientId) ||
+                    (dto.DoctorId != null && !string.Equals(dto.DoctorId, appointment.DoctorId, StringComparison.Ordinal)))
+                    throw new RequestConflictException("The patient and doctor must match the appointment.");
+
+                visit.PatientId = appointment.PatientId;
+                visit.DoctorId = await ResolveDoctorAsync(appointment.DoctorId);
+                if (visit.Status == VisitStatus.Completed)
+                    appointment.Status = AppointmentStatus.Completed;
+            }
+            else
+            {
+                if (dto.PatientId is not int patientId)
+                    throw new RequestValidationException("PatientId is required without an appointment.");
+                await _access.RequirePatientAsync(patientId, ct);
+                visit.PatientId = patientId;
+                visit.DoctorId = await ResolveDoctorAsync(dto.DoctorId);
+            }
 
             await _uow.Visits.CreateAsync(visit, ct);
             await _uow.SaveChangesAsync(ct);
@@ -102,48 +90,44 @@ namespace Clinic_Management.Services.Implementations
             }
 
             _access.RequireVisitOwner(visit);
-            var reassigning = visit.PatientId != dto.PatientId || visit.DoctorId != dto.DoctorId;
-            if (reassigning && !_access.IsAdmin) throw new ForbiddenOperationException();
-            if (reassigning && (await _uow.Documents.HasDocumentsAsync(id, ct) ||
-                await _uow.Prescriptions.HasPrescriptionForVisitAsync(id, ct)))
-                throw new RequestConflictException("A visit with clinical records cannot be reassigned.");
-            var doctorId = visit.DoctorId == dto.DoctorId ? visit.DoctorId : await ResolveDoctorAsync(dto.DoctorId);
+            if (visit.AppointmentId != dto.AppointmentId)
+                throw new RequestConflictException("The appointment link cannot be changed after visit creation.");
 
-            var patient = await _uow.Patients.GetByIdAsync(dto.PatientId, ct);
-
-            if (patient == null)
+            var doctorId = visit.DoctorId;
+            if (visit.PatientId != dto.PatientId || visit.DoctorId != dto.DoctorId)
             {
-                throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
+                if (!_access.IsAdmin) throw new ForbiddenOperationException();
+                if (visit.AppointmentId.HasValue)
+                    throw new RequestConflictException("The patient and doctor of a linked visit cannot be changed.");
+                if (await _uow.Documents.HasDocumentsAsync(id, ct) ||
+                    await _uow.Prescriptions.HasPrescriptionForVisitAsync(id, ct))
+                    throw new RequestConflictException("A visit with clinical records cannot be reassigned.");
+
+                await _access.RequirePatientAsync(dto.PatientId, ct);
+                if (visit.DoctorId != dto.DoctorId)
+                    doctorId = await ResolveDoctorAsync(dto.DoctorId);
             }
 
-            if (dto.AppointmentId.HasValue)
+            var reopening = visit.Status == VisitStatus.Completed && dto.Status == VisitStatus.Draft;
+            if (reopening)
             {
-                var appoitment = await _uow.Appointments.GetByIdAsync(dto.AppointmentId.Value, ct);
-
-                if (appoitment == null)
-                {
-                    throw new KeyNotFoundException($"Appointment with id {dto.AppointmentId} not found");
-                }
-
-                if (appoitment.PatientId != dto.PatientId)
-                {
-                    throw new RequestConflictException("Appointment does not belong  to the select patient");
-                }
-
-                if (appoitment.DoctorId != doctorId || (_access.IsDoctor && visit.AppointmentId != dto.AppointmentId &&
-                    appoitment.Status is AppointmentStatus.Cancelled or AppointmentStatus.NoShow))
-                    throw new RequestConflictException("The appointment is incompatible with this visit.");
-
-                var hasVisit = await _uow.Visits.HasVisitForAppointmentUpdateAsync(dto.AppointmentId.Value, id, ct);
-
-                if(hasVisit)
-                {
-                    throw new RequestConflictException("This appointment already has another visit");
-                }
-            }
-
-            if (visit.Status == VisitStatus.Completed && dto.Status != VisitStatus.Completed)
+                if (doctorId == visit.DoctorId)
+                    await ResolveDoctorAsync(doctorId);
                 await _uow.Prescriptions.RevokeReleasesForVisitAsync(id, ct);
+            }
+
+            if (visit.Status != dto.Status && visit.AppointmentId is int appointmentId)
+            {
+                var appointment = await GetAppointmentAsync(appointmentId, ct);
+                if (appointment.PatientId != visit.PatientId || appointment.DoctorId != visit.DoctorId)
+                    throw new RequestConflictException("The patient and doctor must match the appointment.");
+                if (reopening && appointment.Status is (AppointmentStatus.Completed or AppointmentStatus.CheckedIn))
+                    appointment.Status = AppointmentStatus.CheckedIn;
+                else if (!reopening && appointment.Status == AppointmentStatus.CheckedIn)
+                    appointment.Status = AppointmentStatus.Completed;
+                else
+                    throw new RequestConflictException("The appointment status is incompatible with this visit transition.");
+            }
 
             _mapper.Map(dto, visit);
             visit.DoctorId = doctorId;
@@ -156,14 +140,27 @@ namespace Clinic_Management.Services.Implementations
 
         }
 
-        private async Task<string> ResolveDoctorAsync(string requestedDoctorId)
+        private async Task<Appointment> GetAppointmentAsync(int appointmentId, CancellationToken ct)
+        {
+            return await _uow.Appointments.GetByIdAsync(appointmentId, ct)
+                ?? throw new KeyNotFoundException($"Appointment with id {appointmentId} not found.");
+        }
+
+        private async Task<string> ResolveDoctorAsync(string? requestedDoctorId)
         {
             if (_access.IsDoctor)
             {
-                if (!string.Equals(requestedDoctorId, _access.UserId, StringComparison.Ordinal))
+                if (requestedDoctorId != null && !string.Equals(requestedDoctorId, _access.UserId, StringComparison.Ordinal))
                     throw new ForbiddenOperationException();
-                return _access.UserId;
+                requestedDoctorId = _access.UserId;
             }
+            else if (!_access.IsAdmin)
+            {
+                throw new ForbiddenOperationException();
+            }
+
+            if (string.IsNullOrWhiteSpace(requestedDoctorId))
+                throw new RequestValidationException("DoctorId is required when selecting a doctor.");
 
             var doctor = await _users.FindByIdAsync(requestedDoctorId);
             if (doctor == null || !CurrentAccount.HasValidRole(doctor, await _users.GetRolesAsync(doctor), nameof(UserRole.Doctor)))
@@ -182,6 +179,9 @@ namespace Clinic_Management.Services.Implementations
             }
 
             _access.RequireVisitOwner(visit);
+            if (visit.AppointmentId.HasValue && visit.Status == VisitStatus.Completed)
+                throw new RequestConflictException("Reopen the linked visit before deleting it.");
+
             var hasDocument = await _uow.Documents.HasDocumentsAsync(id, ct);
 
             if (hasDocument)

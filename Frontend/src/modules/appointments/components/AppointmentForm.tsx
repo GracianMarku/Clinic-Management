@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useAppointments } from "../hooks/useAppointments";
 import { appointmentErrorKey } from "../sdk/appointmentsApi";
-import { AppointmentStatus, appointmentStatuses, type Appointment } from "../sdk/appointmentsTypes";
-import { appointmentFormValues, toAppointmentDto, validateAppointment, type AppointmentErrors } from "../appointmentUtils";
+import type { Appointment } from "../sdk/appointmentsTypes";
+import { appointmentFormValues, canReschedule, toAppointmentDto, validateAppointment, type AppointmentErrors } from "../appointmentUtils";
 import type { AppointmentValues } from "../types";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
   onSavingChange: (saving: boolean) => void;
   onCancel: () => void;
 }
-const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", status: AppointmentStatus.Scheduled, reason: "", notes: "" };
+const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", reason: "", notes: "" };
 
 export default function AppointmentForm({ initialValues, onSave, onCancel, onSavingChange }: Props) {
   const can = usePermissions();
@@ -27,28 +27,25 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
   const submitting = useRef(false);
   const [values, setValues] = useState<AppointmentValues>(() => initialValues ? appointmentFormValues(initialValues) : { ...blank });
   const [errors, setErrors] = useState<AppointmentErrors>({});
-  const fields = ["patientId", "doctorId", "startTime", "endTime", "status", "reason", "notes"] as const;
-  const required = ["patientId", "doctorId", "startTime", "endTime", "status"];
+  const fields = ["patientId", "doctorId", "startTime", "endTime", "reason", "notes"] as const;
+  const required = ["patientId", "doctorId", "startTime", "endTime"];
   const selectedPatient = patients.find((patient) => patient.patientId === values.patientId);
   const doctors = doctorsQuery.data;
   const selectedDoctor = doctors?.find((doctor) => doctor.id === values.doctorId);
   const doctorsUnavailable = !doctors?.length;
+  const scheduleLocked = !!initialValues && !canReschedule(initialValues);
+  const referencesUnavailable = !scheduleLocked && (patientsLoading || !!patientsError || !patients.length || doctorsUnavailable);
 
   function update(field: keyof AppointmentValues, value: string) {
-    if (field === "status") {
-      const status = appointmentStatuses.find((item) => item === value);
-      if (status) setValues((current) => ({ ...current, status }));
-    } else {
-      setValues((current) => ({ ...current, [field]: field === "patientId" ? Number(value) : value }));
-    }
+    setValues((current) => ({ ...current, [field]: field === "patientId" ? Number(value) : value }));
     setErrors({});
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || patientsLoading || patientsError || doctorsUnavailable) return;
+    if (submitting.current || referencesUnavailable) return;
     setRequestError(null);
-    const nextErrors = validateAppointment(values, patients, new Date(), initialValues);
-    if (values.doctorId && !selectedDoctor) nextErrors.doctorId = "validation.doctor";
+    const nextErrors = scheduleLocked ? {} : validateAppointment(values, patients, new Date(), initialValues);
+    if (!scheduleLocked && values.doctorId && !selectedDoctor) nextErrors.doctorId = "validation.doctor";
     setErrors(nextErrors);
     const first = Object.keys(nextErrors)[0];
     if (first) { document.getElementById(`${id}-${first}`)?.focus(); return; }
@@ -68,10 +65,10 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
   return <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
     <p className="text-xs text-slate-500">{t("form.requiredHint", { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
     {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
-    {initialValues && <p className="text-xs text-slate-500">{t("form.editHint")}</p>}
-    {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
-    {patientsError && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{t("references.error")} {t(patientsError)}</p><Button type="button" variant="outline" disabled={saving} onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
-    {!patientsLoading && !patientsError && !patients.length && <p role="status" className="text-sm text-slate-500">{t("references.empty")}</p>}
+    {initialValues && <p className="text-xs text-slate-500">{t(scheduleLocked ? "form.scheduleLocked" : "form.editHint")}</p>}
+    {!scheduleLocked && patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
+    {!scheduleLocked && patientsError && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{t("references.error")} {t(patientsError)}</p><Button type="button" variant="outline" disabled={saving} onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
+    {!scheduleLocked && !patientsLoading && !patientsError && !patients.length && <p role="status" className="text-sm text-slate-500">{t("references.empty")}</p>}
     {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
     <fieldset disabled={saving} className="space-y-5">
     <div className="grid gap-4 sm:grid-cols-2">{fields.filter((field) => (field !== "reason" && field !== "notes") || can("appointments.notes.write")).map((field) => {
@@ -84,7 +81,10 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
       };
       return <div key={field} className={field === "reason" || field === "notes" ? "min-w-0 sm:col-span-2" : "min-w-0"}>
         <label htmlFor={fieldId} className="text-sm font-medium text-slate-700">{t(`form.${field}`)}{required.includes(field) && <span className="ml-1 text-destructive" aria-hidden="true">*</span>}</label>
-        {field === "patientId" ? <SearchableSelect
+        {scheduleLocked && (field === "patientId" || field === "doctorId") ? <input {...shared} readOnly value={field === "patientId"
+          ? selectedPatient ? `${selectedPatient.firstName} ${selectedPatient.lastName}` : values.patientId
+          : selectedDoctor?.fullName ?? t("references.doctorUnavailable")} />
+          : field === "patientId" ? <SearchableSelect
             id={fieldId}
             className={shared.className}
             aria-invalid={shared["aria-invalid"]}
@@ -127,14 +127,13 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
             </div>}
             {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
           </>
-          : field === "status" ? <select {...shared}>{appointmentStatuses.map((status) => <option key={status} value={status}>{t(`statuses.${status}`)}</option>)}</select>
           : field === "notes" ? <textarea {...shared} rows={3} />
-          : field === "startTime" || field === "endTime" ? <input {...shared} type="datetime-local" step={60} />
+          : field === "startTime" || field === "endTime" ? <input {...shared} type="datetime-local" step={60} readOnly={scheduleLocked} />
           : <input {...shared} type="text" />}
         {errors[field] && <p id={`${fieldId}-error`} className="mt-1 text-xs text-destructive">{t(errors[field])}</p>}
       </div>;
     })}</div>
-    <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button type="button" variant="outline" size="lg" onClick={onCancel}>{t("actions.cancel")}</Button><Button type="submit" size="lg" disabled={patientsLoading || !!patientsError || !patients.length || doctorsUnavailable}>{t(saving ? "actions.saving" : initialValues ? "actions.saveChanges" : "actions.save")}</Button></div>
+    <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4"><Button type="button" variant="outline" size="lg" onClick={onCancel}>{t("actions.cancel")}</Button><Button type="submit" size="lg" disabled={referencesUnavailable}>{t(saving ? "actions.saving" : initialValues ? "actions.saveChanges" : "actions.save")}</Button></div>
     </fieldset>
   </form>;
 }

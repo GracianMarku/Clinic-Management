@@ -8,9 +8,9 @@ import { getAppointment } from "../../appointments/sdk/appointmentsApi";
 import { useVisitResource, useVisits } from "../hooks/useVisits";
 import DeleteVisitPopup from "../popups/DeleteVisitPopup";
 import EditVisitPopup from "../popups/EditVisitPopup";
+import VisitStatusPopup from "../popups/VisitStatusPopup";
 import { getVisit, getVisitDocuments, getVisitPrescriptions } from "../sdk/visitsApi";
-import type { Visit } from "../sdk/visitsTypes";
-import { clinicalKeys, formatVisitDate, isVisitId, vitalKeys } from "../visitUtils";
+import { canDeleteVisit, clinicalKeys, formatVisitDate, isVisitId, vitalKeys } from "../visitUtils";
 
 function DetailsSection({ title, children }: { title: string; children: ReactNode }) {
   return <section className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5">
@@ -37,6 +37,7 @@ function VisitAppointment({ id }: { id: number }) {
     {appointment.data && !appointment.error && <dl className="grid gap-4 sm:grid-cols-2">
       <DetailField label={t("fields.appointmentId")}>{t("appointmentId", { id })}</DetailField>
       <DetailField label={t("details.appointmentTime")}>{formatVisitDate(appointment.data.startTime, i18n.language, t("notProvided"))}</DetailField>
+      <DetailField label={t("fields.status")}>{t(`appointments:statuses.${appointment.data.status}`)}</DetailField>
     </dl>}
   </>;
 }
@@ -82,35 +83,43 @@ function VisitDetails({ id }: { id: number }) {
   const navigate = useNavigate();
   const load = useCallback((signal: AbortSignal) => getVisit(id, signal), [id]);
   const resource = useVisitResource(load);
-  const [savedVisit, setSavedVisit] = useState<Visit>();
-  const [dialog, setDialog] = useState<"edit" | "delete">();
-  const visit = savedVisit ?? resource.data;
+  const [dialog, setDialog] = useState<"edit" | "delete" | "status">();
+  const [savedHere, setSavedHere] = useState(false);
+  const visit = resource.data;
+  const patientName = visit && patients.data?.get(visit.patientId);
   const doctorName = doctorsQuery.data?.find((doctor) => doctor.id === visit?.doctorId)?.fullName;
   const display = (value: string | number | null) => value ?? t("notProvided");
   const close = () => setDialog(undefined);
+  function refreshVisit() {
+    setSavedHere(true);
+    resource.refresh();
+  }
 
   return <>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("details.title", { id })}</h1><p className="mt-1 text-sm text-slate-500">{t("details.description")}</p></div>
-      {visit && <div className="flex flex-wrap gap-2">
+      {visit && !resource.isLoading && !resource.error && <div className="flex flex-wrap gap-2">
+        {canManage("visits.update", visit.doctorId) && <Button size="lg" onClick={() => setDialog("status")}>{t(visit.status === "Draft" ? "actions.complete" : "actions.reopen")}</Button>}
         {canManage("visits.update", visit.doctorId) && <Button size="lg" variant="outline" onClick={() => setDialog("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
-        {canManage("visits.delete", visit.doctorId) && <Button size="lg" variant="destructive" onClick={() => setDialog("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
+        {canDeleteVisit(visit) && canManage("visits.delete", visit.doctorId) && <Button size="lg" variant="destructive" onClick={() => setDialog("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
       </div>}
     </div>
-    {notice === "feedback.updated" && savedVisit && <p role="status" className="text-sm font-medium text-teal-800">{t(notice)}</p>}
+    {savedHere && notice === "feedback.updated" && <p role="status" className="text-sm font-medium text-teal-800">{t(notice)}</p>}
     <ResourceFeedback {...resource} />
     {visit && <>
       <div className="grid gap-4 xl:grid-cols-2">
         <DetailsSection title={t("sections.summary")}>
           <dl className="grid gap-4 sm:grid-cols-2">
-            <DetailField label={t("fields.patientId")}><Link to={`/patients/${visit.patientId}`} className="font-medium text-primary underline-offset-4 hover:underline">{patients.data?.get(visit.patientId) ?? t("patientId", { id: visit.patientId })}</Link></DetailField>
+            <DetailField label={t("fields.patientId")}>{patientName
+              ? <Link to={`/patients/${visit.patientId}`} className="font-medium text-primary underline-offset-4 hover:underline">{patientName}</Link>
+              : t("patientId", { id: visit.patientId })}</DetailField>
             <DetailField label={t("fields.doctorId")}>{doctorName ?? t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable")}</DetailField>
             <DetailField label={t("fields.visitDate")}><time dateTime={visit.visitDate}>{formatVisitDate(visit.visitDate, i18n.language, t("notProvided"))}</time></DetailField>
             <DetailField label={t("fields.status")}>{t(`status.${visit.status}`)}</DetailField>
           </dl>
         </DetailsSection>
         <DetailsSection title={t("sections.appointment")}>
-          {visit.appointmentId === null ? <p className="text-sm text-slate-500">{t("details.noAppointment")}</p> : canManage("appointments.read", visit.doctorId) ? <VisitAppointment key={visit.appointmentId} id={visit.appointmentId} /> : <p className="text-sm text-slate-500">{t("references.appointmentRestricted")}</p>}
+          {visit.appointmentId === null ? <p className="text-sm text-slate-500">{t("details.noAppointment")}</p> : canManage("appointments.read", visit.doctorId) ? <VisitAppointment key={`${visit.appointmentId}-${visit.status}`} id={visit.appointmentId} /> : <p className="text-sm text-slate-500">{t("references.appointmentRestricted")}</p>}
         </DetailsSection>
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
@@ -123,7 +132,8 @@ function VisitDetails({ id }: { id: number }) {
         </dl></DetailsSection>
       </div>
       <RelatedRecords key={visit.status} id={visit.visitId} />
-      {dialog === "edit" && <EditVisitPopup visit={visit} onClose={close} onSaved={setSavedVisit} />}
+      {dialog === "edit" && <EditVisitPopup visit={visit} onClose={close} onSaved={refreshVisit} />}
+      {dialog === "status" && <VisitStatusPopup visit={visit} onClose={close} onSaved={refreshVisit} />}
       {dialog === "delete" && <DeleteVisitPopup id={visit.visitId} onClose={close} onDeleted={() => navigate("/visits", { replace: true })} />}
     </>}
   </>;

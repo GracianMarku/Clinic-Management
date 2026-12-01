@@ -19,6 +19,7 @@ function VisitsState() {
   const [notice, setNotice] = useState<string | null>(null);
   const mounted = useRef(false);
   const refresh = visits.refresh;
+  const refreshPatients = patients.refresh;
 
   useEffect(() => {
     mounted.current = true;
@@ -29,8 +30,9 @@ function VisitsState() {
     if (mounted.current) {
       setNotice(message);
       refresh();
+      refreshPatients();
     }
-  }, [refresh]);
+  }, [refresh, refreshPatients]);
 
   async function createVisit(dto: CreateVisitDto) {
     const created = await api.createVisit(dto);
