@@ -1,5 +1,8 @@
 ﻿using Clinic_Management.DTOs.Documents;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Clinic_Management.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
@@ -16,6 +19,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
         public async Task<IActionResult> GetAll(CancellationToken ct)
         {
             var documents = await _documentService.GetAllAsync(ct);
@@ -23,6 +27,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
         public async Task<IActionResult> GetById(int id, CancellationToken ct)
         {
             var document = await _documentService.GetByIdAsync(id, ct);
@@ -30,16 +35,21 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.Staff)]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(12 * 1024 * 1024)]
         public async Task<IActionResult> Create([FromForm] CreateDocumentDto dto, CancellationToken ct)
         {
             var created = await _documentService.CreateAsync(dto, ct);
 
+            if (User.IsInRole(nameof(UserRole.Receptionist)))
+                return StatusCode(StatusCodes.Status201Created, new DocumentUploadReceiptDto(created.DocumentId, created.UploadedAt));
+
             return CreatedAtAction(nameof(GetById), new { id = created.DocumentId }, created);
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateDocumentDto dto, CancellationToken ct)
         {
             var updated = await _documentService.UpdateAsync(id, dto, ct);
@@ -47,6 +57,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
             await _documentService.DeleteAsync(id, ct);
@@ -55,6 +66,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet("{id:int}/download")]
+        [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
         public async Task<IActionResult> Download(int id, CancellationToken ct)
         {
             var document = await _documentService.GetFileAsync(id, ct);
@@ -63,6 +75,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet("{id:int}/preview")]
+        [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
         public async Task<IActionResult> Preview(int id, CancellationToken ct)
         {
             var document = await _documentService.GetFileAsync(id, ct);

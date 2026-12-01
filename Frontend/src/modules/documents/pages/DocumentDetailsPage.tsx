@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { ArrowLeft, Eye, Pencil, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function DocumentDetails({ id }: { id: number }) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("documents");
   const { notice } = useDocuments();
   const navigate = useNavigate();
@@ -30,10 +32,10 @@ function DocumentDetails({ id }: { id: number }) {
       <div className="min-w-0"><h1 className="text-2xl font-semibold tracking-tight wrap-anywhere sm:text-3xl">{record?.fileName?.trim() || t("details.title")}</h1>
         <p className="mt-1 text-sm text-slate-500">{t("details.description")}</p></div>
       {record && <div className="flex flex-wrap items-start gap-2">
-        <Button variant="outline" onClick={() => setPopup("preview")}><Eye aria-hidden="true" />{t("actions.preview")}</Button>
-        <DocumentDownloadButton record={record} />
-        <Button variant="outline" onClick={() => setPopup("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>
-        <Button variant="destructive" onClick={() => setPopup("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>
+        {can("documents.preview") && <Button variant="outline" onClick={() => setPopup("preview")}><Eye aria-hidden="true" />{t("actions.preview")}</Button>}
+        {can("documents.download") && <DocumentDownloadButton record={record} />}
+        {can("documents.update") && <Button variant="outline" onClick={() => setPopup("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
+        {can("documents.delete") && <Button variant="destructive" onClick={() => setPopup("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
       </div>}
     </div>
     {notice && <p role="status" className="text-sm font-medium text-teal-800">{t(notice)}</p>}

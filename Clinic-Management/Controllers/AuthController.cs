@@ -1,5 +1,7 @@
 ﻿using Clinic_Management.DTOs.Auth;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
@@ -16,13 +18,23 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPost("register")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
             await _authService.RegisterAsync(dto);
             return Ok(new { message = "User registered successfully" });
         }
 
+        [HttpPost("patient-accounts")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        public async Task<ActionResult<PatientAccountDto>> ProvisionPatient(CreatePatientAccountDto dto, CancellationToken ct)
+        {
+            var account = await _authService.ProvisionPatientAsync(dto, ct);
+            return StatusCode(StatusCodes.Status201Created, account);
+        }
+
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(LoginDto dto)
         {
             var result = await _authService.LoginAsync(dto);

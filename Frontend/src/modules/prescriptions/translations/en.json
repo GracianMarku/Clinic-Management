@@ -35,5 +35,13 @@
     "conflict": "This action conflicts with an existing record.", "hasItems": "This prescription cannot be deleted while it contains items.",
     "future": "The prescription date cannot be in the future (UTC).", "duplicate": "This medication is already on the selected prescription."
   },
-  "feedback": { "created": "Prescription created.", "updated": "Prescription updated.", "deleted": "Prescription deleted.", "itemCreated": "Item added.", "itemUpdated": "Item updated.", "itemDeleted": "Item deleted." }
+  "feedback": { "created": "Prescription created.", "updated": "Prescription updated.", "deleted": "Prescription deleted.", "itemCreated": "Item added.", "itemUpdated": "Item updated.", "itemDeleted": "Item deleted." },
+  "release": {
+    "action": "Release prescription",
+    "label": "Release status",
+    "confirm": "Make this prescription and its medication items visible to the patient.",
+    "released": "Released",
+    "unreleased": "Not released",
+    "done": "Prescription released."
+  }
 }

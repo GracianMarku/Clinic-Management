@@ -166,5 +166,27 @@
     "conflict": "Veprimi pengohet nga t\u00eb dh\u00ebnat e lidhura. Pacient\u00ebt me vizita nuk mund t\u00eb fshihen.",
     "invalidId": "ID e pacientit \u00ebsht\u00eb e pavlefshme.",
     "details": "Detajet e pacientit nuk mund t\u00eb ngarkohen."
+  },
+  "account": {
+    "tab": "Llogaria",
+    "title": "Llogaria në portalin e pacientëve",
+    "status": "Statusi i llogarisë",
+    "statusUnavailable": "Statusi i llogarisë nuk është i disponueshëm",
+    "linked": "Llogaria ekziston",
+    "emailUnavailable": "Email-i nuk është i disponueshëm",
+    "action": "Krijo llogari p\u00ebr pacientin",
+    "description": "Për të krijuar një llogari në portal, pacienti duhet të ketë të paktën një vizitë të përfunduar.",
+    "email": "Email-i i pacientit",
+    "password": "Fjal\u00ebkalimi fillestar",
+    "confirmPassword": "Konfirmo fjalëkalimin",
+    "invalidEmail": "Vendosni një adresë email-i të vlefshme me deri në 256 karaktere.",
+    "passwordRequirements": "Përdorni të paktën gjashtë karaktere, duke përfshirë një shifër.",
+    "passwordMismatch": "Fjalëkalimet duhet të përputhen.",
+    "created": "Llogaria e pacientit u krijua.",
+    "validation": "Serveri i refuzoi të dhënat e llogarisë. Kontrolloni email-in dhe fjalëkalimin dhe provoni përsëri.",
+    "ineligible": "P\u00ebr t\u00eb krijuar k\u00ebt\u00eb llogari nevojitet nj\u00eb vizit\u00eb e p\u00ebrfunduar.",
+    "duplicatePatient": "Ky pacient ka tashmë një llogari në portal.",
+    "duplicateEmail": "Kjo adresë email-i përdoret tashmë nga një llogari.",
+    "conflict": "Llogaria nuk u krijua p\u00ebr shkak t\u00eb nj\u00eb konflikti. Provoni p\u00ebrs\u00ebri."
   }
 }

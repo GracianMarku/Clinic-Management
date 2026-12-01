@@ -5,7 +5,7 @@ import { itemFields } from "../prescriptionUtils";
 import type { PrescriptionItem } from "../sdk/prescriptionItemsTypes";
 
 export default function PrescriptionItemsTable({ items, onEdit, onDelete }: {
-  items: PrescriptionItem[]; onEdit: (id: number) => void; onDelete: (id: number) => void;
+  items: PrescriptionItem[]; onEdit?: (id: number) => void; onDelete?: (id: number) => void;
 }) {
   const { t } = useTranslation("prescriptions");
   if (!items.length) return <p className="px-5 py-8 text-center text-sm text-slate-500">{t("details.noItems")}</p>;
@@ -19,8 +19,8 @@ export default function PrescriptionItemsTable({ items, onEdit, onDelete }: {
           <th scope="row" className="px-5 py-4 font-medium wrap-anywhere">{item.medicationName}</th>
           {(["dose", "frequency", "duration", "instructions"] as const).map((field) => <td key={field} className="max-w-64 px-5 py-4 wrap-anywhere whitespace-pre-wrap">{item[field] || t("notProvided")}</td>)}
           <td className="px-5 py-4"><div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon-lg" aria-label={t("actions.editItemFor", { id: item.prescriptionItemId })} onClick={() => onEdit(item.prescriptionItemId)}><Pencil aria-hidden="true" /></Button>
-            <Button variant="ghost" size="icon-lg" aria-label={t("actions.deleteItemFor", { id: item.prescriptionItemId })} onClick={() => onDelete(item.prescriptionItemId)}><Trash2 aria-hidden="true" /></Button>
+            {onEdit && <Button variant="ghost" size="icon-lg" aria-label={t("actions.editItemFor", { id: item.prescriptionItemId })} onClick={() => onEdit(item.prescriptionItemId)}><Pencil aria-hidden="true" /></Button>}
+            {onDelete && <Button variant="ghost" size="icon-lg" aria-label={t("actions.deleteItemFor", { id: item.prescriptionItemId })} onClick={() => onDelete(item.prescriptionItemId)}><Trash2 aria-hidden="true" /></Button>}
           </div></td>
         </tr>)}
       </tbody>

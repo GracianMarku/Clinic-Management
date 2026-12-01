@@ -8,6 +8,9 @@ using Clinic_Management.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+using System.Data;
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Services.Implementations
 {
     public class UserService : IUserService
@@ -32,7 +35,7 @@ namespace Clinic_Management.Services.Implementations
             return doctors.Select(d => new ReadDoctorDto
             {
                 Id = d.Id,
-                FullName = string.IsNullOrWhiteSpace(d.FullName) ? d.UserName ?? d.Id : d.FullName
+                FullName = string.IsNullOrWhiteSpace(d.FullName) ? d.Id : d.FullName
             })
                 .OrderBy(d => d.FullName)
                 .ToList();
@@ -65,6 +68,7 @@ namespace Clinic_Management.Services.Implementations
 
         public async Task UpdateUserAsync(string id, UpdateUserDto dto, CancellationToken ct = default)
         {
+            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             var user = await _userManager.FindByIdAsync(id);
 
             if (user == null)
@@ -74,17 +78,17 @@ namespace Clinic_Management.Services.Implementations
 
             if (string.IsNullOrWhiteSpace(dto.FullName))
             {
-                throw new ArgumentException("Full name is required");
+                throw new RequestValidationException("Full name is required");
             }
 
             if (string.IsNullOrWhiteSpace(dto.Email))
             {
-                throw new ArgumentException("Email is required");
+                throw new RequestValidationException("Email is required");
             }
 
             if (string.IsNullOrWhiteSpace(dto.Role))
             {
-                throw new ArgumentException("Role is required");
+                throw new RequestValidationException("Role is required");
             }
 
             var email = dto.Email.Trim().ToLower();
@@ -94,7 +98,7 @@ namespace Clinic_Management.Services.Implementations
 
             if (existingUser != null && existingUser.Id != id)
             {
-                throw new InvalidOperationException("A user with this email already exists");
+                throw new RequestConflictException("A user with this email already exists");
             }
 
             var existingRole = await _roleManager.FindByNameAsync(role);
@@ -105,6 +109,8 @@ namespace Clinic_Management.Services.Implementations
             }
 
             role = existingRole.Name!;
+            if (!Enum.GetNames<UserRole>().Contains(role) || user.PatientId.HasValue != (role == nameof(UserRole.Patient)))
+                throw new ForbiddenOperationException();
 
             var currentRoles = await _userManager.GetRolesAsync(user);
 
@@ -116,11 +122,9 @@ namespace Clinic_Management.Services.Implementations
 
                 if (admins.Count <= 1)
                 {
-                    throw new InvalidOperationException("Cannot change the role of the last administrator");
+                    throw new RequestConflictException("Cannot change the role of the last administrator");
                 }
             }
-
-            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
 
             user.FullName = dto.FullName.Trim();
             user.Email = email;
@@ -141,6 +145,7 @@ namespace Clinic_Management.Services.Implementations
                     .AddToRoleAsync(user, role);
 
                 EnsureIdentitySuccess(addResult);
+                EnsureIdentitySuccess(await _userManager.UpdateSecurityStampAsync(user));
             }
 
             await transaction.CommitAsync(ct);
@@ -151,6 +156,7 @@ namespace Clinic_Management.Services.Implementations
     bool confirm = false,
     CancellationToken ct = default)
         {
+            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             var user = await _userManager.FindByIdAsync(id);
 
             if (user == null)
@@ -166,7 +172,7 @@ namespace Clinic_Management.Services.Implementations
 
                 if (admins.Count <= 1)
                 {
-                    throw new InvalidOperationException(
+                    throw new RequestConflictException(
                         "Cannot delete the last administrator");
                 }
             }
@@ -176,13 +182,13 @@ namespace Clinic_Management.Services.Implementations
 
             if (appointments.Any() && !confirm)
             {
-                throw new InvalidOperationException(
+                throw new RequestConflictException(
                     $"This user has {appointments.Count} upcoming appointments. Confirmation is required.");
             }
 
             var result = await _userManager.DeleteAsync(user);
-
             EnsureIdentitySuccess(result);
+            await transaction.CommitAsync(ct);
         }
 
         public async Task<List<UpcomingAppointmentDto>> GetUpcomingAppointmentsAsync(
@@ -214,7 +220,7 @@ namespace Clinic_Management.Services.Implementations
                 var errors = string.Join(" | ",
                     result.Errors.Select(e => e.Description));
 
-                throw new ArgumentException(errors);
+                throw new RequestValidationException(errors);
             }
         }
     }

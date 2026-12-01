@@ -1,10 +1,13 @@
 ﻿using Clinic_Management.DTOs.Visit;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
 {
     [ApiController]
+    [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
     [Route("api/[controller]")]
     public class VisitController : ControllerBase
     {

@@ -18,6 +18,7 @@ interface AppointmentsState {
   getAppointment: (id: number, signal?: AbortSignal) => Promise<Appointment>;
   createAppointment: (dto: CreateAppointmentDto) => Promise<Appointment>;
   updateAppointment: (id: number, dto: UpdateAppointmentDto) => Promise<Appointment>;
+  cancelAppointment: (id: number) => Promise<void>;
   deleteAppointment: (id: number) => Promise<void>;
 }
 

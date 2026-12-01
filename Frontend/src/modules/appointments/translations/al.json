@@ -153,5 +153,11 @@
     "doctorOverlap": "Mjeku ka nj\u00eb termin n\u00eb k\u00ebt\u00eb orar. Zgjidhni nj\u00eb orar ose mjek tjet\u00ebr.",
     "patientOverlap": "Pacienti ka nj\u00eb termin n\u00eb k\u00ebt\u00eb orar. Zgjidhni nj\u00eb orar tjet\u00ebr.",
     "invalidId": "ID e terminit \u00ebsht\u00eb e pavlefshme."
+  },
+  "cancellation": {
+    "action": "Anulo terminin",
+    "confirm": "Ta anuloni terminin p\u00ebr {{name}}?",
+    "pending": "Po anulohet\u2026",
+    "done": "Termini u anulua."
   }
 }

@@ -1,3 +1,4 @@
+import { useCanManageClinicalRecord } from "@/modules/auth/hooks/usePermissions";
 import { ArrowLeft, ArrowRight, ClipboardCheck, Eye, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function VisitsTable({ rows, names, total, page, pageSize, filtered, onPage, onClear, onEdit, onDelete }: Props) {
+  const canManage = useCanManageClinicalRecord();
   const { t, i18n } = useTranslation("visits");
   const { doctorsQuery } = useVisits();
   const doctorFallback = t(doctorsQuery.isPending ? "references.doctorsLoading" : "references.doctorUnavailable");
@@ -46,8 +48,8 @@ export default function VisitsTable({ rows, names, total, page, pageSize, filter
             <td className="px-5 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${visit.status === "Completed" ? "bg-teal-50 text-teal-800" : "bg-slate-100 text-slate-700"}`}>{t(`status.${visit.status}`)}</span></td>
             <td className="px-5 py-4"><div className="flex items-center gap-1">
               <Button variant="ghost" size="icon-lg" nativeButton={false} render={<Link to={`/visits/${visit.visitId}`} />} aria-label={t("actions.viewFor", { id: visit.visitId })} title={t("actions.view")}><Eye aria-hidden="true" /></Button>
-              <Button variant="ghost" size="icon-lg" onClick={() => onEdit(visit)} aria-label={t("actions.editFor", { id: visit.visitId })} title={t("actions.edit")}><Pencil aria-hidden="true" /></Button>
-              <Button variant="ghost" size="icon-lg" onClick={() => onDelete(visit)} aria-label={t("actions.deleteFor", { id: visit.visitId })} title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>
+              {canManage("visits.update", visit.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onEdit(visit)} aria-label={t("actions.editFor", { id: visit.visitId })} title={t("actions.edit")}><Pencil aria-hidden="true" /></Button>}
+              {canManage("visits.delete", visit.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onDelete(visit)} aria-label={t("actions.deleteFor", { id: visit.visitId })} title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>}
             </div></td>
           </tr>)}
         </tbody>

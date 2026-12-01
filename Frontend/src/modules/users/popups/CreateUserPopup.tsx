@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usersQueryKey } from "../hooks/useUsers";
 import { createUser } from "../sdk/usersApi";
-import { UserRole } from "../sdk/usersTypes";
+import { staffRoles, type StaffRole } from "@/modules/auth/permissions";
 
 interface CreateUserPopupProps {
   open: boolean;
@@ -22,7 +22,7 @@ export default function CreateUserPopup({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>(UserRole.Doctor);
+  const [role, setRole] = useState<StaffRole>("Doctor");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -50,7 +50,7 @@ export default function CreateUserPopup({
       setFullName("");
       setEmail("");
       setPassword("");
-      setRole(UserRole.Doctor);
+      setRole("Doctor");
 
       const filters = { queryKey: usersQueryKey, exact: true };
       // The initial request may have started before this user was registered.
@@ -148,11 +148,11 @@ export default function CreateUserPopup({
               id="user-role"
               value={role}
               onChange={(event) =>
-                setRole(event.target.value as UserRole)
+                setRole(event.target.value as StaffRole)
               }
               className="w-full rounded-lg border p-3"
             >
-              {Object.values(UserRole).map((value) => (
+              {staffRoles.map((value) => (
                 <option key={value} value={value}>{t(`roles.${value}`)}</option>
               ))}
             </select>

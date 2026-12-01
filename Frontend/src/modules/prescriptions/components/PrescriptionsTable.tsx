@@ -1,3 +1,4 @@
+import { useCanManageClinicalRecord } from "@/modules/auth/hooks/usePermissions";
 import { ArrowLeft, ArrowRight, Eye, Pencil, Pill, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function PrescriptionsTable({ records, page, size, total, filtered, onPage, onClear, onEdit, onDelete }: Props) {
+  const canManage = useCanManageClinicalRecord();
   const { t, i18n } = useTranslation("prescriptions");
   const { patients, visits } = usePrescriptions();
   if (!records.length) return <div className="grid justify-items-center gap-3 p-10 text-center">
@@ -35,11 +37,11 @@ export default function PrescriptionsTable({ records, page, size, total, filtere
               <th scope="row" className="px-5 py-4 font-medium"><Link to={path} className="text-primary hover:underline">#{id}</Link></th>
               <td className="px-5 py-4">{patientId === undefined ? t("unavailable") : patients.data?.get(patientId) ?? t("patientId", { id: patientId })}</td>
               <td className="px-5 py-4"><Link to={"/visits/" + visitId} className="text-primary hover:underline">{t("visitId", { id: visitId })}</Link></td>
-              <td className="px-5 py-4 whitespace-nowrap"><time dateTime={date}>{formatPrescriptionDay(date, i18n.language, t("unavailable"))}</time></td>
+              <td className="px-5 py-4 whitespace-nowrap"><time dateTime={date}>{formatPrescriptionDay(date, i18n.language, t("unavailable"))}</time><p className="mt-1 text-xs text-slate-500">{t(record.releasedAt ? "release.released" : "release.unreleased")}</p></td>
               <td className="px-5 py-4"><div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon-lg" nativeButton={false} render={<Link to={path} />} aria-label={t("actions.viewFor", { id })}><Eye aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon-lg" onClick={() => onEdit(record)} aria-label={t("actions.editFor", { id })}><Pencil aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon-lg" onClick={() => onDelete(record)} aria-label={t("actions.deleteFor", { id })}><Trash2 aria-hidden="true" /></Button>
+                {canManage("prescriptions.update", visits.data?.get(visitId)?.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onEdit(record)} aria-label={t("actions.editFor", { id })}><Pencil aria-hidden="true" /></Button>}
+                {canManage("prescriptions.delete", visits.data?.get(visitId)?.doctorId) && <Button variant="ghost" size="icon-lg" onClick={() => onDelete(record)} aria-label={t("actions.deleteFor", { id })}><Trash2 aria-hidden="true" /></Button>}
               </div></td>
             </tr>;
           })}

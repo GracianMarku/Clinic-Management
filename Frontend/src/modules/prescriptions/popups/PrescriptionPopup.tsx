@@ -12,11 +12,12 @@ interface Props {
   onSuccess?: () => void;
   submit?: (fields: FormData) => Promise<void>;
   deleting?: boolean;
+  submitLabel?: string;
   disabled?: boolean;
   children?: ReactNode;
 }
 
-export default function PrescriptionPopup({ title, description, onClose, onSuccess, submit, deleting, disabled, children }: Props) {
+export default function PrescriptionPopup({ title, description, onClose, onSuccess, submit, submitLabel, deleting, disabled, children }: Props) {
   const { t } = useTranslation("prescriptions");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -59,7 +60,7 @@ export default function PrescriptionPopup({ title, description, onClose, onSucce
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(error)}</p>}
           <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("actions.cancel")}</Button>
-            {submit && <Button type="submit" variant={deleting ? "destructive" : "default"} disabled={busy || disabled}>{t(deleting ? (busy ? "actions.deleting" : "actions.delete") : (busy ? "actions.saving" : "actions.save"))}</Button>}
+            {submit && <Button type="submit" variant={deleting ? "destructive" : "default"} disabled={busy || disabled}>{!busy && submitLabel ? submitLabel : t(deleting ? (busy ? "actions.deleting" : "actions.delete") : (busy ? "actions.saving" : "actions.save"))}</Button>}
           </div>
         </form>
       </Dialog.Popup>

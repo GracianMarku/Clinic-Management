@@ -35,5 +35,13 @@
     "conflict": "Ky veprim bie ndesh me një regjistrim ekzistues.", "hasItems": "Kjo recetë nuk mund të fshihet për sa kohë përmban barna.",
     "future": "Data e recetës nuk mund të jetë në të ardhmen (UTC).", "duplicate": "Ky bar gjendet tashmë në recetën e zgjedhur."
   },
-  "feedback": { "created": "Receta u krijua.", "updated": "Receta u përditësua.", "deleted": "Receta u fshi.", "itemCreated": "Bari u shtua.", "itemUpdated": "Bari u përditësua.", "itemDeleted": "Bari u fshi." }
+  "feedback": { "created": "Receta u krijua.", "updated": "Receta u përditësua.", "deleted": "Receta u fshi.", "itemCreated": "Bari u shtua.", "itemUpdated": "Bari u përditësua.", "itemDeleted": "Bari u fshi." },
+  "release": {
+    "action": "Publiko recet\u00ebn",
+    "label": "Statusi i publikimit",
+    "confirm": "B\u00ebjeni k\u00ebt\u00eb recet\u00eb dhe barnat e saj t\u00eb dukshme p\u00ebr pacientin.",
+    "released": "E publikuar",
+    "unreleased": "E papublikuar",
+    "done": "Receta u publikua."
+  }
 }

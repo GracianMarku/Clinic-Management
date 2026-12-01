@@ -8,7 +8,7 @@ import * as items from "../sdk/prescriptionItemsApi";
 import * as api from "../sdk/prescriptionsApi";
 
 async function loadVisits(signal: AbortSignal): Promise<Map<number, VisitReference>> {
-  return new Map((await getVisits(signal)).map(({ visitId, patientId, visitDate }) => [visitId, { visitId, patientId, visitDate }]));
+  return new Map((await getVisits(signal)).map(({ visitId, patientId, visitDate, doctorId, status }) => [visitId, { visitId, patientId, visitDate, doctorId, status }]));
 }
 
 async function loadPatients(signal: AbortSignal): Promise<Map<number, string>> {
@@ -40,10 +40,11 @@ function PrescriptionsState() {
     createPrescription: (dto) => save(api.createPrescription(dto), "feedback.created", prescriptions.refresh),
     updatePrescription: (id, dto) => save(api.updatePrescription(id, dto), "feedback.updated", prescriptions.refresh),
     deletePrescription: (id) => save(api.deletePrescription(id), "feedback.deleted", prescriptions.refresh),
+    releasePrescription: (id) => save(api.releasePrescription(id), "release.done", prescriptions.refresh),
     getPrescriptionItems: items.getPrescriptionItems,
-    createPrescriptionItem: (dto) => save(items.createPrescriptionItem(dto), "feedback.itemCreated"),
-    updatePrescriptionItem: (id, dto) => save(items.updatePrescriptionItem(id, dto), "feedback.itemUpdated"),
-    deletePrescriptionItem: (id) => save(items.deletePrescriptionItem(id), "feedback.itemDeleted"),
+    createPrescriptionItem: (dto) => save(items.createPrescriptionItem(dto), "feedback.itemCreated", prescriptions.refresh),
+    updatePrescriptionItem: (id, dto) => save(items.updatePrescriptionItem(id, dto), "feedback.itemUpdated", prescriptions.refresh),
+    deletePrescriptionItem: (id) => save(items.deletePrescriptionItem(id), "feedback.itemDeleted", prescriptions.refresh),
   }}><Outlet /></PrescriptionsContext.Provider>;
 }
 

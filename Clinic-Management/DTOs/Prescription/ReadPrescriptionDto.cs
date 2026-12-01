@@ -6,5 +6,7 @@
         public int VisitId { get; set; }
         public DateTime Date { get; set; }
         public string? Notes { get; set; }
+        public DateTime? ReleasedAt { get; set; }
+        public string? ReleasedByUserId { get; set; }
     }
 }

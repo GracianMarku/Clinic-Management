@@ -3,27 +3,31 @@ using Clinic_Management.Entities;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class PrescriptionItemRepository : IPrescriptionItemRepository
     {
         private readonly ClinicDbContext _db;
+        private readonly ClinicalAccess _access;
 
-        public PrescriptionItemRepository(ClinicDbContext db)
+        public PrescriptionItemRepository(ClinicDbContext db, ClinicalAccess access)
         {
             _db = db;
+            _access = access;
         }
 
         public async Task<List<PrescriptionItem>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _db.PrescriptionItems
+            return await _access.PrescriptionItems()
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
 
         public async Task<PrescriptionItem?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.PrescriptionItems.FirstOrDefaultAsync(p => p.PrescriptionItemId == id, ct);
+            return await _access.PrescriptionItems().FirstOrDefaultAsync(p => p.PrescriptionItemId == id, ct);
         }
 
         public async Task CreateAsync(PrescriptionItem prescriptionItem, CancellationToken ct = default)

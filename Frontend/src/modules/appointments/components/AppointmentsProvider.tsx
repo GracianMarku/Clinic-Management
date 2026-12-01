@@ -67,6 +67,12 @@ export default function AppointmentsProvider() {
     return updated;
   }, [refreshAppointments]);
 
+  const cancelAppointment = useCallback(async (id: number) => {
+    await api.cancelAppointment(id);
+    setNotice("cancellation.done");
+    await refreshAppointments();
+  }, [refreshAppointments]);
+
   const deleteAppointment = useCallback(async (id: number) => {
     await api.deleteAppointment(id);
     setNotice("feedback.deleted");
@@ -75,9 +81,9 @@ export default function AppointmentsProvider() {
 
   const value = useMemo(() => ({ appointments, isLoading, error, notice, patients, patientsLoading,
     patientsError, doctorsQuery, refreshAppointments, refreshPatients, getAppointment: api.getAppointment,
-    createAppointment, updateAppointment, deleteAppointment }),
+    createAppointment, updateAppointment, deleteAppointment, cancelAppointment }),
   [appointments, isLoading, error, notice, patients, patientsLoading, patientsError, doctorsQuery,
-    refreshAppointments, refreshPatients, createAppointment, updateAppointment, deleteAppointment]);
+    refreshAppointments, refreshPatients, createAppointment, updateAppointment, deleteAppointment, cancelAppointment]);
 
   return <AppointmentsContext.Provider value={value}><Outlet /></AppointmentsContext.Provider>;
 }

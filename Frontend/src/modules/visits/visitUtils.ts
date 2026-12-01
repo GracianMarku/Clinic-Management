@@ -46,8 +46,22 @@ export function formatVisitDate(value: string, language: string, fallback: strin
 
 export function initialVisit(visit?: Visit): CreateVisitDto {
   if (visit) {
-    const { visitId: _visitId, ...values } = visit;
-    return { ...values, visitDate: toLocalDateTime(visit.visitDate) };
+    return {
+      patientId: visit.patientId,
+      doctorId: visit.doctorId,
+      appointmentId: visit.appointmentId,
+      visitDate: toLocalDateTime(visit.visitDate),
+      status: visit.status,
+      complaint: visit.complaint,
+      anamnesis: visit.anamnesis,
+      physicalExam: visit.physicalExam,
+      diagnosis: visit.diagnosis,
+      treatmentPlan: visit.treatmentPlan,
+      temperature: visit.temperature,
+      bloodPressure: visit.bloodPressure,
+      heartRate: visit.heartRate,
+      spO2: visit.spO2,
+    };
   }
   return {
     patientId: 0, doctorId: "", appointmentId: null, visitDate: toLocalDateTime(new Date().toISOString()).slice(0, 16), status: "Draft",

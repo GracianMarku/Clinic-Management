@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { getPatients } from "../../patients/sdk/patientsApi";
@@ -16,8 +17,9 @@ export function useDocument(id: number) {
 }
 
 export function useDocumentReferences() {
+  const can = usePermissions();
   const patients = useQuery({ queryKey: ["documents", "patients"], queryFn: ({ signal }) => getPatients(signal) });
-  const visits = useQuery({ queryKey: ["documents", "visits"], queryFn: ({ signal }) => getVisits(signal) });
+  const visits = useQuery({ queryKey: ["documents", "visits"], enabled: can("visits.read"), queryFn: ({ signal }) => getVisits(signal) });
   return { patients, visits };
 }
 

@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
+using Clinic_Management.Enums;
+
 namespace Clinic_Management.Data
 {
     public static class IdentitySeeder
     {
         public static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
         {
-            string[] roles = { "Admin", "Doctor", "Receptionist" };
+            var roles = Enum.GetNames<UserRole>();
 
             foreach(var role in roles)
             {

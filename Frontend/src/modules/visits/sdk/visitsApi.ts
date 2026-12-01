@@ -1,6 +1,7 @@
 import axios from "axios";
 import apiClient from "@/lib/apiClient";
-import type { CreateVisitDto, UpdateVisitDto, Visit, VisitDocument, VisitPrescription } from "./visitsTypes";
+import type { Prescription } from "../../prescriptions/sdk/prescriptionsTypes";
+import type { CreateVisitDto, UpdateVisitDto, Visit, VisitDocument } from "./visitsTypes";
 
 const endpoint = "/api/Visit";
 
@@ -24,8 +25,8 @@ export async function deleteVisit(id: number): Promise<void> {
   await apiClient.delete<void>(endpoint, { params: { id } });
 }
 
-export async function getVisitPrescriptions(id: number, signal: AbortSignal): Promise<VisitPrescription[]> {
-  const { data } = await apiClient.get<VisitPrescription[]>("/api/Prescription", { signal });
+export async function getVisitPrescriptions(id: number, signal: AbortSignal): Promise<Prescription[]> {
+  const { data } = await apiClient.get<Prescription[]>("/api/Prescription", { signal });
   return data.filter((prescription) => prescription.visitId === id);
 }
 

@@ -3,27 +3,31 @@ using Clinic_Management.Entities;
 using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class PatientAllergyRepository : IPatientAllergyRepository
     {
         private readonly ClinicDbContext _db;
+        private readonly ClinicalAccess _access;
 
-        public PatientAllergyRepository(ClinicDbContext db)
+        public PatientAllergyRepository(ClinicDbContext db, ClinicalAccess access)
         {
             _db = db;
+            _access = access;
         }
 
         public async Task<List<PatientAllergy>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _db.PatientAllergies
+            return await _access.Allergies()
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
 
         public async Task<PatientAllergy?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.PatientAllergies.FirstOrDefaultAsync(p => p.PatientAllergyId == id, ct);
+            return await _access.Allergies().FirstOrDefaultAsync(p => p.PatientAllergyId == id, ct);
         }
 
         public async Task CreateAsync(PatientAllergy patientAllergy, CancellationToken ct  = default)
@@ -58,7 +62,7 @@ namespace Clinic_Management.Repositories.Implementations
     int patientId,
     CancellationToken ct = default)
         {
-            return await _db.PatientAllergies
+            return await _access.Allergies()
                 .AsNoTracking()
                 .Where(p => p.PatientId == patientId)
                 .ToListAsync(ct);

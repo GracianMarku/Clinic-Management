@@ -1,6 +1,8 @@
 ﻿using Clinic_Management.DTOs.Appointment;
 using Clinic_Management.DTOs.User;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinic_Management.Controllers
@@ -18,6 +20,7 @@ namespace Clinic_Management.Controllers
 
 
         [HttpGet("doctors")]
+        [Authorize(Policy = AuthorizationPolicies.Staff)]
         public async Task<ActionResult<List<ReadDoctorDto>>> GetDoctors()
         {
             var doctors = await _userService.GetDoctorsAsync();
@@ -26,6 +29,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<ActionResult<List<ReadUserDto>>> GetAll(CancellationToken ct = default)
         {
             var users = await _userService.GetAllUsers(ct);
@@ -34,6 +38,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Update(string id, UpdateUserDto dto, CancellationToken ct = default)
         {
             await _userService.UpdateUserAsync(id, dto, ct);
@@ -42,6 +47,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<IActionResult> Delete(
     string id,
     [FromQuery] bool confirm = false,
@@ -53,6 +59,7 @@ namespace Clinic_Management.Controllers
         }
 
         [HttpGet("{id}/upcoming-appointments")]
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         public async Task<ActionResult<List<UpcomingAppointmentDto>>> GetUpcomingAppointments(
     string id,
     CancellationToken ct = default)

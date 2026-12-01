@@ -4,20 +4,24 @@ using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 
+using Clinic_Management.Auth;
+
 namespace Clinic_Management.Repositories.Implementations
 {
     public class DocumentRepository : IDocumentRepository
     {
         private readonly ClinicDbContext _db;
+        private readonly ClinicalAccess _access;
     
-        public DocumentRepository(ClinicDbContext db)
+        public DocumentRepository(ClinicDbContext db, ClinicalAccess access)
         {
             _db = db;
+            _access = access;
         }
 
         public async Task<List<Document>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _db.Documents
+            return await _access.Documents()
                 .AsNoTracking()
                 .Include(d => d.Patient)
                 .OrderByDescending(d => d.UploadedAt)
@@ -26,7 +30,7 @@ namespace Clinic_Management.Repositories.Implementations
 
         public async Task<Document?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _db.Documents
+            return await _access.Documents()
                 .Include(d => d.Patient)
                 .FirstOrDefaultAsync(d => d.DocumentId == id, ct);
         }

@@ -1,6 +1,6 @@
 import axios from "axios";
 import apiClient from "@/lib/apiClient";
-import type { CreateDocumentDto, DocumentMetadata, UpdateDocumentDto } from "./documentsTypes";
+import type { CreateDocumentDto, DocumentMetadata, DocumentUploadReceipt, UpdateDocumentDto } from "./documentsTypes";
 
 const path = "/api/Document";
 
@@ -12,14 +12,14 @@ export async function getDocument(id: number, signal?: AbortSignal): Promise<Doc
   return (await apiClient.get<DocumentMetadata>(`${path}/${id}`, { signal })).data;
 }
 
-export async function uploadDocument(dto: CreateDocumentDto): Promise<DocumentMetadata> {
+export async function uploadDocument(dto: CreateDocumentDto): Promise<DocumentUploadReceipt> {
   const form = new FormData();
   form.append("PatientId", String(dto.patientId));
   if (dto.visitId !== null) form.append("VisitId", String(dto.visitId));
   form.append("Type", String(dto.type));
   form.append("Description", dto.description ?? "");
   form.append("File", dto.file);
-  return (await apiClient.postForm<DocumentMetadata>(path, form)).data;
+  return (await apiClient.postForm<DocumentUploadReceipt>(path, form)).data;
 }
 
 export async function updateDocument(id: number, dto: UpdateDocumentDto): Promise<DocumentMetadata> {

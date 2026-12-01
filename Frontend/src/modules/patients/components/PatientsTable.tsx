@@ -1,4 +1,5 @@
-﻿
+﻿import { usePermissions } from "@/modules/auth/hooks/usePermissions";
+
 import { ArrowLeft, ArrowRight, Eye, Pencil, SearchX, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -28,6 +29,7 @@ export default function PatientsTable({
   onClear,
   filtered,
 }: Props) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("patients");
 
   const dates = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
@@ -165,7 +167,7 @@ export default function PatientsTable({
                       <Eye aria-hidden="true" />
                     </Button>
 
-                    <Button
+                    {can("patients.update") && <Button
                       variant="ghost"
                       size="icon-lg"
                       onClick={() => onEdit(patient)}
@@ -175,10 +177,10 @@ export default function PatientsTable({
                       title={t("actions.edit")}
                     >
                       <Pencil aria-hidden="true" />
-                    </Button>
-                    <Button variant="ghost" size="icon-lg" onClick={() => onDelete(patient)}
+                    </Button>}
+                    {can("patients.delete") && <Button variant="ghost" size="icon-lg" onClick={() => onDelete(patient)}
                       aria-label={t("actions.deleteFor", { name: `${patient.firstName} ${patient.lastName}` })}
-                      title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>
+                      title={t("actions.delete")}><Trash2 aria-hidden="true" /></Button>}
                   </div>
                 </td>
               </tr>

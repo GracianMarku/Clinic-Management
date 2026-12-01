@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
 import { CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ export default function UpcomingAppointments({ entries, status, patientNames, re
   patientNames?: ReadonlyMap<number, string>;
   retry: () => void;
 }) {
+  const can = usePermissions();
   const { t, i18n } = useTranslation("dashboard");
   const doctors = useDoctors();
   const doctorFallback = t(doctors.isPending ? "appointments:references.doctorsLoading" : "appointments:references.doctorUnavailable");
@@ -50,7 +52,7 @@ export default function UpcomingAppointments({ entries, status, patientNames, re
               <tr key={appointment.appointmentId} className="hover:bg-slate-50/70">
                 <th scope="row" className="px-6 py-4 font-normal">
                   <p className="font-medium text-slate-800">{patientNames?.get(appointment.patientId) ?? t("appointments.patientId", { id: appointment.patientId })}</p>
-                  {appointment.reason && <p className="mt-1 wrap-anywhere text-xs text-slate-500">{appointment.reason}</p>}
+                  {can("appointments.notes.read") && (can("clinical.manageAny") || patientNames?.has(appointment.patientId)) && appointment.reason && <p className="mt-1 wrap-anywhere text-xs text-slate-500">{appointment.reason}</p>}
                 </th>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <time dateTime={start.toISOString()}>

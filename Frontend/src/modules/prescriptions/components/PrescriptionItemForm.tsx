@@ -1,3 +1,4 @@
+import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
 import { usePrescriptions } from "../hooks/usePrescriptions";
 import PrescriptionPopup from "../popups/PrescriptionPopup";
@@ -9,14 +10,15 @@ const control = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py
 export default function PrescriptionItemForm({ id, initial, onClose, onSave }: {
   id: number; initial?: PrescriptionItem; onClose: () => void; onSave: (dto: CreatePrescriptionItemDto) => Promise<void>;
 }) {
+  const can = usePermissions();
   const { t } = useTranslation("prescriptions");
   const { prescriptions } = usePrescriptions();
   return <PrescriptionPopup title={t(initial ? "actions.editItem" : "actions.addItem")} description={t("form.itemDescription", { id })} onClose={onClose}
     submit={async (fields) => {
       const value = (name: string) => String(fields.get(name) ?? "").trim();
-      await onSave({ prescriptionId: initial ? Number(fields.get("prescriptionId")) : id, medicationName: value("medicationName"), dose: value("dose"), frequency: value("frequency"), duration: value("duration"), instructions: value("instructions") || null });
+      await onSave({ prescriptionId: initial && can("clinical.manageAny") ? Number(fields.get("prescriptionId")) : id, medicationName: value("medicationName"), dose: value("dose"), frequency: value("frequency"), duration: value("duration"), instructions: value("instructions") || null });
     }}>
-    {initial && <label className="block text-sm font-medium">{t("fields.prescription")}
+    {initial && can("clinical.manageAny") && <label className="block text-sm font-medium">{t("fields.prescription")}
       <select name="prescriptionId" className={control} defaultValue={id} required>
         <option value={id}>{t("prescriptionId", { id })}</option>
         {prescriptions.data?.filter((record) => record.prescriptionId !== id).map((record) =>

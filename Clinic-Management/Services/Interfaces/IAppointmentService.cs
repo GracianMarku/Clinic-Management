@@ -8,6 +8,7 @@ namespace Clinic_Management.Services.Interfaces
         Task<ReadAppointmentDto> GetByIdAsync(int id, CancellationToken ct = default);
         Task<ReadAppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default);
         Task<ReadAppointmentDto> UpdateAsync(int id, UpdateAppointmentDto dto, CancellationToken ct = default);
+        Task<ReadAppointmentDto> CancelAsync(int id, CancellationToken ct);
         Task DeleteAsync(int id, CancellationToken ct = default);
 
     }

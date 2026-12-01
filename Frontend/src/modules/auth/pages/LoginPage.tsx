@@ -1,55 +1,47 @@
 import { useState, type FormEvent } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { sessionHome } from "../permissions";
 import { login } from "../sdk/authApi";
-import { useNavigate } from "react-router-dom"
 
 export default function LoginPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState(false);
-
-    const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
+    event.preventDefault();
+    if (isLoading) return;
+    setIsLoading(true);
+    setError("");
 
-  setIsLoading(true);
-  setError("");
-  setSuccess(false);
-
-  try {
-    await login({
-      email,
-      password,
-    });
-
-  navigate("/dashboard", { replace: true });
-  } catch (err: unknown) {
-    if (axios.isAxiosError(err)) {
-      if (err.response?.status === 401) {
+    try {
+      const session = await login({ email, password });
+      setPassword("");
+      void navigate(sessionHome(session.role), { replace: true });
+    } catch (err: unknown) {
+      if (!axios.isAxiosError(err)) {
+        setError("An unexpected error occurred.");
+      } else if (err.response?.status === 401) {
         setError("Invalid email or password.");
       } else if (!err.response) {
         setError("Cannot connect to the backend server.");
       } else {
         setError("Login failed. Please try again.");
       }
-    } else {
-      setError("An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
     }
-  } finally {
-    setIsLoading(false);
   }
-}
 
-return (
+  return (
     <div className="flex min-h-screen w-full items-center justify-center bg-slate-50 px-4 py-10">
          <div className="w-full max-w-[420px] rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
             <h1 className="text-2xl font-semibold"> Clinic Management </h1>
 
             <p className="mt-2 text-sm text-slate-500"> Sign in to your account </p>
-
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div>
             <label htmlFor="email" className="mb-2 block text-sm font-medium"> Email </label>
@@ -67,7 +59,6 @@ return (
         
           {error && ( <p role="alert" className="text-sm text-red-600"> {error} </p>)}
 
-          {success && ( <p role="status" className="text-sm text-teal-700"> Login successful! Backend authentication is working. </p>)}
         </form>
       </div>
     </div>

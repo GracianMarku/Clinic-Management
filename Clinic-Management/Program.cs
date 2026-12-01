@@ -1,8 +1,10 @@
 using Clinic_Management.AI.Implementations;
 using Clinic_Management.AI.Interfaces;
+using Clinic_Management.Auth;
 using Clinic_Management.Configurations;
 using Clinic_Management.Data;
 using Clinic_Management.Entities;
+using Clinic_Management.Enums;
 using Clinic_Management.Middlewares;
 using Clinic_Management.Repositories.Implementations;
 using Clinic_Management.Repositories.Interfaces;
@@ -14,6 +16,7 @@ using Clinic_Management.Validators.Patient;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -28,7 +31,22 @@ namespace Clinic_Management
     {
         public static async Task Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            var app = BuildApplication(args);
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                await IdentitySeeder.SeedRolesAsync(roleManager);
+            }
+            await app.RunAsync();
+        }
+
+        internal static WebApplication BuildApplication(string[] args, Action<IServiceCollection>? configure = null)
+        {
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                Args = args,
+                ApplicationName = typeof(Program).Assembly.GetName().Name
+            });
 
             // Add services to the container.
             builder.Services.AddDbContext<ClinicDbContext>(options =>
@@ -70,9 +88,32 @@ namespace Clinic_Management
                     IssuerSigningKey = new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwtSettings.Key))
                 };
+                options.Events = new JwtBearerEvents { OnTokenValidated = CurrentAccount.ValidateTokenAsync };
             });
 
-            builder.Services.AddAuthorization();
+            builder.Services.AddAuthorization(options =>
+            {
+                var authenticatedJwt = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+                    .RequireAuthenticatedUser()
+                    .Build();
+
+                options.FallbackPolicy = authenticatedJwt;
+                options.AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy
+                    .Combine(authenticatedJwt)
+                    .RequireRole(nameof(UserRole.Admin)));
+                options.AddPolicy(AuthorizationPolicies.Staff, policy => policy
+                    .Combine(authenticatedJwt)
+                    .RequireRole(nameof(UserRole.Admin), nameof(UserRole.Doctor), nameof(UserRole.Receptionist)));
+                options.AddPolicy(AuthorizationPolicies.ClinicalStaff, policy => policy.Combine(authenticatedJwt)
+                    .RequireRole(nameof(UserRole.Admin), nameof(UserRole.Doctor)));
+                options.AddPolicy(AuthorizationPolicies.FrontDesk, policy => policy.Combine(authenticatedJwt)
+                    .RequireRole(nameof(UserRole.Admin), nameof(UserRole.Receptionist)));
+                options.AddPolicy(AuthorizationPolicies.PatientPortal, policy => policy.Combine(authenticatedJwt)
+                    .RequireRole(nameof(UserRole.Patient)));
+            });
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<ClinicalAccess>();
 
             builder.Services.AddScoped<IAuthService, AuthService>();
 
@@ -155,6 +196,7 @@ namespace Clinic_Management
                 });
             });
                 
+            configure?.Invoke(builder.Services);
             var app = builder.Build();
 
             app.UseMiddleware<ExceptionMiddleware>();
@@ -170,7 +212,7 @@ namespace Clinic_Management
                     var response = await aiService.GenerateResponseAsync("Explain what a REST API is in two sentences.", cancellationToken);
 
                     return Results.Ok(new { response });
-                });
+                }).RequireAuthorization(AuthorizationPolicies.AdminOnly);
             }
 
             app.UseHttpsRedirection();
@@ -183,13 +225,7 @@ namespace Clinic_Management
 
             app.MapControllers();
 
-            using (var scope = app.Services.CreateScope())
-            {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                await IdentitySeeder.SeedRolesAsync(roleManager);
-            }
-
-            app.Run();
+            return app;
         }
     }
 }

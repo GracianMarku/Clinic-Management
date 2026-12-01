@@ -153,5 +153,11 @@
     "doctorOverlap": "The doctor already has an appointment during this time. Choose another time or doctor.",
     "patientOverlap": "The patient already has an appointment during this time. Choose another time.",
     "invalidId": "Invalid appointment ID."
+  },
+  "cancellation": {
+    "action": "Cancel appointment",
+    "confirm": "Cancel the appointment for {{name}}?",
+    "pending": "Cancelling\u2026",
+    "done": "Appointment cancelled."
   }
 }

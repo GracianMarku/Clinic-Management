@@ -35,6 +35,7 @@
     "severeWarning": "Severe allergies are recorded for this patient."
   },
   "references": {
+    "appointmentRestricted": "Linked appointment details are unavailable.",
     "noMatchingPatients": "No patients found",
     "doctorsLoading": "Loading doctors...", "doctorsError": "Could not load doctors.", "doctorsEmpty": "No doctors found", "doctorUnavailable": "Doctor unavailable"
   },
