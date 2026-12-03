@@ -63,7 +63,6 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
     }
   }
   return <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
-    <p className="text-xs text-slate-500">{t("form.requiredHint", { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
     {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
     {initialValues && <p className="text-xs text-slate-500">{t(scheduleLocked ? "form.scheduleLocked" : "form.editHint")}</p>}
     {!scheduleLocked && patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}

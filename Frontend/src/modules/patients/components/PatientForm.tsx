@@ -68,7 +68,6 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
 
   return (
     <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
-      <p className="text-xs leading-5 text-slate-500">{t("form.requiredHint")}</p>
       {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
       {requestError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t(requestError)}</p>}
       <fieldset disabled={saving} className="space-y-5">
