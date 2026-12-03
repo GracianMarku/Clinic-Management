@@ -43,6 +43,7 @@
     "restricted": "Allergy records are unavailable with your current access.",
     "error": "Allergy records could not be loaded.",
     "reaction": "Reaction: {{reaction}}",
+    "notes": "Notes: {{notes}}",
     "severeWarning": "Severe allergies are recorded for this patient."
   },
   "references": {

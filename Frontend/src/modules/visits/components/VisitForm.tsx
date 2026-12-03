@@ -99,6 +99,8 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
+    // A portaled allergy form has its own submit handler.
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     if (submitting.current) return;
     const form = event.currentTarget;
@@ -210,7 +212,7 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
           {t(label)} {t(resource.error)} <Button type="button" variant="outline" disabled={busy} onClick={resource.refresh}>{t("actions.retry")}</Button>
         </div>)}
       {noAvailableAppointments && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={appointments.refresh}>{t("form.refreshAppointments")}</Button>}
-      {patientId !== undefined && <VisitPatientAllergies key={patientId} patientId={patientId} />}
+      {patientId !== undefined && <VisitPatientAllergies key={patientId} patientId={patientId} disabled={busy} />}
       <fieldset disabled={busy} className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
         <legend className="pr-2 text-sm font-semibold">{t("sections.clinical")}</legend>
         {clinicalKeys.map((name) => field(name, (attributes) => <textarea {...attributes} rows={3} maxLength={clinicalFields[name]} value={values[name] ?? ""} onChange={(event) => setField(name, event.target.value)} />))}

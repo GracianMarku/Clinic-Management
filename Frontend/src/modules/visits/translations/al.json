@@ -43,6 +43,7 @@
     "restricted": "Të dhënat e alergjive nuk janë të disponueshme me lejet tuaja aktuale.",
     "error": "Të dhënat e alergjive nuk u ngarkuan.",
     "reaction": "Reagimi: {{reaction}}",
+    "notes": "Shënime: {{notes}}",
     "severeWarning": "Për këtë pacient janë regjistruar alergji të rënda."
   },
   "references": {
