@@ -12,9 +12,9 @@ Features
 
 Technologies:
 Backend	C#, .NET 8, ASP.NET Core Web API
-Frontend	React, TypeScript, Vite, Tailwind CSS, shadcn/ui
+Frontend	React, TypeScript, Vite, Tailwind CSS, 
 Database	SQL Server, Entity Framework Core
-Authentication	ASP.NET Core Identity, JWT
+Authentication	ASP.NET Core Identity, 
 Libraries	FluentValidation, AutoMapper, Axios, TanStack Query, i18next
 AI	OpenAI API
 Infrastructure and Tools	Docker, Microsoft Azure, Swagger, Git, GitHub
