@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { createPatientAccount } from "@/modules/auth/sdk/authApi";
+import type { LoginRequest } from "@/modules/auth/sdk/authTypes";
 import { patientErrorKey } from "../sdk/patientsApi";
 import PatientPopupFrame from "./PatientPopupFrame";
 
@@ -16,7 +16,6 @@ function accountError(error: unknown) {
     if (status === 400) return "account.validation";
     if (status === 409) {
       const message = error.response?.data?.message;
-      if (message === "A completed visit is required to provision a patient account.") return "account.ineligible";
       if (message === "This patient already has an account.") return "account.duplicatePatient";
       if (message === "A user with this email already exists.") return "account.duplicateEmail";
       return "account.conflict";
@@ -25,10 +24,10 @@ function accountError(error: unknown) {
   return patientErrorKey(error);
 }
 
-export default function CreatePatientAccountPopup({ patientId, onClose, onCreated, onExistingAccount }: {
-  patientId: number;
+export default function CreatePatientAccountPopup({ createAccount, onClose, onCreated, onExistingAccount }: {
+  createAccount: (credentials: LoginRequest, signal: AbortSignal) => Promise<void>;
   onClose: () => void;
-  onCreated: (email: string) => void;
+  onCreated: () => void;
   onExistingAccount: () => void;
 }) {
   const { t } = useTranslation("patients");
@@ -73,9 +72,9 @@ export default function CreatePatientAccountPopup({ patientId, onClose, onCreate
     pending.current = request;
     setBusy(true);
     try {
-      const account = await createPatientAccount({ patientId, email, password }, request.signal);
+      await createAccount({ email, password }, request.signal);
       if (request.signal.aborted) return;
-      onCreated(account.email);
+      onCreated();
       onClose();
     } catch (failure) {
       if (request.signal.aborted) return;

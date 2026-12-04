@@ -31,10 +31,7 @@ function DashboardContent() {
           <span>{t("today")} <time dateTime={dateKey(now)}>{dateLabel}</time></span>
         </div>
       </div>
-      <div className="flex items-start gap-2 rounded-lg border border-teal-100 bg-teal-50/60 px-4 py-3 text-xs leading-5 text-teal-800">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <p>{t("timeNotice")}</p>
-      </div>
+      
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon="patients" value={patients.data?.length} status={patientStatus} href="/patients" retry={retryPatients} />
         <StatCard icon="appointments" value={schedule?.today} status={appointments.status} href="/appointments" retry={appointments.refresh} />

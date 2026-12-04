@@ -108,6 +108,9 @@ try
 
     var firstAccount = new { patientId = first.PatientId, email = "first@example.test", password };
     var secondAccount = new { patientId = second.PatientId, email = "second@example.test", password };
+    var outsideAccount = new { patientId = outside.PatientId, email = "outside@example.test", password };
+    const string patientAccounts = "/api/Auth/patient-accounts";
+    var outsideAccountStatus = $"{patientAccounts}/{outside.PatientId}";
     await Send("/api/Patient", 401);
     await Send("/api/Auth/register", 401, method: "POST",
         body: new { email = "invalid@example.test", password, role = "Admin", fullName = "Invalid" });
@@ -143,12 +146,39 @@ try
     await Send("/api/Auth/register", 403, admin, "POST",
         new { email = "bypass@example.test", password, role = "Patient", fullName = "Bypass" });
     await Send($"/api/users/{doctorB.Id}", 403, admin, "PUT", UserBody(doctorB, UserRole.Patient));
-    await Send("/api/Auth/patient-accounts", 409, reception, "POST",
-        new { patientId = outside.PatientId, email = "outside@example.test", password });
-    await Send("/api/Auth/patient-accounts", 403, a, "POST", firstAccount);
-    await Send("/api/Auth/patient-accounts", 201, reception, "POST", firstAccount);
-    await Send("/api/Auth/patient-accounts", 201, admin, "POST", secondAccount);
-    await Send("/api/Auth/patient-accounts", 409, reception, "POST",
+    async Task CheckAccountStatus(string path, string token, string? email)
+    {
+        using var json = JsonDocument.Parse(await Send(path, 200, token));
+        var account = json.RootElement;
+        Expect(account.EnumerateObject().Count() == 2 &&
+            account.GetProperty("exists").GetBoolean() == (email != null) &&
+            account.GetProperty("email").GetString() == email, "Account status must expose only existence and registered email.");
+    }
+
+    await Send(outsideAccountStatus, 401);
+    await Send(outsideAccountStatus, 403, a);
+    await Send($"{patientAccounts}/{int.MaxValue}", 404, admin);
+    await CheckAccountStatus(outsideAccountStatus, reception, null);
+    await Send(patientAccounts, 400, admin, "POST", new { outsideAccount.patientId, email = "invalid", password });
+    await Send(patientAccounts, 400, admin, "POST", new { outsideAccount.patientId, outsideAccount.email, password = "short" });
+    await Send(patientAccounts, 404, admin, "POST", new { patientId = int.MaxValue, outsideAccount.email, password });
+    await Send(patientAccounts, 201, reception, "POST", outsideAccount);
+    await CheckAccountStatus(outsideAccountStatus, reception, outsideAccount.email);
+    await CheckAccountStatus(outsideAccountStatus, await Login(administrator.Email!), outsideAccount.email);
+    var outsideLogin = await Send("/api/Auth/login", 200, method: "POST", body: new { outsideAccount.email, password });
+    Expect(StringProperty(outsideLogin, "role") == "Patient", "Provisioned account must have the Patient role.");
+    var outsideToken = StringProperty(outsideLogin, "token");
+    await Send(outsideAccountStatus, 403, outsideToken);
+    Expect(Ids(await Send("/api/me/visits", 200, outsideToken), "visitId").Count == 0, "No visits must produce an empty portal list.");
+    Expect(Ids(await Send("/api/me/prescriptions", 200, outsideToken), "prescriptionId").Count == 0,
+        "No prescriptions must produce an empty portal list.");
+
+    await Send(patientAccounts, 403, a, "POST", firstAccount);
+    await Send(patientAccounts, 409, admin, "POST", new { firstAccount.patientId, outsideAccount.email, password });
+    await Send(patientAccounts, 201, reception, "POST", firstAccount);
+    await Send(patientAccounts, 201, admin, "POST", secondAccount);
+    await CheckAccountStatus($"{patientAccounts}/{first.PatientId}", admin, firstAccount.email);
+    await Send(patientAccounts, 409, reception, "POST",
         new { patientId = first.PatientId, email = "duplicate@example.test", password });
 
     var patientA = await Login(firstAccount.email);

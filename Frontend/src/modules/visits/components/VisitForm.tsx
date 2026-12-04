@@ -99,6 +99,8 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
+    // A portaled allergy form has its own submit handler.
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     if (submitting.current) return;
     const form = event.currentTarget;
@@ -202,7 +204,14 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
           </div>}
           {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
         </>)}
-        {field("visitDate", (attributes) => <input {...attributes} type="datetime-local" step="0.001" required value={values.visitDate} onChange={(event) => setField("visitDate", event.target.value)} />)}
+        {field("visitDate", (attributes) => <input
+          {...attributes}
+          type="datetime-local"
+          step={60}
+          required
+          value={values.visitDate}
+          onChange={(event) => setField("visitDate", event.target.value.slice(0, 16))}
+        />)}
         {original && field("status", (attributes) => <input {...attributes} readOnly value={t(`status.${original.status}`)} />)}
       </fieldset>
       {([ [patients, "form.patientError", !lockedPatient], [appointments, "form.appointmentError", pickingAppointment] ] as const).map(([resource, label, enabled]) => enabled && resource.error &&
@@ -210,7 +219,7 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
           {t(label)} {t(resource.error)} <Button type="button" variant="outline" disabled={busy} onClick={resource.refresh}>{t("actions.retry")}</Button>
         </div>)}
       {noAvailableAppointments && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={appointments.refresh}>{t("form.refreshAppointments")}</Button>}
-      {patientId !== undefined && <VisitPatientAllergies key={patientId} patientId={patientId} />}
+      {patientId !== undefined && <VisitPatientAllergies key={patientId} patientId={patientId} disabled={busy} />}
       <fieldset disabled={busy} className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
         <legend className="pr-2 text-sm font-semibold">{t("sections.clinical")}</legend>
         {clinicalKeys.map((name) => field(name, (attributes) => <textarea {...attributes} rows={3} maxLength={clinicalFields[name]} value={values[name] ?? ""} onChange={(event) => setField(name, event.target.value)} />))}

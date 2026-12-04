@@ -6,6 +6,7 @@ namespace Clinic_Management.Services.Interfaces
     {
         Task RegisterAsync(RegisterDto dto);
         Task<PatientAccountDto> ProvisionPatientAsync(CreatePatientAccountDto dto, CancellationToken ct);
+        Task<PatientAccountStatusDto> GetPatientAccountStatusAsync(int patientId, CancellationToken ct);
         Task<AuthResponseDto> LoginAsync(LoginDto dto);
     }
 }
