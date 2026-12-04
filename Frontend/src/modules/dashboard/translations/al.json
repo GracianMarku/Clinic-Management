@@ -11,7 +11,7 @@
     },
     "appointments": {
       "label": "Terminet e sotme",
-      "detail": "Terminet që fillojnë sot, me çdo status"
+      "detail": "Terminet që fillojnë sot"
     },
     "visits": {
       "label": "Vizita të përfunduara",

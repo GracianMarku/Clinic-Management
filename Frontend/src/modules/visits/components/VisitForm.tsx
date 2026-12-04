@@ -204,7 +204,14 @@ export default function VisitForm({ title, original, appointment, onClose, onSav
           </div>}
           {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
         </>)}
-        {field("visitDate", (attributes) => <input {...attributes} type="datetime-local" step="0.001" required value={values.visitDate} onChange={(event) => setField("visitDate", event.target.value)} />)}
+        {field("visitDate", (attributes) => <input
+          {...attributes}
+          type="datetime-local"
+          step={60}
+          required
+          value={values.visitDate}
+          onChange={(event) => setField("visitDate", event.target.value.slice(0, 16))}
+        />)}
         {original && field("status", (attributes) => <input {...attributes} readOnly value={t(`status.${original.status}`)} />)}
       </fieldset>
       {([ [patients, "form.patientError", !lockedPatient], [appointments, "form.appointmentError", pickingAppointment] ] as const).map(([resource, label, enabled]) => enabled && resource.error &&

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { usePatientAccount } from "../hooks/usePatientAccount";
 import CreatePatientAccountPopup from "../popups/CreatePatientAccountPopup";
-
-type AccountState = { kind: "unknown" } | { kind: "existing" } | { kind: "created"; email: string };
 
 export default function PatientAccount({ patientId }: { patientId: number }) {
   const { t } = useTranslation("patients");
   const [open, setOpen] = useState(false);
-  const [account, setAccount] = useState<AccountState>({ kind: "unknown" });
+  const [notice, setNotice] = useState<"created" | "duplicatePatient">();
+  const { status, createAccount, refresh } = usePatientAccount(patientId);
+  const account = status.isSuccess ? status.data : undefined;
 
   return (
     <section aria-labelledby="patient-account-heading" className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -17,29 +18,36 @@ export default function PatientAccount({ patientId }: { patientId: number }) {
         <div>
           <dt className="text-xs text-slate-500">{t("account.status")}</dt>
           <dd className="mt-1.5 text-sm font-medium text-slate-800">
-            {t(account.kind === "unknown" ? "account.statusUnavailable" : "account.linked")}
+            {status.isPending ? <span role="status">{t("account.loading")}</span>
+              : status.isError ? <span role="alert" className="text-destructive">{t("account.statusUnavailable")}</span>
+              : t(account?.exists ? "account.linked" : "account.unlinked")}
           </dd>
         </div>
-        {account.kind !== "unknown" && (
-          <div className="min-w-0">
-            <dt className="text-xs text-slate-500">{t("account.email")}</dt>
-            <dd className="mt-1.5 break-words text-sm font-medium text-slate-800">
-              {account.kind === "created" ? account.email : t("account.emailUnavailable")}
-            </dd>
-          </div>
+        {account?.exists && (
+          <>
+            <div className="min-w-0">
+              <dt className="text-xs text-slate-500">{t("account.email")}</dt>
+              <dd className="mt-1.5 break-words text-sm font-medium text-slate-800">{account.email || t("account.emailUnavailable")}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">{t("account.role")}</dt>
+              <dd className="mt-1.5 text-sm font-medium text-slate-800">{t("layout:roles.Patient")}</dd>
+            </div>
+          </>
         )}
       </dl>
-      {account.kind === "created" && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">{t("account.created")}</p>}
-      {account.kind === "existing" && <p role="status" className="text-sm text-slate-600">{t("account.duplicatePatient")}</p>}
-      {account.kind === "unknown" && (
+      {status.isError && <Button variant="outline" onClick={() => void refresh()}>{t("actions.retry")}</Button>}
+      {notice === "created" && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-800">{t("account.created")}</p>}
+      {notice === "duplicatePatient" && <p role="status" className="text-sm text-slate-600">{t("account.duplicatePatient")}</p>}
+      {account?.exists === false && !status.isFetching && (
         <Button variant="outline" size="lg" onClick={() => setOpen(true)}>{t("account.action")}</Button>
       )}
       {open && (
         <CreatePatientAccountPopup
-          patientId={patientId}
+          createAccount={createAccount}
           onClose={() => setOpen(false)}
-          onCreated={(email) => setAccount({ kind: "created", email })}
-          onExistingAccount={() => setAccount({ kind: "existing" })}
+          onCreated={() => setNotice("created")}
+          onExistingAccount={() => { setNotice("duplicatePatient"); void refresh(); }}
         />
       )}
     </section>
