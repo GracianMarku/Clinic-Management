@@ -33,6 +33,12 @@ namespace Clinic_Management.Controllers
             return StatusCode(StatusCodes.Status201Created, account);
         }
 
+        [HttpGet("patient-accounts/{patientId:int}")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public Task<PatientAccountStatusDto> GetPatientAccountStatus(int patientId, CancellationToken ct) =>
+        _authService.GetPatientAccountStatusAsync(patientId, ct);
+
         [HttpPost("login")]
         [AllowAnonymous]
         public async Task<IActionResult> Login(LoginDto dto)

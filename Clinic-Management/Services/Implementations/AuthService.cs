@@ -9,10 +9,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-using System.Data;
 using Clinic_Management.Auth;
 using Clinic_Management.Data;
 using Clinic_Management.Enums;
+using Clinic_Management.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinic_Management.Services.Implementations
@@ -23,13 +23,18 @@ namespace Clinic_Management.Services.Implementations
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtSettings _jwtSettings;
         private readonly ClinicDbContext _db;
+        private readonly IUnitOfWork _uow;
+        private readonly ClinicalAccess _access;
 
-        public AuthService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IOptions<JwtSettings> jwtSettings, ClinicDbContext db)
+        public AuthService(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IOptions<JwtSettings> jwtSettings,
+            ClinicDbContext db, IUnitOfWork uow, ClinicalAccess access)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtSettings.Value;
             _db = db;
+            _uow = uow;
+            _access = access;
         }
 
         public async Task RegisterAsync(RegisterDto dto)
@@ -47,18 +52,39 @@ namespace Clinic_Management.Services.Implementations
 
         public async Task<PatientAccountDto> ProvisionPatientAsync(CreatePatientAccountDto dto, CancellationToken ct)
         {
-            await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-            var patient = await _db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.PatientId == dto.PatientId, ct);
-            if (patient == null) throw new KeyNotFoundException("Patient not found.");
-            if (!await _db.Visits.AnyAsync(v => v.PatientId == patient.PatientId && v.Status == VisitStatus.Completed, ct))
-                throw new RequestConflictException("A completed visit is required to provision a patient account.");
-            if (await _db.Users.AnyAsync(u => u.PatientId == patient.PatientId, ct))
+            RequireFrontDesk();
+            await using var transaction = await _uow.BeginSerializableAsync(ct);
+            var patient = await _uow.Patients.GetByIdAsync(dto.PatientId, ct)
+                ?? throw new KeyNotFoundException("Patient not found.");
+            if (await _uow.Patients.HasLinkedAccountAsync(patient.PatientId, ct))
                 throw new RequestConflictException("This patient already has an account.");
 
             var user = await CreateAccountAsync($"{patient.FirstName} {patient.LastName}", dto.Email, dto.Password,
                 nameof(UserRole.Patient), patient.PatientId);
             await transaction.CommitAsync(ct);
             return new PatientAccountDto(user.Id, patient.PatientId, user.Email!);
+        }
+
+        public async Task<PatientAccountStatusDto> GetPatientAccountStatusAsync(int patientId, CancellationToken ct = default)
+        {
+            RequireFrontDesk();
+
+            var patient = await _uow.Patients.GetByIdAsync(patientId, ct);
+
+            if (patient == null)
+                throw new KeyNotFoundException("Patient not found.");
+
+            var account = await _uow.Patients
+                .GetPatientAccountAsync(patientId, ct);
+
+            return new PatientAccountStatusDto(
+                account != null,
+                account?.Email);
+        }
+
+        private void RequireFrontDesk()
+        {
+            if (!_access.IsAdmin && !_access.IsReceptionist) throw new ForbiddenOperationException();
         }
 
         private async Task<AppUser> CreateAccountAsync(string fullName, string email, string password, string role, int? patientId = null)

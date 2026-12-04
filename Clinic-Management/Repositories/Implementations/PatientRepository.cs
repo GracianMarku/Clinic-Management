@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 using Clinic_Management.Auth;
+using Clinic_Management.DTOs.Auth;
 
 namespace Clinic_Management.Repositories.Implementations
 {
@@ -28,6 +29,13 @@ namespace Clinic_Management.Repositories.Implementations
 
         public Task<bool> HasLinkedAccountAsync(int patientId, CancellationToken ct) =>
             _db.Users.AnyAsync(user => user.PatientId == patientId, ct);
+
+        public async Task<AppUser?> GetPatientAccountAsync(int patientId, CancellationToken ct = default)
+        {
+            return await _db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.PatientId == patientId, ct);
+        }
 
         public async Task<Patient?> GetByIdAsync(int id, CancellationToken ct = default)
         {
