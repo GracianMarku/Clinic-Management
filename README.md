@@ -12,12 +12,11 @@ Features
 
 Technologies:
 Backend	C#, .NET 8, ASP.NET Core Web API
-Frontend	React, TypeScript, Vite, Tailwind CSS, 
+Frontend	React, TypeScript, Tailwind CSS, 
 Database	SQL Server, Entity Framework Core
 Authentication	ASP.NET Core Identity, 
-Libraries	FluentValidation, AutoMapper, TanStack Query, i18next
+Libraries	FluentValidation, AutoMapper, i18next
 AI	OpenAI API
-Infrastructure and Tools	Docker, Microsoft Azure, Swagger, Git, GitHub
 
 
 Backend Architecture
@@ -26,7 +25,6 @@ Controllers → Services → Repositories → Database
 - Controller Layer — handles HTTP requests and responses.
 - Service Layer — implements business logic and validation.
 - Repository Pattern — separates database operations from business logic.
-- Unit of Work — coordinates repositories and database changes.
 - DTOs and AutoMapper — manage data transfer and object mapping.
 - Dependency Injection — manages dependencies between application components.
 - FluentValidation and Exception Middleware — provide input validation and centralized error handling.
