@@ -49,63 +49,46 @@ namespace Clinic_Management.Repositories.Implementations
             _db.Appointments.Remove(appointment);
         }
 
-        public async Task<bool> HasDoctorOverlapAsync(string doctorId, DateTime startTime, DateTime endTime, CancellationToken ct = default)
-        {
-            return await _db.Appointments.AnyAsync(a =>
-            a.DoctorId == doctorId &&
-            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
-            startTime < a.EndTime &&
-            endTime > a.StartTime, ct
-            );
-        }
+        public Task<bool> HasDoctorOverlapAsync(string doctorId, DateTime startTime, DateTime endTime, CancellationToken ct = default)
+            => BlockingOverlaps(startTime, endTime).AnyAsync(a => a.DoctorId == doctorId, ct);
 
-        public async Task<bool> HasPatientOverlapAsync(
+        public Task<bool> HasPatientOverlapAsync(
             int patientId,
             DateTime startTime,
             DateTime endTime,
             CancellationToken ct = default)
-        {
-            return await _db.Appointments.AnyAsync(a =>
-            a.PatientId == patientId &&
-            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
-            startTime < a.EndTime &&
-            endTime > a.StartTime, ct
-            );
-        }
+            => BlockingOverlaps(startTime, endTime).AnyAsync(a => a.PatientId == patientId, ct);
 
-        public async Task<bool> HasDoctorOverlapForUpdateAsync(
+        public Task<bool> HasDoctorOverlapForUpdateAsync(
             string doctorId,
             DateTime startTime,
             DateTime endTime,
             int excludeAppointmentId,
-            CancellationToken ct = default
-            )
-        {
-            return await _db.Appointments.AnyAsync(a =>
-            a.DoctorId == doctorId &&
-            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
-            startTime < a.EndTime &&
-            endTime > a.StartTime &&
-            a.AppointmentId != excludeAppointmentId, ct
-            );
-        }
+            CancellationToken ct = default)
+            => BlockingOverlaps(startTime, endTime)
+                .AnyAsync(a => a.DoctorId == doctorId && a.AppointmentId != excludeAppointmentId, ct);
 
-        public async Task<bool> HasPatientOverlapForUpdateAsync(
+        public Task<bool> HasPatientOverlapForUpdateAsync(
            int patientId,
            DateTime startTime,
            DateTime endTime,
            int excludeAppointmentId,
-           CancellationToken ct = default
-           )
-        {
-            return await _db.Appointments.AnyAsync(a =>
-            a.PatientId == patientId &&
-            a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
-            startTime < a.EndTime &&
-            endTime > a.StartTime &&
-            a.AppointmentId != excludeAppointmentId, ct
-            );
-        }
+           CancellationToken ct = default)
+            => BlockingOverlaps(startTime, endTime)
+                .AnyAsync(a => a.PatientId == patientId && a.AppointmentId != excludeAppointmentId, ct);
+
+        public Task<List<AppointmentBusyInterval>> GetBusyIntervalsAsync(
+            string doctorId, int? patientId, DateTime startTimeUtc, DateTime endTimeUtc, CancellationToken ct = default)
+            => BlockingOverlaps(startTimeUtc, endTimeUtc)
+                .Where(a => a.DoctorId == doctorId || a.PatientId == patientId)
+                .OrderBy(a => a.StartTime)
+                .Select(a => new AppointmentBusyInterval(a.StartTime, a.EndTime))
+                .ToListAsync(ct);
+
+        private IQueryable<Appointment> BlockingOverlaps(DateTime startTime, DateTime endTime)
+            => _db.Appointments.Where(a =>
+                a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&
+                startTime < a.EndTime && endTime > a.StartTime);
 
         public async Task<List<Appointment>> GetByPatientIdAsync(
     int patientId,

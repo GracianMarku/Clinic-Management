@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 
+using Clinic_Management.AI;
 using Clinic_Management.Auth;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -39,10 +40,13 @@ namespace Clinic_Management.Middlewares
             { 
                 KeyNotFoundException => StatusCodes.Status404NotFound,
                 RequestValidationException => StatusCodes.Status400BadRequest,
+                BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } => StatusCodes.Status413PayloadTooLarge,
+                AudioTranscriptionEmptyException => StatusCodes.Status422UnprocessableEntity,
                 DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
                 RequestConflictException => StatusCodes.Status409Conflict,
                 ForbiddenOperationException => StatusCodes.Status403Forbidden,
                 UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
+                AIProviderUnavailableException => StatusCodes.Status503ServiceUnavailable,
                 _ => sqlConflict ? StatusCodes.Status409Conflict : StatusCodes.Status500InternalServerError
             };
 
@@ -56,6 +60,9 @@ namespace Clinic_Management.Middlewares
                     StatusCodes.Status500InternalServerError => "An unexpected error occurred.",
                     StatusCodes.Status409Conflict when sqlConflict || ex is DbUpdateConcurrencyException => "The request conflicts with another change. Reload and try again.",
                     StatusCodes.Status403Forbidden => "You do not have permission to perform this operation.",
+                    StatusCodes.Status413PayloadTooLarge => "The audio upload exceeds the allowed size.",
+                    StatusCodes.Status422UnprocessableEntity => "No speech could be transcribed from the audio.",
+                    StatusCodes.Status503ServiceUnavailable => "The appointment assistant is temporarily unavailable.",
                     _ => ex.Message
                 }
             };

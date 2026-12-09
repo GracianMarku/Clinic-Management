@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Clinic_Management.AI.Interfaces;
 using Clinic_Management.Data;
+using Clinic_Management.DTOs.AI;
 using Clinic_Management.Entities;
 using Clinic_Management.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -28,6 +29,7 @@ var connection = new SqlConnectionStringBuilder
 }.ConnectionString;
 var ai = new RecordingAi();
 await using var app = Clinic_Management.Program.BuildApplication([
+    "--contentRoot=" + AppContext.BaseDirectory,
     "--urls=http://127.0.0.1:0",
     "--environment=Development",
     "--ConnectionStrings:DefaultConnection=" + connection,
@@ -35,10 +37,15 @@ await using var app = Clinic_Management.Program.BuildApplication([
     "--JwtSettings:Issuer=AuthorizationChecks",
     "--JwtSettings:Audience=AuthorizationChecksClient",
     "--JwtSettings:DurationInMinutes=15",
+    "--OpenAI:MaxTranscriptionUploadBytes=" + AIAppointmentTranscriptionChecks.UploadLimit,
     "--FileStorage:Path=" + storage,
     "--Logging:LogLevel:Default=Warning",
     "--Logging:EventLog:LogLevel:Default=None"
-], services => services.AddSingleton<IAIService>(ai));
+], services =>
+{
+    services.AddSingleton<IAIService>(ai);
+    services.AddSingleton<TimeProvider>(new AppointmentAvailabilityChecks.FixedClock());
+});
 
 var createdDatabase = false;
 var started = false;
@@ -414,11 +421,27 @@ try
     await Send($"/api/Visit/{walkInId}", 200, admin);
     await Send(linkedPath, 200, admin);
     await Send($"/api/users/{administrator.Id}", 409, admin, "DELETE");
+    var availabilityDoctor = await AddUser(users, "availability@example.test", UserRole.Doctor, "Art Gashi");
+    await AppointmentAvailabilityChecks.RunAsync(setup.ServiceProvider, db, availabilityDoctor, doctorA, receptionist,
+        first, second, admin, reception, a, patientA, Send);
+
+    var otherAvailabilityDoctor = await AddUser(users, "other-availability@example.test", UserRole.Doctor, "Art Gashi Krasniqi");
+    var accentDoctor = await AddUser(users, "accent-availability@example.test", UserRole.Doctor, "Çlirim Dervishi");
+    first.FirstName = "Arta";
+    var otherBesim = AddPatient("Besim");
+    otherBesim.DateOfBirth = new DateTime(1993, 4, 6);
+    db.Patients.AddRange(AddPatient("Besim"), otherBesim);
+    await db.SaveChangesAsync();
+    await AIAppointmentChecks.RunAsync(ai, db, availabilityDoctor, otherAvailabilityDoctor, accentDoctor, first,
+        admin, reception, a, patientA, Send);
+    await AIAppointmentBookingChecks.RunAsync(ai, db, availabilityDoctor, first, admin, reception, a, patientA,
+        Send, SendRequest);
+    await AIAppointmentTranscriptionChecks.RunAsync(ai, db, admin, reception, a, patientA, Send);
     Console.WriteLine($"Authorization integration checks passed ({assertions} HTTP responses and payload checks).");
 
-    async Task<AppUser> AddUser(UserManager<AppUser> manager, string email, UserRole role)
+    async Task<AppUser> AddUser(UserManager<AppUser> manager, string email, UserRole role, string? fullName = null)
     {
-        var user = new AppUser { Email = email, UserName = email, FullName = role.ToString() };
+        var user = new AppUser { Email = email, UserName = email, FullName = fullName ?? role.ToString() };
         Expect((await manager.CreateAsync(user, password)).Succeeded, "Create synthetic user.");
         Expect((await manager.AddToRoleAsync(user, role.ToString())).Succeeded, "Assign synthetic role.");
         return user;
@@ -500,10 +523,31 @@ static HashSet<int> Ids(string json, string name)
 sealed class RecordingAi : IAIService
 {
     public List<string> Prompts { get; } = [];
+    public List<(string Message, DateTimeOffset ClinicNow)> AppointmentCommands { get; } = [];
+    public Func<AppointmentCommandIntentDto?>? AppointmentIntent { get; set; }
+    public List<(string FileName, string? Language, long Length, long Position, bool CanBeCanceled)> TranscriptionCalls { get; } = [];
+    public Func<string>? Transcription { get; set; }
+
 
     public Task<string> GenerateResponseAsync(string prompt, CancellationToken cancellationToken = default)
     {
         Prompts.Add(prompt);
         return Task.FromResult("Synthetic summary");
+    }
+
+    public Task<AppointmentCommandIntentDto?> ExtractAppointmentIntentAsync(
+        string message, DateTimeOffset clinicNow, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        AppointmentCommands.Add((message, clinicNow));
+        return Task.FromResult(AppointmentIntent!());
+    }
+
+    public Task<string> TranscribeAudioAsync(
+        Stream audio, string fileName, string? language, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        TranscriptionCalls.Add((fileName, language, audio.Length, audio.Position, cancellationToken.CanBeCanceled));
+        return Task.FromResult(Transcription!());
     }
 }

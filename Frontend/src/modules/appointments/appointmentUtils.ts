@@ -2,6 +2,7 @@ import type { Patient } from "../patients/sdk/patientsTypes";
 import type { Doctor } from "../users/sdk/usersTypes";
 import { AppointmentStatus, type Appointment } from "./sdk/appointmentsTypes";
 import type { AppointmentFilters, AppointmentValues } from "./types";
+import type { AppointmentAvailabilitySlotDto } from "./sdk/aiAppointmentTypes";
 
 export function dateKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -35,11 +36,14 @@ function inputDate(value: string, original?: string): Date {
   return original && toLocalDateTime(original) === value ? appointmentDate(original) : new Date(value);
 }
 
-export function toAppointmentDto(values: AppointmentValues, original?: Appointment): AppointmentValues {
+export function toAppointmentDto(values: AppointmentValues, original?: Appointment, slot?: AppointmentAvailabilitySlotDto): AppointmentValues {
+  function apiTime(field: "startTime" | "endTime"): string {
+    if (slot) return appointmentDate(slot[field]).toISOString();
+    return original && values[field] === toLocalDateTime(original[field]) ? original[field] : new Date(values[field]).toISOString();
+  }
   return {
     patientId: values.patientId, doctorId: values.doctorId.trim(),
-    startTime: original && values.startTime === toLocalDateTime(original.startTime) ? original.startTime : new Date(values.startTime).toISOString(),
-    endTime: original && values.endTime === toLocalDateTime(original.endTime) ? original.endTime : new Date(values.endTime).toISOString(),
+    startTime: apiTime("startTime"), endTime: apiTime("endTime"),
     reason: values.reason.trim(), notes: values.notes.trim(),
   };
 }
@@ -103,17 +107,19 @@ export function validDateTime(value: string): boolean {
 }
 
 export type AppointmentErrors = Partial<Record<keyof AppointmentValues, string>>;
-export function validateAppointment(values: AppointmentValues, patients: readonly Patient[], now = new Date(), original?: Appointment): AppointmentErrors {
+export function validateAppointment(values: AppointmentValues, patients: readonly Patient[], now = new Date(), original?: Appointment,
+  slot?: AppointmentAvailabilitySlotDto): AppointmentErrors {
   const errors: AppointmentErrors = {};
   if (!Number.isInteger(values.patientId) || values.patientId <= 0 || values.patientId > 2147483647 || !patients.some((p) => p.patientId === values.patientId)) errors.patientId = "validation.patient";
   if (!values.doctorId.trim()) errors.doctorId = "validation.required";
+  const instant = (key: "startTime" | "endTime") => slot ? appointmentDate(slot[key]) : inputDate(values[key], original?.[key]);
   for (const key of ["startTime", "endTime"] as const) {
     if (!values[key]) errors[key] = "validation.required";
-    else if (!validDateTime(values[key])) errors[key] = "validation.dateTime";
+    else if (slot ? !Number.isFinite(instant(key).getTime()) : !validDateTime(values[key])) errors[key] = "validation.dateTime";
   }
   const scheduleChanged = !original || values.patientId !== original.patientId || values.doctorId !== original.doctorId ||
     values.startTime !== toLocalDateTime(original.startTime) || values.endTime !== toLocalDateTime(original.endTime);
-  if (scheduleChanged && !errors.startTime && inputDate(values.startTime, original?.startTime) < now) errors.startTime = "validation.future";
-  if (!errors.startTime && !errors.endTime && inputDate(values.endTime, original?.endTime) <= inputDate(values.startTime, original?.startTime)) errors.endTime = "validation.endAfterStart";
+  if (scheduleChanged && !errors.startTime && instant("startTime") < now) errors.startTime = "validation.future";
+  if (!errors.startTime && !errors.endTime && instant("endTime") <= instant("startTime")) errors.endTime = "validation.endAfterStart";
   return errors;
 }

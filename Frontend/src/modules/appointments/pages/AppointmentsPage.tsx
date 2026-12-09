@@ -1,6 +1,6 @@
 import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useEffect, useState } from "react";
-import { CalendarDays, List, Plus } from "lucide-react";
+import { CalendarDays, List, Plus, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AppointmentsCalendar from "../components/AppointmentsCalendar";
@@ -9,16 +9,17 @@ import AppointmentsOverview from "../components/AppointmentsOverview";
 import AppointmentsTable from "../components/AppointmentsTable";
 import { dateKey, filterAppointments } from "../appointmentUtils";
 import { useAppointments } from "../hooks/useAppointments";
+import AIAppointmentAssistantPopup from "../popups/AIAppointmentAssistantPopup";
 import AppointmentActionPopup from "../popups/AppointmentActionPopup";
 import AppointmentDetailsPopup from "../popups/AppointmentDetailsPopup";
 import CreateAppointmentPopup from "../popups/CreateAppointmentPopup";
 import EditAppointmentPopup from "../popups/EditAppointmentPopup";
 import type { Appointment, AppointmentStatusAction } from "../sdk/appointmentsTypes";
-import type { AppointmentFilters } from "../types";
+import type { AppointmentFilters, AppointmentSlotPrefill } from "../types";
 
 const pageSize = 6;
 const blankFilters: AppointmentFilters = { search: "", status: "", date: "" };
-type Popup = { kind: "create" } | { kind: "edit" | "delete"; appointment: Appointment } |
+type Popup = { kind: "create"; slot?: AppointmentSlotPrefill } | { kind: "assistant" } | { kind: "edit" | "delete"; appointment: Appointment } |
   { kind: "details"; id: number } | { kind: "transition"; appointment: Appointment; action: AppointmentStatusAction; fromDetails?: boolean } | null;
 
 export default function AppointmentsPage() {
@@ -43,7 +44,12 @@ export default function AppointmentsPage() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1><p className="mt-2 text-sm text-slate-500">{t("subtitle")}</p></div>
-      {can("appointments.create") && <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>}
+      {can("appointments.create") && <div className="flex flex-wrap gap-2">
+        <Button size="lg" variant="outline" onClick={() => setPopup({ kind: "assistant" })}>
+          <Sparkles aria-hidden="true" className="text-teal-700" />{t("assistant.open")}
+        </Button>
+        <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>
+      </div>}
     </div>
     {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
     {patientsError && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p>{t("references.error")} {t(patientsError)}</p><Button variant="outline" onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
@@ -69,7 +75,9 @@ export default function AppointmentsPage() {
         onClear={() => changeFilters(blankFilters)} filtered={!!(filters.search || filters.status || filters.date)} />
         : <AppointmentsCalendar appointments={calendarAppointments} selectedDate={filters.date || today} today={today} onSelectDate={(date) => changeFilters({ ...filters, date })} onDetails={(a) => setPopup({ kind: "details", id: a.appointmentId })} />}
     </section>
-    {popup?.kind === "create" && <CreateAppointmentPopup onClose={closePopup} />}
+    {popup?.kind === "assistant" && can("appointments.create") && <AIAppointmentAssistantPopup onClose={closePopup}
+      onSelectSlot={(slot) => setPopup({ kind: "create", slot })} onOpenManual={() => setPopup({ kind: "create" })} />}
+    {popup?.kind === "create" && <CreateAppointmentPopup slot={popup.slot} onClose={closePopup} />}
     {popup?.kind === "edit" && <EditAppointmentPopup key={popup.appointment.appointmentId} appointment={popup.appointment} onClose={closePopup} />}
     {popup?.kind === "delete" && <AppointmentActionPopup appointment={popup.appointment} onClose={closePopup} />}
     {popup?.kind === "transition" && <AppointmentActionPopup appointment={popup.appointment} action={popup.action} onClose={closePopup}

@@ -21,10 +21,15 @@ namespace Clinic_Management.Repositories.Interfaces
 
         Task<bool> HasPatientOverlapForUpdateAsync(int patientId, DateTime startTime, DateTime endTime, int excludeAppointmentId, CancellationToken ct = default);
 
+        Task<List<AppointmentBusyInterval>> GetBusyIntervalsAsync(
+            string doctorId, int? patientId, DateTime startTimeUtc, DateTime endTimeUtc, CancellationToken ct = default);
+
         Task<List<Appointment>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
        
         Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(string doctorId, CancellationToken ct = default);
         Task<bool> HasActiveAppointmentsForDoctorAsync(string doctorId, CancellationToken ct);
 
     }
+
+    public readonly record struct AppointmentBusyInterval(DateTime StartTime, DateTime EndTime);
 }

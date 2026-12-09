@@ -7,17 +7,18 @@ import { useAppointments } from "../hooks/useAppointments";
 import { appointmentErrorKey } from "../sdk/appointmentsApi";
 import type { Appointment } from "../sdk/appointmentsTypes";
 import { appointmentFormValues, canReschedule, toAppointmentDto, validateAppointment, type AppointmentErrors } from "../appointmentUtils";
-import type { AppointmentValues } from "../types";
+import type { AppointmentSlotPrefill, AppointmentValues } from "../types";
 
 interface Props {
   initialValues?: Appointment;
+  slot?: AppointmentSlotPrefill;
   onSave: (values: AppointmentValues) => Promise<void>;
   onSavingChange: (saving: boolean) => void;
   onCancel: () => void;
 }
 const blank: AppointmentValues = { patientId: 0, doctorId: "", startTime: "", endTime: "", reason: "", notes: "" };
 
-export default function AppointmentForm({ initialValues, onSave, onCancel, onSavingChange }: Props) {
+export default function AppointmentForm({ initialValues, slot, onSave, onCancel, onSavingChange }: Props) {
   const can = usePermissions();
   const { t } = useTranslation("appointments");
   const id = useId();
@@ -25,7 +26,11 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
   const [saving, setSaving] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
   const submitting = useRef(false);
-  const [values, setValues] = useState<AppointmentValues>(() => initialValues ? appointmentFormValues(initialValues) : { ...blank });
+  const [values, setValues] = useState<AppointmentValues>(() => {
+    if (initialValues) return appointmentFormValues(initialValues);
+    if (slot) return { ...blank, doctorId: slot.doctorId, startTime: slot.startTime.slice(0, 19), endTime: slot.endTime.slice(0, 19) };
+    return { ...blank };
+  });
   const [errors, setErrors] = useState<AppointmentErrors>({});
   const fields = ["patientId", "doctorId", "startTime", "endTime", "reason", "notes"] as const;
   const required = ["patientId", "doctorId", "startTime", "endTime"];
@@ -44,7 +49,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
     event.preventDefault();
     if (submitting.current || referencesUnavailable) return;
     setRequestError(null);
-    const nextErrors = scheduleLocked ? {} : validateAppointment(values, patients, new Date(), initialValues);
+    const nextErrors = scheduleLocked ? {} : validateAppointment(values, patients, new Date(), initialValues, slot);
     if (!scheduleLocked && values.doctorId && !selectedDoctor) nextErrors.doctorId = "validation.doctor";
     setErrors(nextErrors);
     const first = Object.keys(nextErrors)[0];
@@ -53,7 +58,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
     setSaving(true);
     onSavingChange(true);
     try {
-      await onSave(toAppointmentDto(values, initialValues));
+      await onSave(toAppointmentDto(values, initialValues, slot));
     } catch (error: unknown) {
       setRequestError(appointmentErrorKey(error));
     } finally {
@@ -65,6 +70,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
   return <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
     {Object.values(errors).some(Boolean) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-destructive">{t("validation.summary")}</p>}
     {initialValues && <p className="text-xs text-slate-500">{t(scheduleLocked ? "form.scheduleLocked" : "form.editHint")}</p>}
+    {slot && <p className="text-sm text-slate-600">{t("assistant.selectedSlot")}</p>}
     {!scheduleLocked && patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
     {!scheduleLocked && patientsError && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{t("references.error")} {t(patientsError)}</p><Button type="button" variant="outline" disabled={saving} onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
     {!scheduleLocked && !patientsLoading && !patientsError && !patients.length && <p role="status" className="text-sm text-slate-500">{t("references.empty")}</p>}
@@ -127,7 +133,7 @@ export default function AppointmentForm({ initialValues, onSave, onCancel, onSav
             {doctors?.length === 0 && <p role="status" className="mt-1 text-xs text-slate-500">{t("references.doctorsEmpty")}</p>}
           </>
           : field === "notes" ? <textarea {...shared} rows={3} />
-          : field === "startTime" || field === "endTime" ? <input {...shared} type="datetime-local" step={60} readOnly={scheduleLocked} />
+          : field === "startTime" || field === "endTime" ? <input {...shared} type="datetime-local" step={slot ? 1 : 60} readOnly={scheduleLocked || !!slot} />
           : <input {...shared} type="text" />}
         {errors[field] && <p id={`${fieldId}-error`} className="mt-1 text-xs text-destructive">{t(errors[field])}</p>}
       </div>;

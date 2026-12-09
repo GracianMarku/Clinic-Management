@@ -64,7 +64,31 @@ namespace Clinic_Management
                 .AddDefaultTokenProviders();
 
             builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
-            builder.Services.Configure<AISettings>(builder.Configuration.GetSection("OpenAI"));
+            builder.Services.AddOptions<AISettings>()
+                .BindConfiguration("OpenAI")
+                .Validate(settings => settings.MaxTranscriptionUploadBytes is > 0 and <= AISettings.MaxProviderAudioBytes,
+                    "OpenAI:MaxTranscriptionUploadBytes must be between 1 and 25000000.")
+                .ValidateOnStart();
+            builder.Services.AddOptions<AppointmentAvailabilitySettings>()
+                .BindConfiguration(AppointmentAvailabilitySettings.SectionName)
+                .Validate(settings => settings.WorkingDays.Length > 0 &&
+                    settings.WorkingDays.All(day => Enum.IsDefined(day)) &&
+                    settings.WorkingDays.Distinct().Count() == settings.WorkingDays.Length,
+                    "AppointmentAvailability requires valid, distinct working days.")
+                .Validate(settings => settings.StartTime < settings.EndTime,
+                    "AppointmentAvailability requires a start time before the end time.")
+                .Validate(settings => settings.DefaultDurationMinutes > 0 &&
+                    settings.DefaultDurationMinutes <= settings.WorkingDuration.TotalMinutes,
+                    "AppointmentAvailability default duration must be positive and fit within working hours.")
+                .Validate(settings => settings.SlotCadenceMinutes > 0 &&
+                    settings.SlotCadenceMinutes <= settings.WorkingDuration.TotalMinutes,
+                    "AppointmentAvailability slot cadence must be positive and fit within working hours.")
+                .Validate(settings => settings.MaxSearchDays > 0,
+                    "AppointmentAvailability maximum search range must be positive.")
+                .Validate(settings => settings.ResolveTimeZone() != null,
+                    "AppointmentAvailability requires a time zone supported by this system.")
+                .ValidateOnStart();
+            builder.Services.AddSingleton(TimeProvider.System);
 
             var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 
@@ -181,6 +205,7 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
             builder.Services.AddScoped<IAIService, AIService>();
+            builder.Services.AddScoped<IAIAppointmentService, AIAppointmentService>();
             builder.Services.AddScoped<IPatientHistoryService, PatientHistoryService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();

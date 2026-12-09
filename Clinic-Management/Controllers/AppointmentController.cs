@@ -25,6 +25,14 @@ namespace Clinic_Management.Controllers
             return Ok(appointments);
         }
 
+        [HttpGet("availability")]
+        [Authorize(Policy = AuthorizationPolicies.FrontDesk)]
+        public async Task<ActionResult<IReadOnlyList<AppointmentAvailabilitySlotDto>>> GetAvailability(
+            [FromQuery] AppointmentAvailabilityRequestDto request, CancellationToken ct)
+        {
+            return Ok(await _appointmentService.GetAvailabilityAsync(request, ct));
+        }
+
         [HttpGet("{id:int}")]
         [Authorize(Policy = AuthorizationPolicies.Staff)]
         public async Task<IActionResult> GetById(int id, CancellationToken ct)
