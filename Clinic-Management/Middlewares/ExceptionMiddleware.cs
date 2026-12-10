@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using Clinic_Management.AI;
 using Clinic_Management.Auth;
+using Clinic_Management.Services;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,6 +49,10 @@ namespace Clinic_Management.Middlewares
                 ForbiddenOperationException => StatusCodes.Status403Forbidden,
                 UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
                 AIProviderUnavailableException => StatusCodes.Status503ServiceUnavailable,
+                OllamaException { Failure: OllamaFailure.Timeout } => StatusCodes.Status504GatewayTimeout,
+                MedicalDocumentProcessingTimeoutException => StatusCodes.Status504GatewayTimeout,
+                OllamaException { Failure: OllamaFailure.InvalidResponse or OllamaFailure.EmptyResponse } => StatusCodes.Status502BadGateway,
+                OllamaException => StatusCodes.Status503ServiceUnavailable,
                 _ => sqlConflict ? StatusCodes.Status409Conflict : StatusCodes.Status500InternalServerError
             };
 

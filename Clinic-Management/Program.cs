@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -68,6 +69,30 @@ namespace Clinic_Management
                 .BindConfiguration("OpenAI")
                 .Validate(settings => settings.MaxTranscriptionUploadBytes is > 0 and <= AISettings.MaxProviderAudioBytes,
                     "OpenAI:MaxTranscriptionUploadBytes must be between 1 and 25000000.")
+                .ValidateOnStart();
+            builder.Services.AddOptions<OllamaSettings>()
+                .BindConfiguration(OllamaSettings.SectionName)
+                .Validate(settings => settings.HasValidBaseUrl(),
+                    "Ollama:BaseUrl must be an absolute HTTPS URL or a loopback HTTP URL, without credentials, query or fragment.")
+                .Validate(settings => !string.IsNullOrWhiteSpace(settings.Model) && !settings.Model.Any(char.IsWhiteSpace),
+                    "Ollama:Model must be set and cannot contain whitespace.")
+                .Validate(settings => settings.TimeoutSeconds is > 0 and <= int.MaxValue / 1000,
+                    "Ollama:TimeoutSeconds must be a positive number of seconds within the supported timeout range.")
+                .Validate(settings => double.IsFinite(settings.Temperature) && settings.Temperature >= 0,
+                    "Ollama:Temperature must be finite and non-negative.")
+                .Validate(settings => settings.ContextLength > 0 && settings.MaxOutputTokens > 0,
+                    "Ollama:ContextLength and Ollama:MaxOutputTokens must be positive.")
+                .ValidateOnStart();
+            builder.Services.AddOptions<MedicalDocumentProcessingSettings>()
+                .BindConfiguration(MedicalDocumentProcessingSettings.SectionName)
+                .Validate(settings => settings.MaxInputBytes > 0 && settings.MaxInputBytes <= Array.MaxLength,
+                    "MedicalDocumentProcessing:MaxInputBytes must be positive and fit in a memory buffer.")
+                .Validate(settings => settings.MaxPdfPages > 0 && settings.MaxImageDimension > 0 &&
+                    settings.MaxDecodedImagePixels is > 0 and <= int.MaxValue / 4 &&
+                    settings.MaxExtractedTextCharacters > 0 && settings.MaxEncodedImageBytes > 0,
+                    "MedicalDocumentProcessing limits must be positive and decoded pixels must fit in a 32-bit bitmap buffer.")
+                .Validate(settings => settings.TimeoutSeconds is > 0 and <= int.MaxValue / 1000,
+                    "MedicalDocumentProcessing:TimeoutSeconds must be a positive number of seconds within the supported range.")
                 .ValidateOnStart();
             builder.Services.AddOptions<AppointmentAvailabilitySettings>()
                 .BindConfiguration(AppointmentAvailabilitySettings.SectionName)
@@ -199,12 +224,21 @@ namespace Clinic_Management
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IAppointmentService, AppointmentService>();
             builder.Services.AddScoped<IDocumentService,  DocumentService>();
+            builder.Services.AddScoped<IMedicalDocumentProcessor, MedicalDocumentProcessor>();
             builder.Services.AddScoped<IPatientAllergyService, PatientAllergyService>();
             builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
             builder.Services.AddHttpClient(AIService.TranscriptionClientName).RemoveAllLoggers();
+            builder.Services.AddHttpClient<IOllamaService, OllamaService>((services, client) =>
+            {
+                var settings = services.GetRequiredService<IOptions<OllamaSettings>>().Value;
+                client.BaseAddress = new Uri(settings.BaseUrl.Trim().TrimEnd('/') + "/");
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            })
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+                .RemoveAllLoggers();
             builder.Services.AddScoped<IAIService, AIService>();
             builder.Services.AddScoped<IAIAppointmentService, AIAppointmentService>();
             builder.Services.AddScoped<IPatientHistoryService, PatientHistoryService>();
