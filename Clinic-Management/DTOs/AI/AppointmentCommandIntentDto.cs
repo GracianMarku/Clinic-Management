@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Clinic_Management.DTOs.AI;
 
 public enum AppointmentCommandAction { Unknown, SearchAvailability, CreateAppointment }
-public enum AppointmentDateReference { Today, Tomorrow, NextWeek, UpcomingWeekday, NextWeekday }
+public enum AppointmentDateReference { Today, Tomorrow, NextWeek, UpcomingWeekday, NextWeekday, DayAfterTomorrow }
 public enum AppointmentDayPeriod { Morning, Afternoon }
 
 public sealed class AppointmentCommandIntentDto
@@ -13,6 +13,8 @@ public sealed class AppointmentCommandIntentDto
     [JsonRequired] public string? PatientName { get; init; }
     [JsonRequired] public DateOnly? FromDate { get; init; }
     [JsonRequired] public DateOnly? ToDate { get; init; }
+    [JsonRequired] public string? FromMonthDay { get; init; }
+    [JsonRequired] public string? ToMonthDay { get; init; }
     [JsonRequired] public AppointmentDateReference? RelativeDate { get; init; }
     [JsonRequired] public DayOfWeek? Weekday { get; init; }
     [JsonRequired] public TimeOnly? StartTime { get; init; }

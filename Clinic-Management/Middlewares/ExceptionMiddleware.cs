@@ -41,6 +41,7 @@ namespace Clinic_Management.Middlewares
                 KeyNotFoundException => StatusCodes.Status404NotFound,
                 RequestValidationException => StatusCodes.Status400BadRequest,
                 BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } => StatusCodes.Status413PayloadTooLarge,
+                BadHttpRequestException { StatusCode: StatusCodes.Status415UnsupportedMediaType } => StatusCodes.Status415UnsupportedMediaType,
                 AudioTranscriptionEmptyException => StatusCodes.Status422UnprocessableEntity,
                 DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
                 RequestConflictException => StatusCodes.Status409Conflict,
@@ -62,12 +63,13 @@ namespace Clinic_Management.Middlewares
                     StatusCodes.Status403Forbidden => "You do not have permission to perform this operation.",
                     StatusCodes.Status413PayloadTooLarge => "The audio upload exceeds the allowed size.",
                     StatusCodes.Status422UnprocessableEntity => "No speech could be transcribed from the audio.",
-                    StatusCodes.Status503ServiceUnavailable => "The appointment assistant is temporarily unavailable.",
                     _ => ex.Message
                 }
             };
 
-            var json = JsonSerializer.Serialize(response);
+            var json = ex is AIProviderUnavailableException { Code: { } code }
+                ? JsonSerializer.Serialize(new { response.statusCode, response.message, code })
+                : JsonSerializer.Serialize(response);
 
             await context.Response.WriteAsync(json);
 

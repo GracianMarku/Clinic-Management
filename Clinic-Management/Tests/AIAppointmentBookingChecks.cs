@@ -70,7 +70,7 @@ internal static class AIAppointmentBookingChecks
         await Preview("Book an appointment for Arta Test with doctor Art Gashi tomorrow at 2 pm for 45 minutes.",
             Booking(null, new TimeOnly(14, 0), duration: 45, relative: AppointmentDateReference.Tomorrow),
             new DateOnly(2030, 1, 8), new TimeOnly(14, 0), 45, patient.PatientId);
-        await Preview("Më bëj një termin për Arta Test te doktori Art Gashi më 10.01.2030 në orën 10.",
+        await Preview("Më bëj një termin për Arta Test te doktori Art Gashi më 10.01.2030 në orën 10:00.",
             Booking(FreeDay, new TimeOnly(10, 0)), FreeDay, new TimeOnly(10, 0), 30, patient.PatientId);
 
         // These adjacent nonblocking appointments occupy 11:00 and 11:30 in the Phase 1 fixtures.

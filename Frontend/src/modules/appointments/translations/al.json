@@ -62,11 +62,13 @@
       "tooLarge": "Regjistrimi e tejkalon kufirin e ngarkimit. Provoni një regjistrim më të shkurtër.",
       "emptyRecording": "Nuk u regjistrua audio. Provoni të regjistroni përsëri.",
       "invalidAudio": "Serveri nuk mund ta lexonte regjistrimin. Provoni të regjistroni përsëri.",
+      "unsupportedAudio": "Ky format audio nuk mbështetet. Provoni një regjistrim tjetër ose shkruani komandën.",
+      "languageHint": "Shërbimi i transkriptimit nuk e pranoi gjuhën e zgjedhur. Provoni zbulimin automatik.",
       "emptyTranscription": "Nuk u transkriptua asnjë fjalë. Flisni qartë dhe provoni përsëri.",
       "transcriptionFailed": "Audioja nuk u transkriptua. Provoni përsëri ose shkruani komandën."
     },
     "status": {
-      "ClarificationRequired": "Shtoni mjekun dhe datën në komandë. Për rezervim, përfshini edhe pacientin dhe orën e saktë të fillimit.",
+      "ClarificationRequired": "Kontrolloni mjekun dhe datën. Për rezervim, përfshini pacientin dhe orën e saktë të fillimit. Nëse ora është e paqartë, shtoni paradite ose pasdite.",
       "DoctorNotFound": "Nuk u gjet asnjë mjek me këtë emër. Kontrolloni emrin dhe provoni përsëri.",
       "PatientNotFound": "Nuk u gjet asnjë pacient me këtë emër. Kontrolloni emrin dhe provoni përsëri.",
       "MultipleDoctors": "U gjetën disa mjekë. Jepni një emër më të saktë ose zgjidhni mjekun në formularin e terminit.",
@@ -79,6 +81,9 @@
       "validation": "Shkruani një komandë për termin me deri në 500 karaktere.",
       "slotTaken": "Ky orar nuk është më i lirë. Dërgoni një kërkesë të re për kërkim ose rezervim.",
       "provider": "Asistenti për termine është përkohësisht i padisponueshëm. Provoni më vonë.",
+      "providerRateLimit": "Asistenti për termine ka arritur kufirin e shërbimit. Provoni më vonë.",
+      "providerConfiguration": "Shërbimi i asistentit nuk e pranoi kërkesën. Kontaktoni administratorin nëse problemi vazhdon.",
+      "invalidIntentResponse": "Asistenti nuk arriti ta interpretonte qartë komandën. Provoni ta riformuloni.",
       "request": "Kërkesa nuk mund të përfundonte. Kontrolloni lidhjen dhe provoni përsëri."
     }
   },

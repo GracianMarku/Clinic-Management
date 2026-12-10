@@ -11,7 +11,9 @@ internal static class AppointmentAvailabilityChecks
 {
     internal sealed class FixedClock : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(2030, 1, 7, 9, 7, 0, TimeSpan.Zero);
+        internal DateTimeOffset UtcNow { get; set; } = new(2030, 1, 7, 9, 7, 0, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => UtcNow;
     }
 
     internal static async Task RunAsync(IServiceProvider services, ClinicDbContext db, AppUser doctor, AppUser otherDoctor,

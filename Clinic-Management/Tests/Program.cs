@@ -12,6 +12,17 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
+if (args is ["--appointment-checks"])
+{
+    await AIAppointmentLanguageChecks.RunMockedAsync();
+    return;
+}
+if (args is ["--openai-smoke", var syntheticAudioPath])
+{
+    Environment.ExitCode = await AIAppointmentLanguageChecks.RunLiveAsync(syntheticAudioPath);
+    return;
+}
+
 if (args.Length != 1)
     throw new ArgumentException("Pass the name of a test SQL Server that allows creating disposable databases.");
 
@@ -28,6 +39,7 @@ var connection = new SqlConnectionStringBuilder
     ConnectTimeout = 5
 }.ConnectionString;
 var ai = new RecordingAi();
+var clock = new AppointmentAvailabilityChecks.FixedClock();
 await using var app = Clinic_Management.Program.BuildApplication([
     "--contentRoot=" + AppContext.BaseDirectory,
     "--urls=http://127.0.0.1:0",
@@ -44,7 +56,7 @@ await using var app = Clinic_Management.Program.BuildApplication([
 ], services =>
 {
     services.AddSingleton<IAIService>(ai);
-    services.AddSingleton<TimeProvider>(new AppointmentAvailabilityChecks.FixedClock());
+    services.AddSingleton<TimeProvider>(clock);
 });
 
 var createdDatabase = false;
@@ -437,6 +449,15 @@ try
     await AIAppointmentBookingChecks.RunAsync(ai, db, availabilityDoctor, first, admin, reception, a, patientA,
         Send, SendRequest);
     await AIAppointmentTranscriptionChecks.RunAsync(ai, db, admin, reception, a, patientA, Send);
+    var naturalDoctor = await AddUser(users, "natural-appointments@example.test", UserRole.Doctor, "Arben Krasniqi");
+    var nikoll = AddPatient("Nikoll");
+    nikoll.LastName = "Toma";
+    var john = AddPatient("John");
+    john.LastName = "Doe";
+    db.Patients.AddRange(nikoll, john);
+    await db.SaveChangesAsync();
+    clock.UtcNow = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
+    await AIAppointmentLanguageChecks.RunIntegrationAsync(ai, db, naturalDoctor.Id, reception, Send);
     Console.WriteLine($"Authorization integration checks passed ({assertions} HTTP responses and payload checks).");
 
     async Task<AppUser> AddUser(UserManager<AppUser> manager, string email, UserRole role, string? fullName = null)

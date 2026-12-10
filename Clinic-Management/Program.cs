@@ -204,6 +204,7 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();
             builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
             builder.Services.AddScoped<IVisitService,  VisitService>();
+            builder.Services.AddHttpClient(AIService.TranscriptionClientName).RemoveAllLoggers();
             builder.Services.AddScoped<IAIService, AIService>();
             builder.Services.AddScoped<IAIAppointmentService, AIAppointmentService>();
             builder.Services.AddScoped<IPatientHistoryService, PatientHistoryService>();

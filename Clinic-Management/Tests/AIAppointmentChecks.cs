@@ -178,11 +178,11 @@ internal static class AIAppointmentChecks
                 appointment.EndTime, appointment.Status, appointment.Reason, appointment.Notes
             }).ToListAsync());
 
-    private static void CheckStructuredOutput()
+    internal static void CheckStructuredOutput()
     {
         const string valid = """
             {"action":"SearchAvailability","doctorName":"Art Gashi","patientName":null,"fromDate":"2030-01-08",
-             "toDate":"2030-01-08","relativeDate":null,"weekday":null,"startTime":"08:00:00","endTime":null,
+             "toDate":"2030-01-08","fromMonthDay":null,"toMonthDay":null,"relativeDate":null,"weekday":null,"startTime":"08:00:00","endTime":null,
              "dayPeriod":"Morning","durationMinutes":30}
             """;
         var intent = AIService.ReadAppointmentIntent(Response(valid));
@@ -205,7 +205,7 @@ internal static class AIAppointmentChecks
             : new { type = "output_text", text, annotations = Array.Empty<object>() };
         var payload = JsonSerializer.Serialize(new
         {
-            id = "resp_test", @object = "response", created_at = 0, status, model = "gpt-4.1-mini",
+            id = "resp_test", @object = "response", created_at = 0, status, model = "gpt-6-luna",
             output = new[] { new { type = "message", id = "msg_test", status = "completed", role = "assistant", content = new[] { content } } }
         });
         return ModelReaderWriter.Read<ResponseResult>(BinaryData.FromString(payload))!;

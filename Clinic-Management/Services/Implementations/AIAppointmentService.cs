@@ -106,7 +106,9 @@ public class AIAppointmentService(
         var intent = await aiService.ExtractAppointmentIntentAsync(message, clinicNow, ct);
         ct.ThrowIfCancellationRequested();
 
-        if (intent == null || intent.Action is not (AppointmentCommandAction.SearchAvailability or AppointmentCommandAction.CreateAppointment))
+        if (intent == null)
+            return new(AIAppointmentCommandStatus.InvalidCommand, "The assistant could not read the command reliably. Try rephrasing it.");
+        if (intent.Action is not (AppointmentCommandAction.SearchAvailability or AppointmentCommandAction.CreateAppointment))
             return new(AIAppointmentCommandStatus.InvalidCommand, "Enter a command to search for or book an appointment.");
 
         var isBooking = intent.Action == AppointmentCommandAction.CreateAppointment;
@@ -114,24 +116,30 @@ public class AIAppointmentService(
             return new(AIAppointmentCommandStatus.ClarificationRequired, "Which doctor should I use?");
         if (isBooking && string.IsNullOrWhiteSpace(intent.PatientName))
             return new(AIAppointmentCommandStatus.ClarificationRequired, "Which patient is the appointment for?");
-        if (intent.RelativeDate == null && intent.Weekday == null && (intent.FromDate == null || intent.ToDate == null))
-            return new(AIAppointmentCommandStatus.ClarificationRequired,
-                isBooking ? "Which date should I book?" : "Which date or date range should I search?");
-
         var doctorName = NormalizeName(intent.DoctorName);
         var patientName = intent.PatientName == null ? null : NormalizeName(intent.PatientName);
         var normalizedMessage = FoldDiacritics(NormalizeName(message));
         if (!ContainsName(normalizedMessage, doctorName) ||
-            (patientName != null && !ContainsName(normalizedMessage, patientName)) ||
-            !TryResolveDates(intent, DateOnly.FromDateTime(clinicNow.DateTime), out var fromDate, out var toDate))
-            return new(AIAppointmentCommandStatus.InvalidCommand, "Specify the names and date range directly in the command.");
+            (patientName != null && !ContainsName(normalizedMessage, patientName)))
+            return new(AIAppointmentCommandStatus.InvalidCommand, "Specify the names directly in the command.");
 
         if (isBooking && !HaveSeparateNameMentions(normalizedMessage, doctorName, patientName!))
             return new(AIAppointmentCommandStatus.ClarificationRequired, "Specify the doctor and patient separately.");
+
+        var mentions = NameMentions(normalizedMessage, doctorName);
+        if (patientName != null)
+            mentions = mentions.Concat(NameMentions(normalizedMessage, patientName));
+        var temporalText = AppointmentCommandTime.Mask(normalizedMessage, mentions).ToLowerInvariant();
+        if (!AppointmentCommandTime.TryValidateDates(temporalText, intent, DateOnly.FromDateTime(clinicNow.DateTime),
+                out var fromDate, out var toDate, out var clockText))
+            return new(AIAppointmentCommandStatus.ClarificationRequired, "Specify a valid date or date range.");
         if (isBooking && fromDate != toDate)
             return new(AIAppointmentCommandStatus.ClarificationRequired, "Choose one date for the appointment.");
-        if (isBooking && (intent.StartTime is not { } bookingStart || !ContainsClockTime(normalizedMessage, bookingStart)))
+        if (isBooking && intent.StartTime == null)
             return new(AIAppointmentCommandStatus.ClarificationRequired, "What exact time should the appointment start?");
+        if (!AppointmentCommandTime.ValidateClockAndDuration(clockText, intent))
+            return new(AIAppointmentCommandStatus.ClarificationRequired,
+                "Specify an unambiguous time or duration. Include morning or afternoon if needed.");
 
         var doctors = MatchNames((await userService.GetDoctorsAsync()).Where(doctor => doctor.FullName != doctor.Id),
             doctor => doctor.FullName, doctorName);
@@ -160,7 +168,7 @@ public class AIAppointmentService(
         }
 
         if (isBooking)
-            return await GetBookingPreviewAsync(intent, normalizedMessage, doctors[0], patient!, fromDate, timeZone,
+            return await GetBookingPreviewAsync(intent, doctors[0], patient!, fromDate, timeZone,
                 settings.DefaultDurationMinutes, ct);
 
         var startTime = intent.StartTime;
@@ -206,13 +214,10 @@ public class AIAppointmentService(
     }
 
     private async Task<AIAppointmentCommandResponseDto> GetBookingPreviewAsync(AppointmentCommandIntentDto intent,
-        string normalizedMessage, ReadDoctorDto doctor, ReadPatientDto patient, DateOnly date, TimeZoneInfo timeZone,
+        ReadDoctorDto doctor, ReadPatientDto patient, DateOnly date, TimeZoneInfo timeZone,
         int defaultDurationMinutes, CancellationToken ct)
     {
         var start = intent.StartTime!.Value;
-        if (intent.EndTime is { } statedEnd && !ContainsClockTime(normalizedMessage, statedEnd))
-            return new(AIAppointmentCommandStatus.InvalidCommand, "Specify the end time directly in the command.");
-
         var startOfDay = start.ToTimeSpan();
         var duration = intent.EndTime is { } end
             ? end.ToTimeSpan() - startOfDay
@@ -277,65 +282,6 @@ public class AIAppointmentService(
         {
             DateOfBirth = includeDateOfBirth ? DateOnly.FromDateTime(patient.DateOfBirth) : null
         };
-
-    private static bool ContainsClockTime(string message, TimeOnly time)
-    {
-        const string clockPattern = """
-            (?<![\p{L}\p{N}:])
-            (?:
-                (?<clock>[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)(?:\s*(?<period>[ap]m))?
-                | (?<clock>[0-9]{1,2})\s*(?<period>[ap]m)
-                | (?:at|ora|oren)\s+(?<clock>[0-9]{1,2})(?!\.[0-9]|\s*[ap]m\b)
-            )
-            (?![\p{L}\p{N}:])
-            """;
-        foreach (Match match in Regex.Matches(message, clockPattern,
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace))
-        {
-            var clock = match.Groups["clock"].Value;
-            if (!clock.Contains(':'))
-                clock += ":00";
-            if (match.Groups["period"].Success)
-                clock += " " + match.Groups["period"].Value;
-            if (TimeOnly.TryParse(clock, CultureInfo.InvariantCulture, DateTimeStyles.None, out var statedTime) && time == statedTime)
-                return true;
-        }
-
-        return false;
-    }
-
-    private static bool TryResolveDates(AppointmentCommandIntentDto intent, DateOnly today,
-        out DateOnly fromDate, out DateOnly toDate)
-    {
-        fromDate = toDate = default;
-        if (intent.RelativeDate == null && intent.Weekday == null &&
-            intent.FromDate is { } explicitFrom && intent.ToDate is { } explicitTo)
-        {
-            fromDate = explicitFrom;
-            toDate = explicitTo;
-            return true;
-        }
-
-        var usesWeekday = intent.RelativeDate is AppointmentDateReference.UpcomingWeekday or AppointmentDateReference.NextWeekday;
-        if (intent.FromDate != null || intent.ToDate != null || usesWeekday != intent.Weekday.HasValue ||
-            (intent.Weekday is { } weekday && !Enum.IsDefined(weekday)))
-            return false;
-
-        var nextMonday = today.AddDays(7 - (((int)today.DayOfWeek + 6) % 7));
-        var requestedWeekday = (int)intent.Weekday.GetValueOrDefault();
-        (fromDate, toDate) = intent.RelativeDate switch
-        {
-            AppointmentDateReference.Today => (today, today),
-            AppointmentDateReference.Tomorrow => SingleDay(today.AddDays(1)),
-            AppointmentDateReference.NextWeek => (nextMonday, nextMonday.AddDays(6)),
-            AppointmentDateReference.UpcomingWeekday => SingleDay(today.AddDays((requestedWeekday - (int)today.DayOfWeek + 7) % 7)),
-            AppointmentDateReference.NextWeekday => SingleDay(nextMonday.AddDays((requestedWeekday + 6) % 7)),
-            _ => (default, default)
-        };
-        return fromDate != default;
-
-        static (DateOnly, DateOnly) SingleDay(DateOnly day) => (day, day);
-    }
 
     private static string NormalizeName(string name) =>
         string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

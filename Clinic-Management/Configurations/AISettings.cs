@@ -6,7 +6,8 @@
 
         public string ApiKey { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;
-        public string TranscriptionModel { get; set; } = "gpt-4o-mini-transcribe";
+        public string AppointmentModel { get; set; } = "gpt-6-luna";
+        public string TranscriptionModel { get; set; } = "gpt-transcribe";
         public int MaxTranscriptionUploadBytes { get; set; } = 5 * 1024 * 1024;
     }
 }
