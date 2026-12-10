@@ -17,6 +17,16 @@ if (args is ["--appointment-checks"])
     await AIAppointmentLanguageChecks.RunMockedAsync();
     return;
 }
+if (args is ["--ollama-checks"])
+{
+    await OllamaChecks.RunAsync();
+    return;
+}
+if (args is ["--medical-document-checks"])
+{
+    await MedicalDocumentProcessingChecks.RunAsync();
+    return;
+}
 if (args is ["--openai-smoke", var syntheticAudioPath])
 {
     Environment.ExitCode = await AIAppointmentLanguageChecks.RunLiveAsync(syntheticAudioPath);
