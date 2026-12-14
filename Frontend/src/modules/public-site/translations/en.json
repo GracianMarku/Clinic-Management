@@ -146,7 +146,7 @@
   "booking": {
     "eyebrow": "Arrange a visit",
     "title": "Your next step,\nat your own pace.",
-    "intro": "An appointment begins with an enquiry. Explore the information below to understand how to get in touch and confirm a visit with the clinic.",
+    "intro": "Send your preferred date and time and the clinic will contact you to discuss your appointment.",
     "stepsEyebrow": "How to get started",
     "stepsTitle": "A little preparation.\nA clearer conversation.",
     "step": "Step {{number}}",
@@ -156,22 +156,33 @@
         "description": "Read about the clinic and ask whether the service you are interested in is available."
       },
       "contact": {
-        "title": "Get in touch",
-        "description": "Use the clinic\u2019s confirmed contact details to ask about availability and any practical arrangements."
+        "title": "Send an appointment request",
+        "description": "Enter your contact details and preferred date and time."
       },
       "confirm": {
         "title": "Confirm the details together",
         "description": "Confirm the date, time, location and any preparation directly with the clinic before your visit."
       }
     },
-    "availabilityLabel": "Appointment enquiries",
-    "unavailableTitle": "Online requests are not available yet.",
-    "unavailableDescription": "This page explains how to arrange a visit. It does not create an appointment or send a booking request. Use a confirmed clinic contact method when one is available.",
     "contactPending": "The clinic\u2019s contact details are still being confirmed. Check the Contact page for the latest information.",
     "contactOptions": "View contact options",
     "call": "Ask about an appointment",
     "email": "Send an appointment enquiry",
-    "confirmationNote": "A visit is arranged only when the clinic confirms it."
+    "confirmationNote": "Submitting a request does not reserve or confirm an appointment.",
+    "form": {
+      "title": "Request an appointment",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phoneNumber": "Phone number",
+      "date": "Preferred appointment date",
+      "time": "Preferred appointment time",
+      "required": "Enter your first and last name.",
+      "invalidPhone": "Enter a phone number with 7 to 15 digits. You can include an international prefix.",
+      "invalidTime": "Select a preferred date and time during the clinic’s working hours.",
+      "submit": "Send request",
+      "sending": "Sending request…",
+      "success": "Your appointment request has been submitted successfully. The clinic staff will contact you by phone to confirm your appointment."
+    }
   },
   "footer": {
     "description": "A place for clear information, thoughtful questions, and your next step in care.",

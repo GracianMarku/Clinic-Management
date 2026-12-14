@@ -1,12 +1,13 @@
 import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useEffect, useState } from "react";
-import { CalendarDays, List, Plus, Sparkles } from "lucide-react";
+import { CalendarDays, Inbox, List, Plus, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AppointmentsCalendar from "../components/AppointmentsCalendar";
 import AppointmentsFilters from "../components/AppointmentsFilters";
 import AppointmentsOverview from "../components/AppointmentsOverview";
 import AppointmentsTable from "../components/AppointmentsTable";
+import AppointmentRequestsPanel from "../components/AppointmentRequestsPanel";
 import { dateKey, filterAppointments } from "../appointmentUtils";
 import { useAppointments } from "../hooks/useAppointments";
 import AIAppointmentAssistantPopup from "../popups/AIAppointmentAssistantPopup";
@@ -31,7 +32,8 @@ export default function AppointmentsPage() {
     void refreshPatients();
   }, [refreshAppointments, refreshPatients]);
   const [filters, setFilters] = useState<AppointmentFilters>(blankFilters);
-  const [view, setView] = useState<"list" | "calendar">("list");
+  const [view, setView] = useState<"list" | "calendar" | "requests">("list");
+  const showRequests = view === "requests" && can("appointmentRequests.manage");
   const [page, setPage] = useState(1);
   const [popup, setPopup] = useState<Popup>(null);
   const now = new Date();
@@ -51,21 +53,24 @@ export default function AppointmentsPage() {
         <Button size="lg" onClick={() => setPopup({ kind: "create" })}><Plus aria-hidden="true" />{t("actions.new")}</Button>
       </div>}
     </div>
-    {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
-    {patientsError && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p>{t("references.error")} {t(patientsError)}</p><Button variant="outline" onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
-    {!isLoading && !error && <AppointmentsOverview appointments={appointments} now={now} />}
-    {notice && <p role="status" className="text-sm text-teal-800">{t(notice)}</p>}
-    <section aria-label={t("table.label")} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+    {!showRequests && <>
+      {patientsLoading && <p role="status" className="text-sm text-slate-500">{t("references.loading")}</p>}
+      {patientsError && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p>{t("references.error")} {t(patientsError)}</p><Button variant="outline" onClick={() => void refreshPatients()}>{t("actions.retry")}</Button></div>}
+      {!isLoading && !error && <AppointmentsOverview appointments={appointments} now={now} />}
+      {notice && <p role="status" className="text-sm text-teal-800">{t(notice)}</p>}
+    </>}
+    <section aria-label={t(showRequests ? "requests.tab" : "table.label")} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="space-y-5 border-b border-slate-200 p-5">
-        <div role="group" aria-label={t("views.label")} className="inline-flex max-w-full gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
+        <div role="group" aria-label={t("views.label")} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
           <Button variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => setView("list")}><List aria-hidden="true" />{t("views.list")}</Button>
           <Button variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><CalendarDays aria-hidden="true" />{t("views.calendar")}</Button>
+          {can("appointmentRequests.manage") && <Button variant={showRequests ? "default" : "ghost"} aria-pressed={showRequests} onClick={() => setView("requests")}><Inbox aria-hidden="true" />{t("requests.tab")}</Button>}
         </div>
-        <AppointmentsFilters filters={filters} onChange={changeFilters} onClear={() => changeFilters(blankFilters)} />
+        {!showRequests && <AppointmentsFilters filters={filters} onChange={changeFilters} onClear={() => changeFilters(blankFilters)} />}
       </div>
-      {isLoading ? <p role="status" className="p-6 text-sm text-slate-500">{t("loading")}</p> : error ?
+      {showRequests ? <AppointmentRequestsPanel /> : isLoading ? <p role="status" className="p-6 text-sm text-slate-500">{t("loading")}</p> : error ?
         <div role="alert" className="space-y-3 p-6"><p className="text-sm text-destructive">{t(error)}</p><Button variant="outline" onClick={() => void refreshAppointments()}>{t("actions.retry")}</Button></div> :
-      view === "list" ? <AppointmentsTable
+      view !== "calendar" ? <AppointmentsTable
         appointments={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
         total={filtered.length} page={currentPage} pageSize={pageSize} onPage={setPage}
         onDetails={(appointment) => setPopup({ kind: "details", id: appointment.appointmentId })}

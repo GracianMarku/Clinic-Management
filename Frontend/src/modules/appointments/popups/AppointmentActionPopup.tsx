@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { patientName } from "../appointmentUtils";
 import { useAppointments } from "../hooks/useAppointments";
 import { appointmentErrorKey } from "../sdk/appointmentsApi";
 import type { Appointment, AppointmentStatusAction } from "../sdk/appointmentsTypes";
-import AppointmentPopupFrame from "./AppointmentPopupFrame";
+import AppointmentConfirmationDialog from "./AppointmentConfirmationDialog";
 
 export default function AppointmentActionPopup({ appointment, onClose, action, onSuccess = onClose }: {
   appointment: Appointment; onClose: () => void; action?: AppointmentStatusAction; onSuccess?: () => void;
@@ -32,14 +31,10 @@ export default function AppointmentActionPopup({ appointment, onClose, action, o
       setSaving(false);
     }
   }
-  return <AppointmentPopupFrame open onClose={onClose} busy={saving} title={t(action ? actionLabel : "delete.title")}
-    description={t(action ? `transitions.${action}.confirm` : "delete.confirm", { id: appointment.appointmentId, name: patientName(appointment.patientId, patients) })}>
-    {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
-    <div className="mt-5 flex justify-end gap-2" aria-busy={saving}>
-      <Button variant="outline" disabled={saving} onClick={onClose}>{t("actions.cancel")}</Button>
-      <Button variant={action === "check-in" ? "default" : "destructive"} disabled={saving} onClick={remove}>
-        {t(saving ? action ? "actions.saving" : "actions.deleting" : actionLabel)}
-      </Button>
-    </div>
-  </AppointmentPopupFrame>;
+  return <AppointmentConfirmationDialog
+    title={t(action ? actionLabel : "delete.title")}
+    description={t(action ? `transitions.${action}.confirm` : "delete.confirm", { id: appointment.appointmentId, name: patientName(appointment.patientId, patients) })}
+    confirmLabel={t(saving ? action ? "actions.saving" : "actions.deleting" : actionLabel)} saving={saving}
+    error={error && t(error)} destructive={action !== "check-in"} onClose={onClose} onConfirm={remove}
+  />;
 }

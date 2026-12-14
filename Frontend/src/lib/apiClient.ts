@@ -3,6 +3,12 @@ import { authRequestSignal, clearAuthSession, getAuthSession } from "@/modules/a
 
 export const loginPath = "/api/Auth/login";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    anonymous?: boolean;
+  }
+}
+
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
@@ -13,7 +19,7 @@ const apiClient = axios.create({
 
 function isProtectedRequest(config: AxiosRequestConfig) {
   const path = config.url?.split(/[?#]/, 1)[0].replace(/\/+$/, "").toLowerCase();
-  return path?.startsWith("/api/") && path !== loginPath.toLowerCase() && config.baseURL === apiClient.defaults.baseURL;
+  return !config.anonymous && path?.startsWith("/api/") && path !== loginPath.toLowerCase() && config.baseURL === apiClient.defaults.baseURL;
 }
 
 export function apiSessionExpiry(): number {

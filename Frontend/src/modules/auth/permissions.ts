@@ -12,6 +12,7 @@ const frontDesk = [
   "patients.create", "patients.update", "patients.accounts.create",
   "appointments.create", "appointments.update", "appointments.cancel",
   "appointments.checkIn", "appointments.noShow",
+  "appointmentRequests.manage",
 ] as const;
 
 const clinical = [

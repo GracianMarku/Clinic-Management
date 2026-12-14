@@ -146,7 +146,7 @@
   "booking": {
     "eyebrow": "Organizoni vizit\u00ebn",
     "title": "Hapi juaj i radh\u00ebs,\nme ritmin tuaj.",
-    "intro": "Nj\u00eb termin nis me nj\u00eb pyetje. Shihni informacionet m\u00eb posht\u00eb p\u00ebr t\u00eb kuptuar si t\u00eb kontaktoni klinik\u00ebn dhe t\u00eb konfirmoni vizit\u00ebn.",
+    "intro": "Dërgoni datën dhe orën e preferuar dhe stafi i klinikës do t'ju kontaktojë për të diskutuar terminin.",
     "stepsEyebrow": "Si t\u00eb filloni",
     "stepsTitle": "Pak p\u00ebrgatitje.\nNj\u00eb bised\u00eb m\u00eb e qart\u00eb.",
     "step": "Hapi {{number}}",
@@ -156,22 +156,33 @@
         "description": "Lexoni p\u00ebr klinik\u00ebn dhe pyesni n\u00ebse ofrohet sh\u00ebrbimi q\u00eb ju intereson."
       },
       "contact": {
-        "title": "Na kontaktoni",
-        "description": "P\u00ebrdorni kontaktet e konfirmuara t\u00eb klinik\u00ebs p\u00ebr t\u00eb pyetur p\u00ebr disponueshm\u00ebrin\u00eb dhe organizimin praktik."
+        "title": "Dërgoni kërkesën për termin",
+        "description": "Shënoni të dhënat e kontaktit, datën dhe orën e preferuar."
       },
       "confirm": {
         "title": "Konfirmoni detajet s\u00eb bashku",
         "description": "Konfirmoni dat\u00ebn, or\u00ebn, vendndodhjen dhe p\u00ebrgatitjet drejtp\u00ebrdrejt me klinik\u00ebn p\u00ebrpara vizit\u00ebs."
       }
     },
-    "availabilityLabel": "Pyetje p\u00ebr termine",
-    "unavailableTitle": "K\u00ebrkesat online ende nuk jan\u00eb t\u00eb disponueshme.",
-    "unavailableDescription": "Kjo faqe shpjegon si t\u00eb organizoni vizit\u00ebn. Ajo nuk krijon termin dhe nuk d\u00ebrgon k\u00ebrkes\u00eb rezervimi. P\u00ebrdorni nj\u00eb kontakt t\u00eb konfirmuar t\u00eb klinik\u00ebs kur t\u00eb jet\u00eb i disponuesh\u00ebm.",
     "contactPending": "Kontaktet e klinik\u00ebs ende presin konfirmimin. Kontrolloni faqen e Kontaktit p\u00ebr informacionin e fundit.",
     "contactOptions": "Shiko mund\u00ebsit\u00eb e kontaktit",
     "call": "Pyet p\u00ebr nj\u00eb termin",
     "email": "D\u00ebrgo nj\u00eb pyetje p\u00ebr termin",
-    "confirmationNote": "Vizita organizohet vet\u00ebm pasi t\u00eb konfirmohet nga klinika."
+    "confirmationNote": "Dërgimi i kërkesës nuk rezervon dhe nuk konfirmon një termin.",
+    "form": {
+      "title": "Kërkoni një termin",
+      "firstName": "Emri",
+      "lastName": "Mbiemri",
+      "phoneNumber": "Numri i telefonit",
+      "date": "Data e preferuar e terminit",
+      "time": "Ora e preferuar e terminit",
+      "required": "Shënoni emrin dhe mbiemrin.",
+      "invalidPhone": "Shënoni një numër telefoni me 7 deri në 15 shifra. Mund të përfshini prefiksin ndërkombëtar.",
+      "invalidTime": "Zgjidhni datën dhe orën e preferuar brenda orarit të punës së klinikës.",
+      "submit": "Dërgo kërkesën",
+      "sending": "Kërkesa po dërgohet…",
+      "success": "Kërkesa juaj për termin është dërguar me sukses. Stafi i klinikës do t'ju kontaktojë përmes telefonit për konfirmimin e terminit."
+    }
   },
   "footer": {
     "description": "Nj\u00eb vend p\u00ebr informacion t\u00eb qart\u00eb, pyetje me v\u00ebmendje dhe hapin tuaj t\u00eb radh\u00ebs n\u00eb kujdes.",

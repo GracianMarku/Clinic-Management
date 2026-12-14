@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "react-router-dom";
 import * as api from "../sdk/patientsApi";
 import type { CreatePatientDto, Patient, UpdatePatientDto } from "../sdk/patientsTypes";
 import { PatientsContext, patientsQueryKey } from "../hooks/usePatients";
 
-export default function PatientsProvider() {
+export default function PatientsProvider({ children }: { children?: ReactNode }) {
   const queryClient = useQueryClient();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,5 +57,5 @@ export default function PatientsProvider() {
     getPatient: api.getPatient, createPatient, updatePatient, deletePatient }),
   [patients, isLoading, error, notice, refreshPatients, createPatient, updatePatient, deletePatient]);
 
-  return <PatientsContext.Provider value={value}><Outlet /></PatientsContext.Provider>;
+  return <PatientsContext.Provider value={value}>{children ?? <Outlet />}</PatientsContext.Provider>;
 }
