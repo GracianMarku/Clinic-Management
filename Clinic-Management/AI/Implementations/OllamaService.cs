@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Clinic_Management.AI.Interfaces;
+using Clinic_Management.Auth;
 using Clinic_Management.Configurations;
 using Clinic_Management.DTOs.AI;
 using Microsoft.Extensions.Options;
@@ -17,7 +18,8 @@ public sealed class OllamaService(HttpClient client, IOptions<OllamaSettings> op
         string systemInstructions,
         string userMessage,
         IReadOnlyList<string>? base64Images = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        OllamaChatOptions? chatOptions = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(systemInstructions);
@@ -33,6 +35,9 @@ public sealed class OllamaService(HttpClient client, IOptions<OllamaSettings> op
             ],
             Stream = false,
             Think = false,
+            Format = chatOptions?.ResponseSchema,
+            Truncate = chatOptions is null ? null : false,
+            Shift = chatOptions is null ? null : false,
             Options = new OllamaGenerationOptionsDto
             {
                 Temperature = _settings.Temperature,
@@ -51,6 +56,9 @@ public sealed class OllamaService(HttpClient client, IOptions<OllamaSettings> op
             timeout.Token.ThrowIfCancellationRequested();
             if (!response.IsSuccessStatusCode)
             {
+                if (chatOptions is not null && response.StatusCode == HttpStatusCode.RequestEntityTooLarge)
+                    throw new RequestValidationException("The document exceeds the inference server's context or payload limit.");
+
                 throw new OllamaException(response.StatusCode switch
                 {
                     HttpStatusCode.NotFound => OllamaFailure.ModelNotFound,
@@ -65,6 +73,8 @@ public sealed class OllamaService(HttpClient client, IOptions<OllamaSettings> op
 
             if (result is not { Done: true, Message: { Role: "assistant", Content: { } content } })
                 throw new OllamaException(OllamaFailure.InvalidResponse);
+            if (chatOptions is not null && result.DoneReason == "length")
+                throw new OllamaException(OllamaFailure.TruncatedResponse);
             if (string.IsNullOrWhiteSpace(content))
                 throw new OllamaException(OllamaFailure.EmptyResponse);
 

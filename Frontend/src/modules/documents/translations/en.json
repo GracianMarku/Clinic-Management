@@ -77,6 +77,43 @@
     "error": "Could not load the document preview.",
     "unsupported": "The server did not return a previewable PDF, JPEG, or PNG file."
   },
+  "analysis": {
+    "action": "Analyze with AI",
+    "title": "Medical AI analysis",
+    "loading": "Analyzing the document. This may take a few minutes.",
+    "notice": "AI-generated analysis. The doctor must verify all findings against the original medical document. This analysis does not replace clinical judgment.",
+    "documentInformation": "Document information",
+    "documentType": "Report type",
+    "totalPages": "Total pages",
+    "processingWarnings": "Processing warnings",
+    "page": "Page {{page}}",
+    "summary": "AI-generated summary",
+    "findings": "Laboratory findings",
+    "noFindings": "No laboratory findings were extracted. See the limitations below.",
+    "scrollTable": "Scroll the table horizontally to see all columns.",
+    "observations": "Clinical Interpretation",
+    "suggestionsForDoctor": "Recommendations for Further Evaluation",
+    "limitations": "Interpretation Limitations",
+    "noneReported": "None reported.",
+    "columns": {
+      "testName": "Test name",
+      "value": "Value",
+      "unit": "Unit",
+      "referenceRange": "Reference range",
+      "reportedFlag": "Reported flag",
+      "status": "AI status",
+      "explanation": "Explanation",
+      "sourcePage": "Source page"
+    },
+    "status": { "High": "High", "Low": "Low", "WithinRange": "Within range", "Unknown": "Unknown" },
+    "errors": {
+      "document": "This document could not be analyzed. It may be unreadable, unsupported, or too large for analysis.",
+      "size": "The document exceeds the size limit for analysis.",
+      "response": "The AI service returned an incomplete or invalid analysis.",
+      "unavailable": "The AI service or its model is unavailable. Please try again later.",
+      "timeout": "The AI analysis took too long. Try again or use a shorter document."
+    }
+  },
   "download": { "error": "Could not download the document." },
   "delete": { "description": "Delete {{name}}? You cannot undo this action." },
   "validation": {

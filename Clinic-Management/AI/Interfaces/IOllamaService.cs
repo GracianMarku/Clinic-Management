@@ -1,3 +1,5 @@
+using Clinic_Management.DTOs.AI;
+
 namespace Clinic_Management.AI.Interfaces;
 
 public interface IOllamaService
@@ -6,5 +8,6 @@ public interface IOllamaService
         string systemInstructions,
         string userMessage,
         IReadOnlyList<string>? base64Images = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        OllamaChatOptions? chatOptions = null);
 }

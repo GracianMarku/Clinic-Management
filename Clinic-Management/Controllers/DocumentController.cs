@@ -1,5 +1,7 @@
 ﻿using Clinic_Management.DTOs.Documents;
 using Clinic_Management.Services.Interfaces;
+using Clinic_Management.AI.Interfaces;
+using Clinic_Management.DTOs.AI;
 using Clinic_Management.Auth;
 using Clinic_Management.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -72,6 +74,15 @@ namespace Clinic_Management.Controllers
             var document = await _documentService.GetFileAsync(id, ct);
 
             return File(document.FileStream, document.ContentType, document.FileName);
+        }
+
+        [HttpPost("{id:int}/analyze")]
+        [Authorize(Policy = AuthorizationPolicies.ClinicalStaff)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<ActionResult<MedicalDocumentAnalysisDto>> Analyze(
+            int id, [FromQuery] string? language, [FromServices] IMedicalAIService medicalAI, CancellationToken ct)
+        {
+            return Ok(await medicalAI.AnalyzeAsync(id, language, ct));
         }
 
         [HttpGet("{id:int}/preview")]

@@ -9,6 +9,7 @@ import DocumentsCards, { type DocumentAction } from "../components/DocumentsCard
 import DocumentsOverview from "../components/DocumentsOverview";
 import { blankFilters, filterDocuments, type Filters } from "../documentUtils";
 import { useDocumentList, useDocuments } from "../hooks/useDocuments";
+import DocumentAnalysisPopup from "../popups/DocumentAnalysisPopup";
 import DeleteDocumentPopup from "../popups/DeleteDocumentPopup";
 import EditDocumentPopup from "../popups/EditDocumentPopup";
 import PreviewDocumentPopup from "../popups/PreviewDocumentPopup";
@@ -52,6 +53,7 @@ export default function DocumentsPage() {
     </section>
     {popup?.kind === "upload" && <DocumentForm onClose={close} />}
     {popup?.kind === "preview" && <PreviewDocumentPopup record={popup.record} onClose={close} />}
+    {popup?.kind === "analyze" && <DocumentAnalysisPopup record={popup.record} onClose={close} />}
     {popup?.kind === "edit" && <EditDocumentPopup id={popup.record.documentId} onClose={close} />}
     {popup?.kind === "delete" && <DeleteDocumentPopup record={popup.record} onClose={close} />}
   </div>;

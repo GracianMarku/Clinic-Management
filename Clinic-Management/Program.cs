@@ -80,8 +80,13 @@ namespace Clinic_Management
                     "Ollama:TimeoutSeconds must be a positive number of seconds within the supported timeout range.")
                 .Validate(settings => double.IsFinite(settings.Temperature) && settings.Temperature >= 0,
                     "Ollama:Temperature must be finite and non-negative.")
-                .Validate(settings => settings.ContextLength > 0 && settings.MaxOutputTokens > 0,
-                    "Ollama:ContextLength and Ollama:MaxOutputTokens must be positive.")
+                .Validate(settings => settings.MaxOutputTokens > 0 && settings.ContextLength > settings.MaxOutputTokens,
+                    "Ollama:ContextLength must exceed the positive Ollama:MaxOutputTokens budget.")
+                .ValidateOnStart();
+            builder.Services.AddOptions<MedicalAISettings>()
+                .BindConfiguration(MedicalAISettings.SectionName)
+                .Validate(settings => settings.MaxImages > 0 && settings.MaxBase64ImageBytes > 0,
+                    "MedicalAI image count and payload limits must be positive.")
                 .ValidateOnStart();
             builder.Services.AddOptions<MedicalDocumentProcessingSettings>()
                 .BindConfiguration(MedicalDocumentProcessingSettings.SectionName)
@@ -225,6 +230,7 @@ namespace Clinic_Management
             builder.Services.AddScoped<IAppointmentService, AppointmentService>();
             builder.Services.AddScoped<IDocumentService,  DocumentService>();
             builder.Services.AddScoped<IMedicalDocumentProcessor, MedicalDocumentProcessor>();
+            builder.Services.AddScoped<IMedicalAIService, MedicalAIService>();
             builder.Services.AddScoped<IPatientAllergyService, PatientAllergyService>();
             builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.AddScoped<IPrescriptionItemService, PrescriptionItemService>();

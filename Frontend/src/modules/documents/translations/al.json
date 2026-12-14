@@ -77,6 +77,43 @@
     "error": "Pamja paraprake e dokumentit nuk mund të ngarkohej.",
     "unsupported": "Serveri nuk ktheu një skedar PDF, JPEG ose PNG që mund të shfaqet."
   },
+  "analysis": {
+    "action": "Analizo me IA",
+    "title": "Analiza mjekësore me IA",
+    "loading": "Dokumenti po analizohet. Kjo mund të zgjasë disa minuta.",
+    "notice": "Analizë e gjeneruar nga IA. Mjeku duhet t’i verifikojë të gjitha gjetjet duke i krahasuar me dokumentin mjekësor origjinal. Kjo analizë nuk e zëvendëson gjykimin klinik.",
+    "documentInformation": "Të dhënat e dokumentit",
+    "documentType": "Lloji i raportit",
+    "totalPages": "Numri i faqeve",
+    "processingWarnings": "Paralajmërime për përpunimin",
+    "page": "Faqja {{page}}",
+    "summary": "Përmbledhje e gjeneruar nga IA",
+    "findings": "Gjetjet laboratorike",
+    "noFindings": "Nuk u nxorën gjetje laboratorike. Shikoni kufizimet më poshtë.",
+    "scrollTable": "Lëvizeni tabelën horizontalisht për të parë të gjitha kolonat.",
+    "observations": "Interpretimi klinik i rezultateve",
+    "suggestionsForDoctor": "Rekomandime për vlerësim të mëtejshëm",
+    "limitations": "Kufizimet e interpretimit",
+    "noneReported": "Nuk ka të dhëna të raportuara.",
+    "columns": {
+      "testName": "Emri i testit",
+      "value": "Vlera",
+      "unit": "Njësia",
+      "referenceRange": "Intervali i referencës",
+      "reportedFlag": "Shënimi i laboratorit",
+      "status": "Statusi sipas IA-së",
+      "explanation": "Shpjegimi",
+      "sourcePage": "Faqja burimore"
+    },
+    "status": { "High": "E lartë", "Low": "E ulët", "WithinRange": "Brenda intervalit", "Unknown": "E panjohur" },
+    "errors": {
+      "document": "Ky dokument nuk mund të analizohej. Mund të jetë i palexueshëm, në format të pambështetur ose tepër i madh për analizë.",
+      "size": "Dokumenti tejkalon kufirin e madhësisë për analizë.",
+      "response": "Shërbimi i IA-së ktheu një analizë të paplotë ose të pavlefshme.",
+      "unavailable": "Shërbimi i IA-së ose modeli i tij nuk është në dispozicion. Provoni përsëri më vonë.",
+      "timeout": "Analiza me IA zgjati tepër. Provoni përsëri ose përdorni një dokument më të shkurtër."
+    }
+  },
   "download": { "error": "Dokumenti nuk mund të shkarkohej." },
   "delete": { "description": "Ta fshini skedarin {{name}}? Ky veprim nuk mund të zhbëhet." },
   "validation": {

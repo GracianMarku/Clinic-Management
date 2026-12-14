@@ -28,3 +28,37 @@ export interface DocumentMetadata extends DocumentUploadReceipt {
   contentType: string;
   sizeBytes: number;
 }
+
+export type MedicalFindingStatus = "High" | "Low" | "WithinRange" | "Unknown";
+
+export interface MedicalFinding {
+  testName: string;
+  value: string;
+  unit: string | null;
+  referenceRange: string | null;
+  reportedFlag: string | null;
+  status: MedicalFindingStatus;
+  explanation: string;
+  sourcePage: number;
+}
+
+export interface MedicalAnalysis {
+  documentType: string;
+  summary: string;
+  findings: MedicalFinding[];
+  observations: string[];
+  suggestionsForDoctor: string[];
+  limitations: string[];
+}
+
+export interface ProcessingWarning {
+  pageNumber: number;
+  message: string;
+}
+
+export interface MedicalDocumentAnalysis {
+  documentId: number;
+  totalPageCount: number;
+  analysis: MedicalAnalysis;
+  processingWarnings: ProcessingWarning[];
+}

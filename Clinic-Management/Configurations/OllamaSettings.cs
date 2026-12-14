@@ -8,7 +8,7 @@ public sealed class OllamaSettings
     public string Model { get; set; } = "medgemma2:e4b";
     public int TimeoutSeconds { get; set; } = 180;
     public double Temperature { get; set; } = 0.1;
-    public int ContextLength { get; set; } = 4096;
+    public int ContextLength { get; set; } = 8192;
     public int MaxOutputTokens { get; set; } = 2048;
 
     internal bool HasValidBaseUrl() =>

@@ -29,6 +29,13 @@ export function documentFileKind(contentType: string, fileName = "") {
   return "other";
 }
 
+export function canAnalyzeDocument({ contentType, fileName }: Pick<DocumentMetadata, "contentType" | "fileName">) {
+  const mime = contentType?.toLowerCase();
+  return (mime === "application/pdf" && /\.pdf$/i.test(fileName))
+    || (mime === "image/png" && /\.png$/i.test(fileName))
+    || (mime === "image/jpeg" && /\.jpe?g$/i.test(fileName));
+}
+
 export function formatFileSize(bytes: number, language: string, unavailable: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return unavailable;
   const units = ["byte", "kilobyte", "megabyte", "gigabyte"];

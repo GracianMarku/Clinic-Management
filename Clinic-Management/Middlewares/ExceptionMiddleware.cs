@@ -51,7 +51,8 @@ namespace Clinic_Management.Middlewares
                 AIProviderUnavailableException => StatusCodes.Status503ServiceUnavailable,
                 OllamaException { Failure: OllamaFailure.Timeout } => StatusCodes.Status504GatewayTimeout,
                 MedicalDocumentProcessingTimeoutException => StatusCodes.Status504GatewayTimeout,
-                OllamaException { Failure: OllamaFailure.InvalidResponse or OllamaFailure.EmptyResponse } => StatusCodes.Status502BadGateway,
+                OllamaException { Failure: OllamaFailure.InvalidResponse or OllamaFailure.EmptyResponse or OllamaFailure.TruncatedResponse } =>
+                    StatusCodes.Status502BadGateway,
                 OllamaException => StatusCodes.Status503ServiceUnavailable,
                 _ => sqlConflict ? StatusCodes.Status409Conflict : StatusCodes.Status500InternalServerError
             };

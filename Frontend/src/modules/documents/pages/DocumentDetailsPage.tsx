@@ -1,13 +1,15 @@
 import { usePermissions } from "@/modules/auth/hooks/usePermissions";
-import { ArrowLeft, Eye, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Eye, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import DocumentDownloadButton from "../components/DocumentDownloadButton";
 import DocumentFeedback from "../components/DocumentFeedback";
-import { documentTypeName, formatFileSize, formatUploadDate, parseDocumentId } from "../documentUtils";
+import type { DocumentAction } from "../components/DocumentsCards";
+import { canAnalyzeDocument, documentTypeName, formatFileSize, formatUploadDate, parseDocumentId } from "../documentUtils";
 import { useDocument, useDocuments } from "../hooks/useDocuments";
+import DocumentAnalysisPopup from "../popups/DocumentAnalysisPopup";
 import DeleteDocumentPopup from "../popups/DeleteDocumentPopup";
 import EditDocumentPopup from "../popups/EditDocumentPopup";
 import PreviewDocumentPopup from "../popups/PreviewDocumentPopup";
@@ -22,7 +24,7 @@ function DocumentDetails({ id }: { id: number }) {
   const { notice } = useDocuments();
   const navigate = useNavigate();
   const document = useDocument(id);
-  const [popup, setPopup] = useState<"preview" | "edit" | "delete">();
+  const [popup, setPopup] = useState<DocumentAction>();
   const close = () => setPopup(undefined);
   const record = document.data;
   const category = documentTypeName(record?.type);
@@ -33,6 +35,8 @@ function DocumentDetails({ id }: { id: number }) {
         <p className="mt-1 text-sm text-slate-500">{t("details.description")}</p></div>
       {record && <div className="flex flex-wrap items-start gap-2">
         {can("documents.preview") && <Button variant="outline" onClick={() => setPopup("preview")}><Eye aria-hidden="true" />{t("actions.preview")}</Button>}
+        {can("documents.analyze") && canAnalyzeDocument(record) &&
+          <Button onClick={() => setPopup("analyze")}><ScanLine aria-hidden="true" />{t("analysis.action")}</Button>}
         {can("documents.download") && <DocumentDownloadButton record={record} />}
         {can("documents.update") && <Button variant="outline" onClick={() => setPopup("edit")}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
         {can("documents.delete") && <Button variant="destructive" onClick={() => setPopup("delete")}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
@@ -55,6 +59,7 @@ function DocumentDetails({ id }: { id: number }) {
         </dl>
       </section>
       {popup === "preview" && <PreviewDocumentPopup record={record} onClose={close} />}
+      {popup === "analyze" && <DocumentAnalysisPopup record={record} onClose={close} />}
       {popup === "edit" && <EditDocumentPopup id={id} onClose={close} />}
       {popup === "delete" && <DeleteDocumentPopup record={record} onClose={close} onDeleted={() => navigate("/documents", { replace: true })} />}
     </>}

@@ -1,8 +1,13 @@
 import axios from "axios";
+import i18n from "@/i18n/i18n";
 import apiClient from "@/lib/apiClient";
-import type { CreateDocumentDto, DocumentMetadata, DocumentUploadReceipt, UpdateDocumentDto } from "./documentsTypes";
+import { authRequestSignal } from "@/modules/auth/authSession";
+import type {
+  CreateDocumentDto, DocumentMetadata, DocumentUploadReceipt, MedicalDocumentAnalysis, UpdateDocumentDto,
+} from "./documentsTypes";
 
 const path = "/api/Document";
+const activeAnalyses = new WeakMap<AbortSignal, Map<string, Promise<MedicalDocumentAnalysis>>>();
 
 export async function getDocuments(signal?: AbortSignal): Promise<DocumentMetadata[]> {
   return (await apiClient.get<DocumentMetadata[]>(path, { signal })).data;
@@ -36,6 +41,42 @@ export async function getDocumentPreview(id: number, signal?: AbortSignal): Prom
 
 export async function downloadDocument(id: number): Promise<Blob> {
   return (await apiClient.get<Blob>(`${path}/${id}/download`, { responseType: "blob" })).data;
+}
+
+export function analyzeDocument(documentId: number): Promise<MedicalDocumentAnalysis> {
+  const language = i18n.resolvedLanguage === "en" ? "en" : "al";
+  const analysisKey = `${documentId}:${language}`;
+  const signal = authRequestSignal();
+  let pending = activeAnalyses.get(signal);
+  if (!pending) {
+    pending = new Map();
+    activeAnalyses.set(signal, pending);
+  }
+  const existing = pending.get(analysisKey);
+  if (existing) return existing;
+
+  // Leave time for both document processing and the backend's inference deadline.
+  const request = apiClient.post<MedicalDocumentAnalysis>(`${path}/${documentId}/analyze`, undefined, {
+    params: { language }, signal, timeout: 240_000,
+  })
+    .then(({ data }) => data)
+    .finally(() => pending.delete(analysisKey));
+  pending.set(analysisKey, request);
+  return request;
+}
+
+export function analysisErrorKey(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") return "analysis.errors.timeout";
+    switch (error.response?.status) {
+      case 400: return "analysis.errors.document";
+      case 413: return "analysis.errors.size";
+      case 502: return "analysis.errors.response";
+      case 503: return "analysis.errors.unavailable";
+      case 504: return "analysis.errors.timeout";
+    }
+  }
+  return documentErrorKey(error);
 }
 
 export function documentErrorKey(error: unknown): string {

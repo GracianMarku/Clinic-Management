@@ -164,20 +164,20 @@ public sealed class MedicalDocumentProcessor(IOptions<MedicalDocumentProcessingS
             ct.ThrowIfCancellationRequested();
             if (text.Any(c => c == '\uFFFD' || char.GetUnicodeCategory(c) == UnicodeCategory.PrivateUse ||
                     (char.IsControl(c) && c is not ('\r' or '\n' or '\t'))))
-                return (null, "The page had unreliable extractable text. Use the rendered image.");
+                return (null, MedicalDocumentWarnings.UnreliableText);
             if (text.Count(char.IsLetterOrDigit) < MinimumUsableTextCharacters)
-                return (string.IsNullOrWhiteSpace(text) ? null : text, "The page had little or no extractable text. Use the rendered image.");
+                return (string.IsNullOrWhiteSpace(text) ? null : text, MedicalDocumentWarnings.LittleOrNoText);
             if (hasLargeImage)
-                return (text, "The page includes a substantial image. Use the rendered page to review content missing from the text.");
+                return (text, MedicalDocumentWarnings.SubstantialImage);
             if (HasTableRules(page, ct) || HasColumnGaps(page, ct))
-                return (text, "The page may contain a table or multiple columns. Use the rendered image to verify row and column relationships.");
+                return (text, MedicalDocumentWarnings.TableOrColumns);
 
             return (text, null);
         }
         catch (Exception ex) when (IsDocumentLibraryFailure(ex))
         {
             ct.ThrowIfCancellationRequested();
-            return (null, "Text extraction failed. Use the rendered image.");
+            return (null, MedicalDocumentWarnings.TextExtractionFailed);
         }
     }
 
