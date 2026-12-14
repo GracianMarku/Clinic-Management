@@ -17,6 +17,21 @@ if (args is ["--appointment-checks"])
     await AIAppointmentLanguageChecks.RunMockedAsync();
     return;
 }
+if (args is ["--ollama-checks"])
+{
+    await OllamaChecks.RunAsync();
+    return;
+}
+if (args is ["--medical-document-checks"])
+{
+    await MedicalDocumentProcessingChecks.RunAsync();
+    return;
+}
+if (args is ["--medical-ai-checks"])
+{
+    await MedicalAIChecks.RunAsync();
+    return;
+}
 if (args is ["--openai-smoke", var syntheticAudioPath])
 {
     Environment.ExitCode = await AIAppointmentLanguageChecks.RunLiveAsync(syntheticAudioPath);
@@ -57,6 +72,7 @@ await using var app = Clinic_Management.Program.BuildApplication([
 {
     services.AddSingleton<IAIService>(ai);
     services.AddSingleton<TimeProvider>(clock);
+    services.AddHttpClient(nameof(IOllamaService)).ConfigurePrimaryHttpMessageHandler(() => new UnexpectedOllamaHandler());
 });
 
 var createdDatabase = false;
@@ -258,6 +274,10 @@ try
         await Send($"/api/Document/{document}/{action}", 403, reception);
         await Send($"/api/Document/{document}/{action}", 401);
     }
+    await Send($"/api/Document/{document}/analyze", 404, b, "POST");
+    await Send($"/api/Document/{document}/analyze", 403, reception, "POST");
+    await Send($"/api/Document/{document}/analyze", 403, patientA, "POST");
+    await Send($"/api/Document/{document}/analyze", 401, null, "POST");
     await Send("/api/Document", 404, a, "POST", Upload(outside.PatientId));
     var summary = $"/api/patients/{shared.PatientId}/ai-summary";
     await Send(summary, 403, reception, "POST", new { });
@@ -539,6 +559,12 @@ static HashSet<int> Ids(string json, string name)
 {
     using var document = JsonDocument.Parse(json);
     return document.RootElement.EnumerateArray().Select(row => row.GetProperty(name).GetInt32()).ToHashSet();
+}
+
+sealed class UnexpectedOllamaHandler : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("An authorization check unexpectedly reached Ollama.");
 }
 
 sealed class RecordingAi : IAIService

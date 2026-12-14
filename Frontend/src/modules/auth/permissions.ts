@@ -21,7 +21,7 @@ const clinical = [
   "prescriptions.update", "prescriptions.delete", "prescriptions.release",
   "prescriptionItems.read", "prescriptionItems.create", "prescriptionItems.update", "prescriptionItems.delete",
   "allergies.access", "allergies.read", "allergies.create", "allergies.update", "allergies.delete",
-  "documents.access", "documents.read", "documents.preview", "documents.download",
+  "documents.access", "documents.read", "documents.preview", "documents.download", "documents.analyze",
   "aiSummary.access", "aiSummary.generate",
 ] as const;
 

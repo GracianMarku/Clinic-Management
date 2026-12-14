@@ -1,6 +1,6 @@
 import { usePermissions } from "@/modules/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Info } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiSessionExpiry } from "@/lib/apiClient";

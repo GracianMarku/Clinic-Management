@@ -1,13 +1,13 @@
 import { usePermissions } from "@/modules/auth/hooks/usePermissions";
-import { ArrowLeft, ArrowRight, Eye, File, FileImage, FileText, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, File, FileImage, FileText, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { documentFileKind, documentTypeName, formatFileSize, formatUploadDate } from "../documentUtils";
+import { canAnalyzeDocument, documentFileKind, documentTypeName, formatFileSize, formatUploadDate } from "../documentUtils";
 import type { DocumentMetadata } from "../sdk/documentsTypes";
 import DocumentDownloadButton from "./DocumentDownloadButton";
 
-export type DocumentAction = "preview" | "edit" | "delete";
+export type DocumentAction = "preview" | "analyze" | "edit" | "delete";
 
 interface Props {
   records: DocumentMetadata[];
@@ -55,6 +55,8 @@ export default function DocumentsCards({ records, page, size, total, filtered, o
           <div className="mt-auto pt-4">
             <div className="flex flex-wrap items-start gap-2 border-t border-slate-100 pt-3">
               {can("documents.preview") && <Button type="button" variant="outline" onClick={() => onAction("preview", record)}><Eye aria-hidden="true" />{t("actions.preview")}</Button>}
+              {can("documents.analyze") && canAnalyzeDocument(record) &&
+                <Button type="button" variant="outline" onClick={() => onAction("analyze", record)}><ScanLine aria-hidden="true" />{t("analysis.action")}</Button>}
               {can("documents.download") && <DocumentDownloadButton record={record} />}
               {can("documents.update") && <Button type="button" variant="ghost" onClick={() => onAction("edit", record)}><Pencil aria-hidden="true" />{t("actions.edit")}</Button>}
               {can("documents.delete") && <Button type="button" variant="destructive" onClick={() => onAction("delete", record)}><Trash2 aria-hidden="true" />{t("actions.delete")}</Button>}
