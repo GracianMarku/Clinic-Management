@@ -24,6 +24,8 @@ namespace Clinic_Management.Repositories.Interfaces
         Task<List<AppointmentBusyInterval>> GetBusyIntervalsAsync(
             string doctorId, int? patientId, DateTime startTimeUtc, DateTime endTimeUtc, CancellationToken ct = default);
 
+        Task<List<string>> GetBusyDoctorIdsAsync(DateTime startTimeUtc, DateTime endTimeUtc, CancellationToken ct = default);
+
         Task<List<Appointment>> GetByPatientIdAsync(int patientId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
        
         Task<List<Appointment>> GetUpcomingAppointmentsByDoctorIdAsync(string doctorId, CancellationToken ct = default);

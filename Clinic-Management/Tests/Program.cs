@@ -218,6 +218,7 @@ try
 
     var patientA = await Login(firstAccount.email);
     var patientB = await Login(secondAccount.email);
+    await AppointmentRequestChecks.RunAsync(db, receptionist.Id, admin, reception, a, patientA, Send, SendRequest);
     Expect(Ids(await Send("/api/me/visits", 200, patientA), "visitId").SetEquals([firstVisit.VisitId]), "Patient A visit scope.");
     var patientVisit = await Send($"/api/me/visits/{firstVisit.VisitId}", 200, patientA);
     Expect(!patientVisit.Contains("diagnosis") && !patientVisit.Contains("Confidential"), "Portal must omit internal visit fields.");
@@ -478,6 +479,10 @@ try
     await db.SaveChangesAsync();
     clock.UtcNow = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
     await AIAppointmentLanguageChecks.RunIntegrationAsync(ai, db, naturalDoctor.Id, reception, Send);
+    clock.UtcNow = new(2030, 1, 7, 9, 7, 0, TimeSpan.Zero);
+    await AppointmentRequestConfirmationChecks.RunAsync(db, clock.UtcNow, doctorA, availabilityDoctor,
+        await users.GetUsersInRoleAsync(nameof(UserRole.Doctor)), receptionist, first, second,
+        admin, reception, a, patientA, Send, SendRequest);
     Console.WriteLine($"Authorization integration checks passed ({assertions} HTTP responses and payload checks).");
 
     async Task<AppUser> AddUser(UserManager<AppUser> manager, string email, UserRole role, string? fullName = null)

@@ -85,6 +85,9 @@ namespace Clinic_Management.Repositories.Implementations
                 .Select(a => new AppointmentBusyInterval(a.StartTime, a.EndTime))
                 .ToListAsync(ct);
 
+        public Task<List<string>> GetBusyDoctorIdsAsync(DateTime startTimeUtc, DateTime endTimeUtc, CancellationToken ct = default)
+            => BlockingOverlaps(startTimeUtc, endTimeUtc).Select(a => a.DoctorId).Distinct().ToListAsync(ct);
+
         private IQueryable<Appointment> BlockingOverlaps(DateTime startTime, DateTime endTime)
             => _db.Appointments.Where(a =>
                 a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow &&

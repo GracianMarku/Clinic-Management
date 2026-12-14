@@ -175,14 +175,24 @@ namespace Clinic_Management.Services.Implementations
         public async Task<ReadAppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default)
         {
             await using var transaction = await _uow.BeginSerializableAsync(ct);
+            var appointment = await StageAppointmentAsync(dto, ct);
+            await _uow.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
 
+            return ReadAppointment(appointment);
+        }
+
+        // The caller owns the serializable transaction and commits the staged changes.
+        internal async Task<Appointment> StageAppointmentAsync(
+            CreateAppointmentDto dto, CancellationToken ct, bool isRequestConfirmation = false)
+        {
             var patient = await _uow.Patients.GetByIdAsync(dto.PatientId, ct);
             if(patient == null )
             {
                 throw new KeyNotFoundException($"Patient with id {dto.PatientId} not found");
             }
 
-            await ValidateDoctorAsync(dto.DoctorId);
+            await ValidateDoctorAsync(dto.DoctorId, requireActive: isRequestConfirmation);
 
 
             if (dto.StartTime >= dto.EndTime)
@@ -190,7 +200,8 @@ namespace Clinic_Management.Services.Implementations
                 throw new RequestValidationException("Start time must be before end time");
             }
 
-            if(dto.StartTime < DateTime.UtcNow)
+            var now = isRequestConfirmation ? _timeProvider.GetUtcNow().UtcDateTime : DateTime.UtcNow;
+            if(dto.StartTime < now)
             {
                 throw new RequestValidationException("Appointment cannot be in the past ");
             }
@@ -228,10 +239,24 @@ namespace Clinic_Management.Services.Implementations
             }
 
             await _uow.Appointments.CreateAsync(appointment, ct);
-            await _uow.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            return appointment;
+        }
 
-            return ReadAppointment(appointment);
+        internal async Task<List<AppUser>> GetAvailableDoctorsAsync(
+            DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
+        {
+            var doctors = await _userManager.GetUsersInRoleAsync(nameof(UserRole.Doctor));
+            var busyIds = (await _uow.Appointments.GetBusyDoctorIdsAsync(start.UtcDateTime, end.UtcDateTime, ct))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var now = _timeProvider.GetUtcNow();
+            var available = new List<AppUser>();
+            foreach (var doctor in doctors)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!busyIds.Contains(doctor.Id) && IsActive(doctor, now) && await HasDoctorRoleAsync(doctor))
+                    available.Add(doctor);
+            }
+            return available;
         }
 
         public async Task<ReadAppointmentDto> UpdateAsync(int id, UpdateAppointmentDto dto, CancellationToken ct = default)
@@ -336,7 +361,7 @@ namespace Clinic_Management.Services.Implementations
             return ReadAppointment(appointment);
         }
 
-        private ReadAppointmentDto ReadAppointment(Appointment appointment)
+        internal ReadAppointmentDto ReadAppointment(Appointment appointment)
         {
             var result = _mapper.Map<ReadAppointmentDto>(appointment);
             if (_access.IsReceptionist)
@@ -347,7 +372,7 @@ namespace Clinic_Management.Services.Implementations
             return result;
         }
 
-        private async Task ValidateDoctorAsync(string doctorId)
+        private async Task ValidateDoctorAsync(string doctorId, bool requireActive = false)
         {
             if (string.IsNullOrWhiteSpace(doctorId))
             {
@@ -361,11 +386,20 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException("Doctor not found");
             }
 
-            if (!CurrentAccount.HasValidRole(doctor, await _userManager.GetRolesAsync(doctor), nameof(UserRole.Doctor)))
+            if (!await HasDoctorRoleAsync(doctor))
             {
                 throw new RequestValidationException(
                     "The selected user is not a doctor");
             }
+
+            if (requireActive && !IsActive(doctor, _timeProvider.GetUtcNow()))
+                throw new RequestValidationException("The selected doctor is not active.");
         }
+
+        private async Task<bool> HasDoctorRoleAsync(AppUser doctor) =>
+            CurrentAccount.HasValidRole(doctor, await _userManager.GetRolesAsync(doctor), nameof(UserRole.Doctor));
+
+        private static bool IsActive(AppUser doctor, DateTimeOffset now) =>
+            !doctor.LockoutEnabled || doctor.LockoutEnd is not { } lockoutEnd || lockoutEnd < now;
     }
 }

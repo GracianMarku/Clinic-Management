@@ -2,12 +2,12 @@
 
 ## Implementation
 
-The existing React application now has an independent public layout, public navigation and seven page components: Home, About, Services, Doctors, Contact, Appointment Request and Not Found. Styling is scoped to `.public-site`; no dashboard layout or business module was edited. Existing shadcn Buttons, Base UI Dialog, Lucide, React Router and i18next are reused. Routes load on demand to keep the management screens out of the initial public-page download.
+The React application has an independent public layout, public navigation and seven page components: Home, About, Services, Doctors, Contact, Appointment Request and Not Found. Existing shadcn Buttons, Base UI Dialog, Lucide, React Router and i18next are reused. Routes load on demand to keep the management screens out of the initial public-page download.
 
 Public routes: `/`, `/about`, `/services`, `/doctors`, `/contact`, `/book-appointment`.
 The existing `/login` is retained. Internal routes remain `/dashboard`, `/patients`, `/patients/:id`, `/appointments`, `/users`, with their original providers and MainLayout. Successful login still redirects to `/dashboard`.
 
-No public component imports a patient/user API or sends an appointment/contact submission. The booking page is informational and contact-based. With the current empty contact configuration it explicitly says that online requests and confirmed contact details are unavailable. It never claims a request was sent or an appointment was made.
+The booking page submits the visitor's name, phone number and preferred clinic-local date/time to the anonymous appointment-request API. Staff review and confirm requests from the Appointments module. The Contact page uses clinic contact links when configured.
 
 ## Clinic configuration
 
@@ -32,7 +32,7 @@ Images are locally stored, sized WebP assets. No visitor request is sent to Unsp
 - Stethoscope: Hush Naidoo Jade Photography, https://unsplash.com/photos/black-and-gray-stethoscope-yo01Z-9HQAw
 - License: https://unsplash.com/license (permits download, modification and commercial use). Downloaded 2026-11-16. Replace with authorized clinic photography when available.
 
-## Backend requirements (no backend changes made)
+## Historical public-site audit before appointment requests
 
 | Priority | Existing component | Missing capability and why it matters | Recommended follow-up |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Images are locally stored, sized WebP assets. No visitor request is sent to Unsp
 | Important | Appointment DateTime fields/service/repository | The service compares to UtcNow, but SQL datetime2 responses omit offsets and there is no public availability/confirmation contract. | Define and enforce UTC/offset semantics, clinic timezone, availability and confirmation policy before enabling public scheduling. |
 | Optional | No public content endpoint | The website's approved services, clinic details and public profiles are currently configuration-based. | Add a controlled public-content/CMS interface only if staff need updates without a frontend release. Static approved configuration works meanwhile. |
 
-## Verification and limits
+## Historical initial launch checks
 
 - The standard TypeScript/build command is blocked by the existing `LoginPage.tsx:9` TS6133 error: `isLoading` is declared but never read. Login was deliberately left byte-for-byte unchanged. No compiler setting was changed to hide it.
 - Strict application type-checking with only unused-local checking disabled and the Node-config type-check pass. A separate standard check identifies the existing Login error.
@@ -59,7 +59,7 @@ Images are locally stored, sized WebP assets. No visitor request is sent to Unsp
 
 1. Start the existing backend as usual and run `npm run dev` in Frontend. Open the printed local URL: `/` must show the public homepage rather than redirect to Dashboard.
 2. Follow header and footer links to About, Services, Doctors and Contact. Each page must have its public header/footer. Follow service Learn More links: the correct service card should scroll below the sticky header.
-3. Use Book Appointment in the header, hero, mobile menu and CTA. `/book-appointment` must explain that online requests are unavailable. It must not display a fake form, collect patient information or send requests to internal APIs.
+3. Use Book Appointment in the header, hero, mobile menu and CTA. `/book-appointment` opens the request form. Submit a synthetic request and verify the success notice explains that clinic staff will confirm by phone. Clinic-local working days, hours, and slot cadence are mirrored in `appointmentRequestSchedule.ts` because the API does not expose these settings.
 4. With default configuration, verify pending phone/email/address/hours/map details, no active call/email/map/social links, clearly labeled sample services and no fabricated doctor cards. Inspect Network: public navigation must not call `/api/Patient`, `/api/Appointment` or private user APIs.
 5. Switch English/Shqip on each public page. Check headings, notices, buttons, service descriptions and footer. Refresh and navigate to an internal page: the saved language preference must persist.
 6. Check at 1440, 1024, 768, 390 and 320 CSS pixels. Confirm no horizontal page overflow, readable text, correctly cropped images and a usable mobile menu. Test menu opening, Escape, focus trapping, close-button focus return and navigation after clicking Book Appointment.
