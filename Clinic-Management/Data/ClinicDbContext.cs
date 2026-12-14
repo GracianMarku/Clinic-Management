@@ -12,6 +12,7 @@ namespace Clinic_Management.Data
         public DbSet<Patient> Patients { get; set; }
         public DbSet<PatientAllergy> PatientAllergies { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<AppointmentRequest> AppointmentRequests { get; set; }
         public DbSet<Visit> Visits { get; set; }
         public DbSet<Prescription> Prescriptions { get; set; }
         public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
@@ -37,6 +38,25 @@ namespace Clinic_Management.Data
                 .HasOne(a => a.Patient)
                 .WithMany(p => p.Appointments)
                 .HasForeignKey(a => a.PatientId);
+
+            modelBuilder.Entity<AppointmentRequest>(request =>
+            {
+                request.Property(item => item.FirstName).HasMaxLength(AppointmentRequest.MaxNameLength);
+                request.Property(item => item.LastName).HasMaxLength(AppointmentRequest.MaxNameLength);
+                request.Property(item => item.PhoneNumber).HasMaxLength(AppointmentRequest.MaxPhoneLength);
+                request.Property(item => item.Status).IsConcurrencyToken();
+                request.HasIndex(item => new { item.CreatedAt, item.Id }).IsDescending(true, true);
+                request.HasIndex(item => new { item.Status, item.CreatedAt, item.Id }).IsDescending(false, true, true);
+                request.HasIndex(item => item.AppointmentId).IsUnique().HasFilter("[AppointmentId] IS NOT NULL");
+                request.HasOne(item => item.Appointment)
+                    .WithOne()
+                    .HasForeignKey<AppointmentRequest>(item => item.AppointmentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                request.HasOne(item => item.ProcessedByUser)
+                    .WithMany()
+                    .HasForeignKey(item => item.ProcessedByUserId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
 
             // Patient -> Visits
             modelBuilder.Entity<Visit>()

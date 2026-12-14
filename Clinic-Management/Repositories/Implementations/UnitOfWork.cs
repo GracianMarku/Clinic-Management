@@ -12,6 +12,7 @@ namespace Clinic_Management.Repositories.Implementations
         private readonly ClinicDbContext _db;
 
         public IAppointmentRepository Appointments { get; }
+        public IAppointmentRequestRepository AppointmentRequests { get; }
         public IDocumentRepository Documents { get; }
         public IPatientRepository Patients { get; }
         public IPatientAllergyRepository Allergies { get; }
@@ -21,6 +22,7 @@ namespace Clinic_Management.Repositories.Implementations
 
         public UnitOfWork(ClinicDbContext db, 
             IAppointmentRepository appointments,
+            IAppointmentRequestRepository appointmentRequests,
             IDocumentRepository documents,
             IPatientRepository patients,
             IPatientAllergyRepository allergies,
@@ -31,6 +33,7 @@ namespace Clinic_Management.Repositories.Implementations
         {
             _db = db;
             Appointments = appointments;
+            AppointmentRequests = appointmentRequests;
             Documents = documents;
             Patients = patients;
             Allergies = allergies;

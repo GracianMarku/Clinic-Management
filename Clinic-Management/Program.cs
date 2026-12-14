@@ -2,6 +2,7 @@ using Clinic_Management.AI.Implementations;
 using Clinic_Management.AI.Interfaces;
 using Clinic_Management.Auth;
 using Clinic_Management.Configurations;
+using Clinic_Management.Controllers;
 using Clinic_Management.Data;
 using Clinic_Management.Entities;
 using Clinic_Management.Enums;
@@ -22,8 +23,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 
 namespace Clinic_Management
@@ -180,6 +183,31 @@ namespace Clinic_Management
             builder.Services.AddFluentValidationAutoValidation();
             builder.Services.AddValidatorsFromAssemblyContaining<CreatePatientDtoValidator>();
 
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddPolicy(AppointmentRequestController.SubmissionRateLimit, context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        }));
+                options.OnRejected = (context, ct) =>
+                {
+                    if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                        context.HttpContext.Response.Headers.RetryAfter =
+                            Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+                    return new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(new
+                    {
+                        statusCode = StatusCodes.Status429TooManyRequests,
+                        message = "Too many appointment requests. Please try again later."
+                    }, ct));
+                };
+            });
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
 
@@ -220,6 +248,7 @@ namespace Clinic_Management
             builder.Services.AddAutoMapper(typeof(Program));
 
             builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            builder.Services.AddScoped<IAppointmentRequestRepository, AppointmentRequestRepository>();
             builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
             builder.Services.AddScoped<IPatientAllergyRepository, PatientAllergyRepository>();
             builder.Services.AddScoped<IPatientRepository, PatientRepository>();
@@ -227,7 +256,9 @@ namespace Clinic_Management
             builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
             builder.Services.AddScoped<IVisitRepository, VisitRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+            builder.Services.AddScoped<AppointmentService>();
+            builder.Services.AddScoped<IAppointmentService>(services => services.GetRequiredService<AppointmentService>());
+            builder.Services.AddScoped<IAppointmentRequestService, AppointmentRequestService>();
             builder.Services.AddScoped<IDocumentService,  DocumentService>();
             builder.Services.AddScoped<IMedicalDocumentProcessor, MedicalDocumentProcessor>();
             builder.Services.AddScoped<IMedicalAIService, MedicalAIService>();
@@ -287,6 +318,7 @@ namespace Clinic_Management
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseRateLimiter();
 
 
             app.MapControllers();
