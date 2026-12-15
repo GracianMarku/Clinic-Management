@@ -179,6 +179,65 @@ internal static class AppointmentRequestConfirmationChecks
         var losingPatientRequest = await FindAsync(db, patientRace[0].Code == 409 ? firstPatientRace : secondPatientRace);
         Expect(losingPatientRequest.Status == AppointmentRequestStatus.Pending && losingPatientRequest.AppointmentId is null &&
             await db.Appointments.CountAsync() == expectedCount + 2, "A patient overlap must create only one appointment.");
+
+        var registrationRequest = Pending(now);
+        db.AppointmentRequests.Add(registrationRequest);
+        await db.SaveChangesAsync();
+        using var registered = JsonDocument.Parse(await send("/api/Patient", 200, reception, "POST", new
+        {
+            registrationRequest.FirstName, registrationRequest.LastName
+        }));
+        var patientId = registered.RootElement.GetProperty("patientId").GetInt32();
+        var registeredPatient = await db.Patients.AsNoTracking().SingleAsync(item => item.PatientId == patientId);
+        Expect(registeredPatient.DateOfBirth is null && registeredPatient.Gender is null &&
+            registeredPatient.Phone == "" && registeredPatient.Address == "" && registeredPatient.Notes == "",
+            "A names-only registration must store null demographics and the usual blank text fields.");
+
+        using var newConfirmation = JsonDocument.Parse(await send(Route(registrationRequest, "confirm"), 200,
+            reception, "POST", Choice(patientId, firstDoctor.Id, "2030-01-18T10:00:00")));
+        Expect(newConfirmation.RootElement.GetProperty("request").GetProperty("status").GetString() == "Confirmed" &&
+            newConfirmation.RootElement.GetProperty("appointment").GetProperty("patientId").GetInt32() == patientId,
+            "Staff must be able to confirm an appointment using the newly registered patient.");
+
+        var patientPath = $"/api/Patient/{patientId}";
+        using var details = JsonDocument.Parse(await send(patientPath, 200, reception, "GET", null));
+        Expect(details.RootElement.GetProperty("dateOfBirth").ValueKind == JsonValueKind.Null &&
+            details.RootElement.GetProperty("gender").ValueKind == JsonValueKind.Null,
+            "A patient with missing demographics must be readable.");
+        var complete = new
+        {
+            registrationRequest.FirstName, registrationRequest.LastName, dateOfBirth = new DateTime(1990, 2, 3),
+            gender = "Female", phone = registrationRequest.PhoneNumber, address = "Test address", notes = "Test notes"
+        };
+        await send(patientPath, 200, admin, "PUT", complete);
+        var updated = await db.Patients.AsNoTracking().SingleAsync(item => item.PatientId == patientId);
+        Expect(updated.DateOfBirth == complete.dateOfBirth && updated.Gender == Gender.Female,
+            "Staff must be able to add the missing demographics later.");
+
+        using var full = JsonDocument.Parse(await send("/api/Patient", 200, admin, "POST", complete));
+        var fullPatient = full.RootElement;
+        Expect(fullPatient.GetProperty("firstName").GetString() == complete.FirstName &&
+            fullPatient.GetProperty("lastName").GetString() == complete.LastName &&
+            fullPatient.GetProperty("dateOfBirth").GetDateTime() == complete.dateOfBirth &&
+            fullPatient.GetProperty("gender").GetString() == complete.gender &&
+            fullPatient.GetProperty("phone").GetString() == complete.phone &&
+            fullPatient.GetProperty("address").GetString() == complete.address &&
+            fullPatient.GetProperty("notes").GetString() == complete.notes,
+            "Complete patient registration must preserve all supplied fields.");
+
+        foreach (var invalid in new object[]
+        {
+            new { lastName = "Visitor" },
+            new { firstName = "Synthetic" },
+            new { firstName = "Synthetic", lastName = "Visitor", dateOfBirth = "not-a-date" },
+            new { firstName = "Synthetic", lastName = "Visitor", dateOfBirth = DateTime.Today },
+            new { firstName = "Synthetic", lastName = "Visitor", gender = "Unknown" },
+            new { firstName = "Synthetic", lastName = "Visitor", gender = 999 }
+        })
+        {
+            await send("/api/Patient", 400, reception, "POST", invalid);
+        }
+        Console.WriteLine("PASS patient registration with optional demographics and appointment request confirmation.");
         Console.WriteLine("PASS appointment request availability, confirmation, conflicts, atomicity and concurrent transitions.");
     }
 

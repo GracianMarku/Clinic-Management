@@ -127,14 +127,16 @@ export default function PatientsTable({
 
                 {/* Date of Birth */}
                 <td className="px-5 py-4 whitespace-nowrap">
-                  <time dateTime={patient.dateOfBirth}>
-                    {dates.format(new Date(`${patient.dateOfBirth.slice(0, 10)}T00:00:00Z`))}
-                  </time>
+                  {patient.dateOfBirth ? (
+                    <time dateTime={patient.dateOfBirth}>
+                      {dates.format(new Date(`${patient.dateOfBirth.slice(0, 10)}T00:00:00Z`))}
+                    </time>
+                  ) : t("notProvided")}
                 </td>
 
                 {/* Gender */}
                 <td className="px-5 py-4 text-slate-600">
-                  {t(`gender.${patient.gender.toLowerCase()}`)}
+                  {patient.gender ? t(`gender.${patient.gender.toLowerCase()}`) : t("notProvided")}
                 </td>
 
                 {/* Phone */}

@@ -66,8 +66,8 @@ function PatientDetails({ patientId }: { patientId: number }) {
   const dates = new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const personal = [
     { key: "name", value: `${patient.firstName} ${patient.lastName}` },
-    { key: "dateOfBirth", value: dates.format(new Date(`${patient.dateOfBirth.slice(0, 10)}T00:00:00Z`)) },
-    { key: "gender", value: t(`gender.${patient.gender.toLowerCase()}`) },
+    { key: "dateOfBirth", value: patient.dateOfBirth ? dates.format(new Date(`${patient.dateOfBirth.slice(0, 10)}T00:00:00Z`)) : null },
+    { key: "gender", value: patient.gender ? t(`gender.${patient.gender.toLowerCase()}`) : null },
     { key: "phone", value: patient.phone },
     { key: "address", value: patient.address },
   ];

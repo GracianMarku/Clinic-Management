@@ -14,8 +14,7 @@ export default function CreatePatientPopup({ open, onOpenChange, onCreated }: {
   return (
     <PatientPopupFrame open={open} onOpenChange={(value) => { if (!saving) onOpenChange(value); }} title={t("create.title")}>
       {open && <PatientForm mode="create" onSavingChange={setSaving} onCancel={() => onOpenChange(false)} onSave={async (values) => {
-        if (!values.gender) return;
-        const patient = await createPatient({ ...values, gender: values.gender });
+        const patient = await createPatient(values);
         onCreated?.(patient);
         onOpenChange(false);
       }} />}

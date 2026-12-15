@@ -24,7 +24,7 @@ export interface AppointmentAvailabilitySlotDto {
 interface AIAppointmentPatientCandidateDto {
   patientId: number;
   fullName: string;
-  dateOfBirth?: string;
+  dateOfBirth?: string | null;
 }
 
 export interface AIAppointmentBookingPreviewDto {

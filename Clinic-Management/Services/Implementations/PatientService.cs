@@ -43,7 +43,7 @@ namespace Clinic_Management.Services.Implementations
         {
             //var patient = _mapper.Map<Patient>(dto);
             
-            if(dto.DateOfBirth.Date > DateTime.UtcNow.Date)
+            if (dto.DateOfBirth?.Date > DateTime.UtcNow.Date)
             {
                 throw new RequestValidationException("Date of birth cannot be in the future");
             }
@@ -68,7 +68,7 @@ namespace Clinic_Management.Services.Implementations
                 throw new KeyNotFoundException($"Patient with id {id} not found");
             }
 
-            if (dto.DateOfBirth.Date > DateTime.UtcNow.Date)
+            if (dto.DateOfBirth?.Date > DateTime.UtcNow.Date)
             {
                 throw new RequestValidationException("Date of birth cannot be in the future");
             }

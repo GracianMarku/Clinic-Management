@@ -74,7 +74,8 @@
     "summary": "Ju lutemi kontrolloni fushat e sh\u00ebnuara.",
     "required": "Kjo fush\u00eb \u00ebsht\u00eb e detyrueshme.",
     "maxLength": "Lejohen deri n\u00eb {{max}} karaktere.",
-    "pastDate": "Vendosni nj\u00eb dat\u00eb t\u00eb vlefshme p\u00ebrpara dit\u00ebs s\u00eb sotme."
+    "pastDate": "Vendosni nj\u00eb dat\u00eb t\u00eb vlefshme p\u00ebrpara dit\u00ebs s\u00eb sotme.",
+    "invalidGender": "Zgjidhni nj\u00eb gjini t\u00eb vlefshme."
   },
   "notFound": {
     "title": "Pacienti nuk u gjet",
