@@ -3,14 +3,14 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { localDateString, validatePatient, type PatientFormErrors } from "../patientUtils";
-import { Gender } from "../sdk/patientsTypes";
+import { Gender, type UpdatePatientDto } from "../sdk/patientsTypes";
 import { patientErrorKey } from "../sdk/patientsApi";
 import type { PatientFormValues } from "../types";
 
 interface Props {
   mode: "create" | "edit";
   initialValues?: PatientFormValues;
-  onSave: (values: PatientFormValues) => Promise<void>;
+  onSave: (values: UpdatePatientDto) => Promise<void>;
   onSavingChange: (saving: boolean) => void;
   onCancel: () => void;
 }
@@ -49,9 +49,9 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
     onSavingChange(true);
     try {
       await onSave({
-      ...values,
-      firstName: values.firstName.trim(), lastName: values.lastName.trim(),
-      phone: values.phone.trim(), address: values.address.trim(), notes: values.notes.trim(),
+        firstName: values.firstName.trim(), lastName: values.lastName.trim(),
+        dateOfBirth: values.dateOfBirth || null, gender: values.gender || null,
+        phone: values.phone.trim(), address: values.address.trim(), notes: values.notes.trim(),
       });
     } catch (error: unknown) {
       setRequestError(patientErrorKey(error));
@@ -64,7 +64,7 @@ export default function PatientForm({ mode, initialValues, onSave, onCancel, onS
 
   const inputClass = "mt-2 min-h-10 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-destructive";
   const fields = ["firstName", "lastName", "dateOfBirth", "gender", "phone", "registrationDate", "address", "notes"] as const;
-  const required = ["firstName", "lastName", "dateOfBirth", "gender"];
+  const required = ["firstName", "lastName"];
 
   return (
     <form onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">

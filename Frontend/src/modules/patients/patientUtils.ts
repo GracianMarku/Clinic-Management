@@ -72,9 +72,7 @@ export function validatePatient(
   }
 
   // Date of birth
-  if (!values.dateOfBirth) {
-    errors.dateOfBirth = { key: "validation.required" };
-  } else {
+  if (values.dateOfBirth) {
     const parsed = new Date(`${values.dateOfBirth}T00:00:00Z`);
 
     if (
@@ -88,8 +86,8 @@ export function validatePatient(
   }
 
   // Gender
-  if (values.gender !== Gender.Male && values.gender !== Gender.Female) {
-    errors.gender = { key: "validation.required" };
+  if (values.gender && values.gender !== Gender.Male && values.gender !== Gender.Female) {
+    errors.gender = { key: "validation.invalidGender" };
   }
 
   // Phone

@@ -280,7 +280,9 @@ public class AIAppointmentService(
     private static AIAppointmentPatientCandidateDto PatientCandidate(ReadPatientDto patient, bool includeDateOfBirth) =>
         new(patient.PatientId, $"{patient.FirstName} {patient.LastName}")
         {
-            DateOfBirth = includeDateOfBirth ? DateOnly.FromDateTime(patient.DateOfBirth) : null
+            DateOfBirth = includeDateOfBirth && patient.DateOfBirth is { } dateOfBirth
+                ? DateOnly.FromDateTime(dateOfBirth)
+                : null
         };
 
     private static string NormalizeName(string name) =>

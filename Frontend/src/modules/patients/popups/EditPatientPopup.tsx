@@ -20,12 +20,11 @@ export default function EditPatientPopup({ patient, onClose, onUpdated }: Props)
       {patient && <PatientForm key={patient.patientId} mode="edit" onSavingChange={setSaving}
         initialValues={{
           firstName: patient.firstName, lastName: patient.lastName,
-          dateOfBirth: patient.dateOfBirth.slice(0, 10), gender: patient.gender,
+          dateOfBirth: patient.dateOfBirth?.slice(0, 10) ?? "", gender: patient.gender ?? "",
           phone: patient.phone, address: patient.address ?? "", notes: patient.notes ?? "",
         }}
         onCancel={onClose} onSave={async (values) => {
-          if (!values.gender) return;
-          const updated = await updatePatient(patient.patientId, { ...values, gender: values.gender });
+          const updated = await updatePatient(patient.patientId, values);
           onUpdated?.(updated);
           onClose();
         }} />}

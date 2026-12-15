@@ -18,6 +18,9 @@ namespace Clinic_Management.Validators.Patient
             RuleFor(x => x.DateOfBirth)
                 .LessThan(DateTime.Today).WithMessage("Date of birth cannot be today or in the future");
 
+            RuleFor(x => x.Gender)
+                .IsInEnum().WithMessage("Gender is invalid");
+
             RuleFor(x => x.Phone)
                 .MaximumLength(20).WithMessage("Phone must not exceed 20 characters")
                 .When(x => !string.IsNullOrWhiteSpace(x.Phone));

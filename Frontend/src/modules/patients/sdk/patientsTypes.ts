@@ -26,8 +26,8 @@ export interface Patient {
   patientId: number;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
+  dateOfBirth: string | null;
+  gender: Gender | null;
   phone: string;
   address: string | null;
   notes: string | null;
@@ -36,8 +36,8 @@ export interface Patient {
 export interface CreatePatientDto {
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
-  gender: Gender;
+  dateOfBirth?: string | null;
+  gender?: Gender | null;
   phone: string;
   address: string | null;
   notes: string | null;

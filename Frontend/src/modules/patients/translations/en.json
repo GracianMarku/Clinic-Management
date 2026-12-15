@@ -74,7 +74,8 @@
     "summary": "Please check the highlighted fields.",
     "required": "This field is required.",
     "maxLength": "Use no more than {{max}} characters.",
-    "pastDate": "Enter a valid date before today."
+    "pastDate": "Enter a valid date before today.",
+    "invalidGender": "Select a valid gender."
   },
   "notFound": {
     "title": "Patient not found",
